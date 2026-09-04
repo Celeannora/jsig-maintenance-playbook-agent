@@ -82,9 +82,29 @@ Write-ReportLine ("=" * 78)
 Write-ReportLine ""
 
 if (-not (Get-Module -ListAvailable -Name GroupPolicy)) {
-    Write-Warning "The GroupPolicy PowerShell module is not available on this host. Install RSAT: Group Policy Management Tools."
+    $detail = 'The GroupPolicy PowerShell module is not available. Install RSAT: Group Policy Management Tools.'
+    $results.Add([pscustomobject]@{
+        Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'GPO-Prerequisite'; Target = $env:COMPUTERNAME
+        Result = 'Fail'; Detail = $detail
+    })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
 }
-Import-Module GroupPolicy -ErrorAction Stop
+try {
+    Import-Module GroupPolicy -ErrorAction Stop
+} catch {
+    $detail = "The GroupPolicy PowerShell module could not be imported: $($_.Exception.Message)"
+    $results.Add([pscustomobject]@{
+        Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'GPO-Prerequisite'; Target = $env:COMPUTERNAME
+        Result = 'Fail'; Detail = $detail
+    })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
+}
 
 $ts = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
 

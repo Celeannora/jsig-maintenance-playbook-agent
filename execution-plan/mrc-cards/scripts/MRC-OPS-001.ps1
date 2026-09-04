@@ -161,7 +161,7 @@ foreach ($scope in $scopes) {
         if ($fails -gt 0) {
             $verdict = 'Fail'
             [void]$failedDCs.Add($dc)
-        } elseif ($deltaHours -ne $null -and $deltaHours -gt $MaxDeltaHours) {
+        } elseif ($null -ne $deltaHours -and $deltaHours -gt $MaxDeltaHours) {
             $verdict = 'Warning'
         }
 

@@ -102,9 +102,29 @@ Write-ReportLine "deleted by this script. A human must review every candidate be
 Write-ReportLine ""
 
 if (-not (Get-Module -ListAvailable -Name ActiveDirectory)) {
-    Write-Warning "The ActiveDirectory PowerShell module is not available on this host. Install RSAT: Active Directory Domain Services and Lightweight Directory Services Tools."
+    $detail = 'The ActiveDirectory PowerShell module is not available. Install RSAT: Active Directory Domain Services and Lightweight Directory Services Tools.'
+    $results.Add([pscustomobject]@{
+        Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'StaleObjects-Prerequisite'; Target = $env:COMPUTERNAME
+        Result = 'Fail'; Detail = $detail
+    })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
 }
-Import-Module ActiveDirectory -ErrorAction Stop
+try {
+    Import-Module ActiveDirectory -ErrorAction Stop
+} catch {
+    $detail = "The ActiveDirectory PowerShell module could not be imported: $($_.Exception.Message)"
+    $results.Add([pscustomobject]@{
+        Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'StaleObjects-Prerequisite'; Target = $env:COMPUTERNAME
+        Result = 'Fail'; Detail = $detail
+    })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
+}
 
 $ts = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
 $computerCutoff = (Get-Date).AddDays(-$ComputerInactiveDays)

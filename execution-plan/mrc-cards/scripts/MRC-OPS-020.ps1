@@ -85,7 +85,15 @@ function Write-ReportLine {
 }
 
 if (-not (Get-Command Get-MessageTrackingLog -ErrorAction SilentlyContinue)) {
-    throw "Get-MessageTrackingLog is not available. Run this script from an Exchange Management Shell session (or a session with the Exchange management tools/remote PowerShell session loaded)."
+    $detail = 'Get-MessageTrackingLog is not available. Run this script from an Exchange Management Shell session (or a session with the Exchange management tools/remote PowerShell session loaded).'
+    $outDir = Split-Path -Path $OutputPath -Parent
+    if ($outDir -and -not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    New-Item -ItemType File -Path $OutputPath -Force | Out-Null
+    $results.Add([pscustomobject]@{ Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'Exchange-Prerequisite'; Target = $env:COMPUTERNAME; Result = 'Fail'; Detail = $detail })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
 }
 
 if (-not $Server) {
@@ -117,8 +125,20 @@ Write-ReportLine ""
 foreach ($srv in $Server) {
     Write-ReportLine "--- Target: $srv ---"
     try {
-        $logs = Get-MessageTrackingLog -Server $srv -Start $startDate -ResultSize Unlimited -ErrorAction Stop
-        $byEvent = $logs | Group-Object EventId | Sort-Object Count -Descending
+        # Aggregate event counts while the cmdlet streams results so the script does not retain the
+        # entire lookback window in memory. Keep only FAIL rows, which the report must list in full.
+        $eventCounts = @{}
+        $failEvents = [System.Collections.Generic.List[object]]::new()
+        Get-MessageTrackingLog -Server $srv -Start $startDate -ResultSize Unlimited -ErrorAction Stop |
+            ForEach-Object {
+                $eventId = [string]$_.EventId
+                if (-not $eventCounts.ContainsKey($eventId)) { $eventCounts[$eventId] = 0 }
+                $eventCounts[$eventId]++
+                if ($eventId -eq 'FAIL') { $failEvents.Add($_) }
+            }
+        $byEvent = $eventCounts.GetEnumerator() |
+            ForEach-Object { [pscustomobject]@{ Name = $_.Key; Count = $_.Value } } |
+            Sort-Object Count -Descending
         Write-ReportLine "Event volume summary:"
         foreach ($grp in $byEvent) {
             Write-ReportLine "  $($grp.Name): $($grp.Count)"
@@ -128,7 +148,6 @@ foreach ($srv in $Server) {
             })
         }
 
-        $failEvents = $logs | Where-Object { $_.EventId -eq 'FAIL' }
         $failCount = $failEvents.Count
         $totalFailCount += $failCount
         Write-ReportLine ""
@@ -141,6 +160,7 @@ foreach ($srv in $Server) {
             Timestamp = $ts; CheckName = 'FAIL-Count'; Target = $srv
             Result = $failResult; Detail = "$failCount FAIL event(s) in lookback window"
         })
+        if ($failResult -eq 'Warning') { $overallExitCode = 1 }
     } catch {
         $results.Add([pscustomobject]@{
             Timestamp = $ts; CheckName = 'MessageTrackingLog'; Target = $srv
@@ -152,7 +172,12 @@ foreach ($srv in $Server) {
     Write-ReportLine ""
 }
 
-if ($totalFailCount -gt $FailCountWarning) { $overallExitCode = 1 }
+$aggregateResult = if ($totalFailCount -gt $FailCountWarning) { 'Warning' } else { 'Pass' }
+if ($aggregateResult -eq 'Warning') { $overallExitCode = 1 }
+$results.Add([pscustomobject]@{
+    Timestamp = $ts; CheckName = 'FAIL-Total'; Target = '(all targets)'
+    Result = $aggregateResult; Detail = "$totalFailCount FAIL event(s) across all targets (threshold $FailCountWarning)"
+})
 
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"

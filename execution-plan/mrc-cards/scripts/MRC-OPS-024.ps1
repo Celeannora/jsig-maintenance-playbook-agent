@@ -40,6 +40,11 @@
 .PARAMETER MaxFeedAgeDays
     Maximum age, in days, of the loaded plugin feed before it is flagged Warning. Default: 7.
 
+.PARAMETER SkipCertificateCheck
+    Disable HTTPS server-certificate validation for the Nessus REST requests. Off by default.
+    Use only for a known non-production/test endpoint with a self-signed certificate; this bypass is
+    insecure and must not replace deployment of a certificate trusted by the management workstation.
+
 .PARAMETER OutputPath
     Path to write the combined report file. Defaults to
     .\reports\MRC-OPS-024_<yyyyMMdd-HHmmss>.txt (created if it does not exist).
@@ -82,6 +87,9 @@ param(
     [int] $MaxFeedAgeDays = 7,
 
     [Parameter(Mandatory = $false)]
+    [switch] $SkipCertificateCheck,
+
+    [Parameter(Mandatory = $false)]
     [string] $OutputPath = ".\reports\MRC-OPS-024_$(Get-Date -Format 'yyyyMMdd-HHmmss').txt"
 )
 
@@ -96,25 +104,51 @@ function Write-ReportLine {
 }
 
 # Windows PowerShell 5.1 has no -SkipCertificateCheck parameter on Invoke-RestMethod (added in
-# PowerShell 6+); fall back to a ServicePointManager certificate-validation override for that case
-# so this script runs unmodified on either PowerShell edition. This only relaxes TLS certificate
-# validation for this process's own outbound calls -- it never changes any server-side setting.
+# PowerShell 6+). When the explicit opt-in switch is used on 5.1, Invoke-NessusApi temporarily applies
+# a process-wide ServicePointManager callback for one request and restores the previous callback in a
+# finally block. Certificate validation remains enabled by default on both PowerShell editions.
 $script:IsPSCore = $PSVersionTable.PSVersion.Major -ge 6
-if (-not $script:IsPSCore) {
-    [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-}
-
-$secretPlain = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecretKey))
-$apiKeyHeader = @{ 'X-ApiKeys' = "accessKey=$AccessKey;secretKey=$secretPlain" }
 
 function Invoke-NessusApi {
     param([Parameter(Mandatory = $true)] [string] $Endpoint)
     $uri = "$baseUri/$Endpoint"
-    if ($script:IsPSCore) {
-        Invoke-RestMethod -Uri $uri -Headers $apiKeyHeader -Method Get -SkipCertificateCheck -ErrorAction Stop
-    } else {
-        Invoke-RestMethod -Uri $uri -Headers $apiKeyHeader -Method Get -ErrorAction Stop
+    $secretBstr = [IntPtr]::Zero
+    $apiKeyHeader = $null
+    try {
+        $secretBstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecretKey)
+        $secretPlain = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretBstr)
+        $apiKeyHeader = @{ 'X-ApiKeys' = "accessKey=$AccessKey;secretKey=$secretPlain" }
+        $requestParams = @{
+            Uri         = $uri
+            Headers     = $apiKeyHeader
+            Method      = 'Get'
+            ErrorAction = 'Stop'
+        }
+
+        if ($script:IsPSCore) {
+            if ($SkipCertificateCheck) { $requestParams['SkipCertificateCheck'] = $true }
+            Invoke-RestMethod @requestParams
+            return
+        }
+
+        if (-not $SkipCertificateCheck) {
+            Invoke-RestMethod @requestParams
+            return
+        }
+
+        $previousCallback = [System.Net.ServicePointManager]::ServerCertificateValidationCallback
+        try {
+            [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+            Invoke-RestMethod @requestParams
+        } finally {
+            [System.Net.ServicePointManager]::ServerCertificateValidationCallback = $previousCallback
+        }
+    } finally {
+        if ($apiKeyHeader) { $apiKeyHeader.Clear() }
+        Remove-Variable -Name secretPlain -ErrorAction SilentlyContinue
+        if ($secretBstr -ne [IntPtr]::Zero) {
+            [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($secretBstr)
+        }
     }
 }
 
@@ -131,6 +165,7 @@ Write-ReportLine "MRC-OPS-024 -- Nessus scanner engine and plugin feed health ch
 Write-ReportLine "Run timestamp : $ts"
 Write-ReportLine "Run by        : $env:USERDOMAIN\$env:USERNAME on $env:COMPUTERNAME"
 Write-ReportLine "Target        : ${NessusHost}:${Port}"
+Write-ReportLine "Skip certificate validation: $($SkipCertificateCheck.IsPresent)"
 Write-ReportLine ("=" * 78)
 Write-ReportLine ""
 

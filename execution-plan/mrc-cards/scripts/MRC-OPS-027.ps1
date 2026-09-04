@@ -90,7 +90,15 @@ function Write-ReportLine {
 }
 
 if (-not (Get-Command Get-ADUser -ErrorAction SilentlyContinue)) {
-    throw "Get-ADUser is not available. Install/import the ActiveDirectory PowerShell module (RSAT-AD-PowerShell) before running this script."
+    $detail = 'Get-ADUser is not available. Install/import the ActiveDirectory PowerShell module (RSAT-AD-PowerShell) before running this script.'
+    $outDir = Split-Path -Path $OutputPath -Parent
+    if ($outDir -and -not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    New-Item -ItemType File -Path $OutputPath -Force | Out-Null
+    $results.Add([pscustomobject]@{ Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'AD-Prerequisite'; Target = $env:COMPUTERNAME; Result = 'Fail'; Detail = $detail })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
 }
 
 $outDir = Split-Path -Path $OutputPath -Parent

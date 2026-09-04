@@ -180,6 +180,11 @@ foreach ($dns in $ComputerName) {
         }
         Write-ReportLine "Zones enumerated on $dns`: $($zones.Count)"
     } catch {
+        $results.Add([pscustomobject]@{
+            Timestamp = $ts; CheckName = 'DNS-ZoneEnumeration'; Target = $dns
+            Result = 'Warning'; Detail = "Could not enumerate DNS zones: $($_.Exception.Message)"
+        })
+        if ($overallExitCode -eq 0) { $overallExitCode = 1 }
         Write-ReportLine "WARNING: could not enumerate zones on $dns`: $($_.Exception.Message)"
     }
 

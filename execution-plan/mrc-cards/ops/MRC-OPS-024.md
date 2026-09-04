@@ -26,7 +26,7 @@
 
 ## 4. Safety / Handling Precautions
 
-This is a read-only verification task. The companion script (Section 5.1) never triggers a scan, launches a plugin update, or modifies scanner configuration — it only calls `GET` REST endpoints using API key authentication. Store the Nessus API access/secret key pair as securely as any other privileged credential (this is a full-access key pair by default unless scoped to a restricted account) — never hardcode it in the script invocation history or a shared script copy; pass `-SecretKey` as a `SecureString` at run time, per the script's `.PARAMETER` documentation.
+This is a read-only verification task. The companion script (Section 5.1) never triggers a scan, launches a plugin update, or modifies scanner configuration — it only calls `GET` REST endpoints using API key authentication. Store the Nessus API access/secret key pair as securely as any other privileged credential (this is a full-access key pair by default unless scoped to a restricted account) — never hardcode it in the script invocation history or a shared script copy; pass `-SecretKey` as a `SecureString` at run time, per the script's `.PARAMETER` documentation. HTTPS certificate validation is enabled by default. Per [Microsoft's `Invoke-RestMethod` documentation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), the script's `-SkipCertificateCheck` switch disables expiration, revocation, and trust validation and is therefore insecure; use it only for a known non-production/test endpoint with a self-signed certificate, never as a substitute for deploying a certificate trusted by the management workstation.
 
 ## 5. Procedure
 

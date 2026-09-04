@@ -60,6 +60,11 @@
     Skip the deployment-client/forwarder check. Use when this instance is not a Deployment Server
     and forwarders are managed/checked elsewhere.
 
+.PARAMETER SkipCertificateCheck
+    Disable HTTPS server-certificate validation for the Splunk REST requests. Off by default.
+    Use only for a known non-production/test endpoint with a self-signed certificate; this bypass is
+    insecure and must not replace deployment of a certificate trusted by the management workstation.
+
 .PARAMETER OutputPath
     Path to write the combined report file. Defaults to
     .\reports\MRC-OPS-023_<yyyyMMdd-HHmmss>.txt (created if it does not exist).
@@ -110,6 +115,9 @@ param(
     [switch] $SkipForwarderCheck,
 
     [Parameter(Mandatory = $false)]
+    [switch] $SkipCertificateCheck,
+
+    [Parameter(Mandatory = $false)]
     [string] $OutputPath = ".\reports\MRC-OPS-023_$(Get-Date -Format 'yyyyMMdd-HHmmss').txt"
 )
 
@@ -124,13 +132,10 @@ function Write-ReportLine {
 }
 
 # Windows PowerShell 5.1 has no -SkipCertificateCheck parameter on Invoke-RestMethod (added in
-# PowerShell 6+); fall back to a ServicePointManager certificate-validation override for that case
-# so this script runs unmodified on either PowerShell edition. This only relaxes TLS certificate
-# validation for this process's own outbound calls -- it never changes any server-side setting.
+# PowerShell 6+). When the explicit opt-in switch is used on 5.1, Invoke-SplunkApi temporarily applies
+# a process-wide ServicePointManager callback for one request and restores the previous callback in a
+# finally block. Certificate validation remains enabled by default on both PowerShell editions.
 $script:IsPSCore = $PSVersionTable.PSVersion.Major -ge 6
-if (-not $script:IsPSCore) {
-    [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-}
 
 function Invoke-SplunkApi {
     param(
@@ -141,10 +146,29 @@ function Invoke-SplunkApi {
     foreach ($k in $QueryParams.Keys) { $qp[$k] = $QueryParams[$k] }
     $qs = ($qp.GetEnumerator() | ForEach-Object { "$($_.Key)=$([uri]::EscapeDataString([string]$_.Value))" }) -join '&'
     $uri = "$baseUri/$Endpoint`?$qs"
+    $requestParams = @{
+        Uri         = $uri
+        Credential  = $Credential
+        Method      = 'Get'
+        ErrorAction = 'Stop'
+    }
     if ($script:IsPSCore) {
-        Invoke-RestMethod -Uri $uri -Credential $Credential -Method Get -SkipCertificateCheck -ErrorAction Stop
-    } else {
-        Invoke-RestMethod -Uri $uri -Credential $Credential -Method Get -ErrorAction Stop
+        if ($SkipCertificateCheck) { $requestParams['SkipCertificateCheck'] = $true }
+        Invoke-RestMethod @requestParams
+        return
+    }
+
+    if (-not $SkipCertificateCheck) {
+        Invoke-RestMethod @requestParams
+        return
+    }
+
+    $previousCallback = [System.Net.ServicePointManager]::ServerCertificateValidationCallback
+    try {
+        [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+        Invoke-RestMethod @requestParams
+    } finally {
+        [System.Net.ServicePointManager]::ServerCertificateValidationCallback = $previousCallback
     }
 }
 
@@ -161,6 +185,7 @@ Write-ReportLine "MRC-OPS-023 -- Splunk forwarder health, index health, and lice
 Write-ReportLine "Run timestamp : $ts"
 Write-ReportLine "Run by        : $env:USERDOMAIN\$env:USERNAME on $env:COMPUTERNAME"
 Write-ReportLine "Target        : ${SplunkHost}:${Port}"
+Write-ReportLine "Skip certificate validation: $($SkipCertificateCheck.IsPresent)"
 Write-ReportLine ("=" * 78)
 Write-ReportLine ""
 
@@ -190,6 +215,8 @@ if (-not $SkipForwarderCheck) {
     try {
         $clients = Invoke-SplunkApi -Endpoint 'deployment/server/clients'
         if (-not $clients.entry -or $clients.entry.Count -eq 0) {
+            $overallExitCode = 1
+            $results.Add([pscustomobject]@{ Timestamp = $ts; CheckName = 'Forwarder-PhoneHome'; Target = $SplunkHost; Result = 'Warning'; Detail = 'No deployment clients returned; this instance may not be a Deployment Server. Re-run with -SkipForwarderCheck if forwarders are verified elsewhere.' })
             Write-ReportLine "No deployment clients returned -- this instance may not be a Deployment Server; re-run with -SkipForwarderCheck if forwarders are managed elsewhere."
         }
         foreach ($c in $clients.entry) {
@@ -256,6 +283,8 @@ try {
     $quota = [double]$lic.entry[0].content.quota
     $used = [double]$lic.entry[0].content.peers_usage_bytes
     if ($quota -le 0) {
+        $overallExitCode = 1
+        $results.Add([pscustomobject]@{ Timestamp = $ts; CheckName = 'License-Usage'; Target = $SplunkHost; Result = 'Warning'; Detail = 'License quota reported as 0 or unavailable; percentage could not be verified.' })
         Write-ReportLine "License quota reported as 0 or unavailable -- skipping percentage calculation; review licenser/usage output manually."
     } else {
         $pct = [math]::Round(($used / $quota) * 100, 1)

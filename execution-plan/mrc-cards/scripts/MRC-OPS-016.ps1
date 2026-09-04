@@ -78,7 +78,15 @@ function Write-ReportLine {
 }
 
 if (-not (Get-Command Get-ExchangeCertificate -ErrorAction SilentlyContinue)) {
-    throw "Get-ExchangeCertificate is not available. Run this script from an Exchange Management Shell session (or a session with the Exchange management tools/remote PowerShell session loaded)."
+    $detail = 'Get-ExchangeCertificate is not available. Run this script from an Exchange Management Shell session (or a session with the Exchange management tools/remote PowerShell session loaded).'
+    $outDir = Split-Path -Path $OutputPath -Parent
+    if ($outDir -and -not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    New-Item -ItemType File -Path $OutputPath -Force | Out-Null
+    $results.Add([pscustomobject]@{ Timestamp = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); CheckName = 'Exchange-Prerequisite'; Target = $env:COMPUTERNAME; Result = 'Fail'; Detail = $detail })
+    Write-Warning $detail
+    Write-ReportLine "ERROR: $detail"
+    $results
+    exit 1
 }
 
 if (-not $Server) {
