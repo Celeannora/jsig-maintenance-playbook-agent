@@ -24,7 +24,7 @@ Last updated: 2026-08-06 (per-host output folder + 12-item hardening batch: drop
 | JSIG Chapter 3: all 18 families (AC, AT, AU, CA, CM, CP, IA, IR, MA, MP, PE, PL, PS, RA, SA, SC, SI, PM) | Extracted verbatim, full re-extraction 2026-07-17 | See `reference/JSIG-source/chapter-3-*-family.md`; superseded prior partial/NIST-boilerplate versions after full PDF access was obtained via Wayback Machine + `pdftotext -layout` — see `EXTRACTION-LOG.md` |
 | JSIG Privacy chapter: all 8 sub-families (AP, AR, DI, DM, IP, SE, TR, UL) | Extracted verbatim, full re-extraction 2026-07-17 | See `reference/JSIG-source/chapter-3-privacy-*-family.md`; previously used NIST 800-53 Rev.4 baseline proxy text only |
 | Appendix C SAP Security Control Baselines | Extracted verbatim, full 963-row table, 2026-07-17 | See `reference/JSIG-source/appendix-c-sap-security-control-baselines.md`; dedicated column-position parser with spot-check verification gate; supersedes and replaces the removed `appendix-c-baselines-partial.md` |
-| RMF/NIST/JSIG/CCI/STIG/GPO crosswalk | Reference export, 2026-12-15 (not exhaustive; see report) | See `reference/crosswalk/README.md` and `COMPLETION_REPORT.md`: per-control master workbook (350 control sheets), split CSV exports, JSIG Chapter 3 + Appendix C rows parsed from `reference/JSIG-source/raw/` |
+| RMF/NIST/JSIG/CCI/STIG/GPO crosswalk | Reference export, 2026-12-15 (not exhaustive; see report) | See `reference/crosswalk/README.md` and `COMPLETION_REPORT.md`: 47 per-control workbooks of verified GPO implementations (`controls/`), split CSV exports, JSIG Chapter 3 + Appendix C rows parsed from `reference/JSIG-source/raw/` |
 | Appendix A References | Extracted verbatim | See `reference/JSIG-source/appendix-a-references.md` |
 | Appendix B Acronyms | Extracted verbatim, re-extracted 2026-07-17 for layout-mode fidelity | |
 | Appendix D Confidentiality Impact Level Flowchart | Genuine limitation, documented | Flowchart is a rendered image in the source PDF, not extractable text; see `EXTRACTION-LIMITATIONS.md` |
@@ -38,6 +38,13 @@ Last updated: 2026-08-06 (per-host output folder + 12-item hardening batch: drop
 - [ ] Assign real named owners to each role in `playbooks/roles/` (currently generic role titles only).
 
 ## Change log
+
+- 2026-12-15 — Replaced the 350-sheet `RMF_Master_Per_Control_Workbook.xlsx` with `reference/crosswalk/controls/`: 47 per-base-control workbooks plus `INDEX.csv` and a README, per user direction.
+  - **Scope:** only controls whose CCI maps to a STIG rule with a verified, applicable GPO in the October 2026 DISA GPO package. Rev 4 + Rev 5, current and legacy.
+  - **Row grain:** every STIG/GPO/V-ID is a separate row, and nothing is folded.
+  - **Legacy rows:** each carries `Newest_Equivalent` (the newest-generation V-ID/GPO configuring the same setting for the same control and role) and `Value_Differs_From_Newest`.
+  - **Server 2012 R2:** rule→CCI comes from DISA's GPO-package checklists, because no XCCDF is distributed.
+  - **Totals:** 6,437 rows, 2,287 current and 4,150 legacy. Legacy rows: 3,091 with a named newer equivalent, 782 with none, 277 not determinable (explicit-only). 90 value differences flagged. Row totals reconcile by assertion against the source query.
 
 - 2026-12-15 — Added `reference/crosswalk/`, a reference export of the RMF / NIST SP 800-53 (Rev 4 + Rev 5) / JSIG / CCI / DISA STIG / DISA GPO crosswalk built from the October 2026 SRG-STIG Library, the Rev 4 Sunset Compilation, the CCI List, the October 2026 STIG GPO Package, the NIST OSCAL catalogs and the JSIG PDF in `reference/JSIG-source/raw/` (SHA-256 `289a8603…bcec5`).
   - **Contents:** `RMF_Master_Per_Control_Workbook.xlsx` (one sheet per base control, 350 sheets plus Index/README/Unassigned_Rows) and 14 CSVs. The two CSVs over GitHub's size limits are split into header-repeating parts under 50 MB; reassembly reproduces the original SHA-256 (documented in the folder README).

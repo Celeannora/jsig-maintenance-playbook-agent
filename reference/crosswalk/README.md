@@ -17,7 +17,7 @@ JSIG content is the 11 April 2016 Final (Rev 4 based), extracted from the offici
 
 | File | Rows | Contents |
 |---|---|---|
-| `RMF_Master_Per_Control_Workbook.xlsx` | 353 sheets | README, Index (hyperlinked, with per-control counts), one sheet per base control (350), and `Unassigned_Rows`. Each control sheet stacks: A inventory (base + enhancements, Rev 4/Rev 5 status), B JSIG Appendix C baselines, C JSIG Chapter 3 requirements, D CCI references, E STIG rules mapped via CCI, F GPO mappings. Check/Fix text is omitted from section E; it is in the matrix CSV. |
+| `controls/<BASE>.xlsx` + `controls/INDEX.csv` | 47 files, 6,437 rows | One workbook per base control, limited to controls whose CCI maps to a STIG rule with a verified, applicable GPO in the October 2026 DISA GPO package. Each STIG/GPO/V-ID is a separate row; legacy rows reference their newest equivalent. Rev 4 + Rev 5. See `controls/README.md`. |
 | `csv/control_cci_stig_matrix.part01-05.csv` | 108,125 | Core matrix: benchmark instance × rule × CCI × Rev 4/Rev 5 reference, including Check_Text and Fix_Text. Split into 5 parts (see below). |
 | `csv/rules_all_instances.part01-02.csv` | 41,325 | Every XCCDF rule instance from all 695 benchmark files. Split into 2 parts. |
 | `csv/control_inventory.csv` | 2,118 | Every Rev 4 and Rev 5 catalog control/enhancement, with STIG-mapping state (unmapped controls included). |

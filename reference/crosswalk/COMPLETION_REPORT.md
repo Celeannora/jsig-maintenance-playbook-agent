@@ -140,22 +140,30 @@ Detailed breakdowns by family, by benchmark release and by GPO checklist are in 
 - **Rev 5:** only the Rev 5 identifier's existence is noted. No Rev 4→Rev 5 requirement translation was performed.
 - **Example:** AC-2(2) in JSIG reads "disables" temporary and emergency accounts after "not to exceed 72 hours" (printed page 3-46 of the official PDF; the earlier web-reader text paginated it as 3-47). AU-11 assigns "a minimum of 5 years for SAP data, Sensitive Compartmented Information and Sources And Methods Intelligence information AND A minimum of 1 year for all other information" (page 3-96).
 
-## 8. Master per-control workbook
+## 8. Per-control files (verified GPO implementations)
 
-`RMF_Master_Per_Control_Workbook.xlsx` has a README sheet, an Index sheet with hyperlinks and per-sheet counts, 350 control sheets and an `Unassigned_Rows` sheet. There is one control sheet per base control: the union of the Rev 4 and Rev 5 catalogs plus the JSIG privacy controls. Each sheet stacks six sections:
+`controls/<BASE>.xlsx` holds one workbook per base control, 47 in total, and `controls/INDEX.csv` lists them. An earlier 350-sheet single workbook was dropped at the user's direction.
 
-- **A.** Inventory of the base control and every enhancement, with Rev 4 and Rev 5 status.
-- **B.** JSIG Appendix C baselines.
-- **C.** JSIG Chapter 3 requirements.
-- **D.** CCI references.
-- **E.** Every core-matrix STIG rule row for the control.
-- **F.** The GPO mappings for those rule instances.
+**Scope:** a control or enhancement is included only when one of its CCIs maps to a STIG rule that has a verified, applicable GPO (setting-level or explicit) in the October 2026 DISA STIG GPO Package. Coverage is 74 Rev 4 and 70 Rev 5 controls and enhancements.
 
-Reconciliation:
-- 108,044 matrix rows fall on control sheets. The remaining 81 (rules whose CCI has no Rev 4/Rev 5 reference) are on `Unassigned_Rows`, so the total is 108,125.
-- All 1,253 JSIG rows are placed.
-- GPO rows can repeat across sheets when a rule maps to several controls. 699 GPO rows whose rule has no CCI-to-control path are on `Unassigned_Rows`.
-- Check text, fix text and CCI definitions are left out of section E to keep the workbook usable. They are in `control_cci_stig_matrix.csv`.
+**How rows are linked to controls:**
+- Rule to CCI comes from the XCCDF benchmarks.
+- For Windows Server 2012 R2, where DISA distributes no XCCDF, it comes from the CCI references in the DISA GPO-package checklists.
+- CCI to control comes from the CCI List.
+
+**Row grain:** one row per NIST revision × control × CCI × STIG product × V-ID × GPO × setting. Every STIG, GPO and V-ID is a separate row, and nothing is folded.
+
+**Totals:**
+- 6,437 rows: 3,274 Rev 4 and 3,163 Rev 5; 2,287 current and 4,150 legacy.
+- 50 GPOs and 2,076 product/V-ID pairs.
+- 0 rows were dropped. Removing older releases of the same STIG product that repeat the same V-ID, GPO and setting found no such repeats, because GPO checklists bind to a single release.
+
+**Legacy rows** are labeled `Currency = Legacy` and carry a `Newest_Equivalent` column:
+- 3,091 name the newest-generation V-ID, STIG ID and GPO that configure the same registry value or policy setting for the same control and role.
+- 782 state that no newer GPO in the package configures that setting.
+- 277 are explicit-only mappings with no isolated setting, so no equivalent can be determined. They are not matched on title.
+
+**Value review:** `Value_Differs_From_Newest` = Yes on 90 rows.
 
 ## 9. Acceptance tests (logs/validation_results.json)
 
