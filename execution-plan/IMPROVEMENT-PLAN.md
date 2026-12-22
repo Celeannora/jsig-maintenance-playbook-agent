@@ -225,7 +225,7 @@ must never be auto-worked.
 
 - [x] **Q1** (WS-E1) Promote checkers to tracked tools: `check_links.py`, `check_manifest.py`, `check_cadence.py` + `tools/README.md` rows + manifest entries — **done 2026-12-22** (verified: manifest PASS 740 entries; cadence PASS 210 cards / 0 drift; links reports exactly the 17 known pre-existing issues)
 - [x] **Q2** (WS-A1) Fix the 5 link-depth bugs via generators + direct card edits; regenerate INDEXes — **done 2026-12-22** (verified: links 17→12 broken — all 5 depth bugs resolve; remaining 12 are the known Q6 Learn citations; manifest PASS 744; cadence PASS 210 cards / 0 drift; regenerated INDEXes differ only in the AGENTS.md link line)
-- [ ] **Q3** (WS-A3) Repair dead absolute paths in `reference/external-sources/INDEX.md`
+- [x] **Q3** (WS-A3) Repair dead absolute paths in `reference/external-sources/INDEX.md` — **done 2026-12-22** (verified: both scope bullets now repo-relative links to manifest-tracked targets; 0 `/home/user/...` strings remain in the file; link scan clean for INDEX.md — remaining 12 broken links are the documented Q6 backlog in ops cards; manifest PASS 744; cadence PASS 210/0)
 - [ ] **Q4** (WS-B1) Refresh the 4 stale `MRC-COVERAGE-REVIEW.md` items
 - [ ] **Q5** (WS-B3) Update deep-review Finding 1 (14→12 dangling; AU-6/AC-19 intentional-exclusion nuance)
 - [ ] **Q6** (WS-A2) Resolve the 12 Learn citations (archive-verified offline copies, or plain-text downgrade + `PROGRESS.md` TODOs)

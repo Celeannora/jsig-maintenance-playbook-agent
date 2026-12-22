@@ -1,8 +1,10 @@
 # External Sources Index — JSIG Maintenance-Planning Reference Scaffold
 
 This directory contains offline, locally-saved copies (excerpts, unless otherwise noted) of every external source cited in:
-- `/home/user/workspace/jsig-reference-scaffold/reference/research/operational-maintenance-schedules-research.md`
-- `/home/user/workspace/jsig-reference-scaffold/reference/JSIG/README.md` (NIST SP 800-53 Rev.4 XML citation)
+- [`reference/research/operational-maintenance-schedules-research.md`](../research/operational-maintenance-schedules-research.md)
+- [`reference/JSIG/README.md`](../JSIG/README.md) (NIST SP 800-53 Rev.4 XML citation)
+
+> **Correction note (2026-12-22, Q3/WS-A3):** the two scope bullets above originally carried dead absolute paths from the machine that built this scaffold (home-directory paths that resolve nowhere in this repo). They were repaired to repo-relative links; both targets exist and are manifest-tracked. See `EXECUTION-PLAN-DEEP-REVIEW.md` Finding 5 and `IMPROVEMENT-PLAN.md` WS-A3.
 
 **Retrieval date for all sources below: 2026-07-17.**
 
