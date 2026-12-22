@@ -1,0 +1,119 @@
+# Operational Maintenance Deep Review (MRC-OPS Family)
+
+> Focused follow-up to [`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B, per request for additional/improvements to **operational** maintenance specifically. Reviews all 34 ops cards (`mrc-cards/ops/MRC-OPS-001…034`), their 31 companion scripts, [`OPERATIONAL-TASKING.md`](OPERATIONAL-TASKING.md), and the ops tracking matrix in [`mrc-cards/README.md`](mrc-cards/README.md). Written 2026-12-20. Hand-authored; not a generated file. Planning-only per AGENTS.md rule 6 — no card, script, calendar, or generator was modified.
+
+## 0. Quality baseline (what this review is *not* about)
+
+Spot-checked cards (OPS-023 Splunk, OPS-026 scheduled tasks, OPS-022/028/030) and scripts (OPS-023, OPS-026) are **high quality and standards-compliant**: Guide status with automated + manual paths, expected-result/capture/stop-continue per step, failure-signature triage tables, evidence/escalation/closure sections, and scripts that follow the scripts-README standard (help header, parameters, read-only guarantee, structured output, exit codes, safety disclaimer). **The improvement opportunities below are therefore coverage-driven, not rewrite-driven.**
+
+**Correction to the parent review:** OPS-022, OPS-028, and OPS-030 show Script = N/A on the tracking matrix — these are *deliberate, documented, user-confirmed* decisions (ePO console is the supported path with no preferable read-only API; iDRAC/iLO health is per-vendor/per-generation; licensing entitlements have no queryable source of truth). They are **not** missing-script gaps. Each card's Section 5.3 already sketches what a scripted alternative would query, if the organization ever opts in. (Parent review corrected accordingly.)
+
+---
+
+## Part 1 — Extensions to the existing 34 cards
+
+Each item is a suggested *addition to an existing card's scope* (no new ID), preserving the card's frequency and RACI unless noted.
+
+### Active Directory / Domain Controllers (cards 001–012)
+
+| Card | Suggested extension | Why | Cadence note |
+|---|---|---|---|
+| OPS-001 (replication) | Add a **replication-latency trend/heartbeat** element (not just point-in-time `/replsummary`): record the current worst inbound/outbound sync latency each cycle so drift is visible over time; cross-reference new OPS-055 (sites/subnets) when latency spikes trace to topology | A single clean `/replsummary` can mask a DC that is degrading cycle over cycle | Keep Daily |
+| OPS-003 (DNS) | Add **forwarder/root-hints configuration review** and a quick DNS Server event-log scan (resolution failures, zone-transfer errors) | Zone *health* (scavenging, aging) is covered; forwarder misconfiguration and resolver errors are a different failure class that breaks AD client resolution | Keep Weekly |
+| OPS-007 (System State backup) | Extend from "backup exists/recent" to **restorability evidence**: verify the backup catalog lists the expected System State set and that a restore test (or authoritative-restore drill in a non-production AD) has been performed within the last cycle window; for Windows Server Backup targets, review `wbadmin` job history | Backup *existence* without restore *evidence* is the CP-9(1) "testing for reliability/integrity" gap at the ops layer; master MRC-030 is Draft-level only | Keep Weekly; the restore-drill element aligns with MRC-030's monthly test (ODP flag on exact split) |
+| OPS-008 (stale objects) | Add **AD Recycle Bin enabled-state verification** and tombstone-lifetime/lingering-object sanity check | Recycle Bin is a one-way-door recovery capability; its disabled state is only discovered during an incident. Tombstone lifetime too short = unrecoverable objects after a DC outage | Keep Monthly |
+| OPS-009 (DC disk/event logs) | Add **event-log retention/overflow policy verification** (max log size, "overwrite events as needed" setting) and a DC-critical event-source watchlist review (NTDS Replication, DFS Replication, DNS Server, TimeService) | DC Security/System logs wrapping too fast is a classic evidence-destruction finding; AU-4/AU-5 intent at the DC layer | Keep Daily |
+| OPS-011 (GPO) | Add **centralized GPO backup verification** (a current, restorable backup of all linked GPOs exists) and **stale/unlinked GPO detection** (GPOs with no link or no consumer for N cycles) | GPO replication health is covered; GPO *backup* and *hygiene* are separate failure modes (accidental deletion, ransomware, orphaned policy) | Keep Monthly |
+| OPS-012 (ntds.dit) | Add an **offline-defrag trigger review**: if DB size/fragmentation approaches the threshold where Microsoft recommends `ntdsutil` compact/offline maintenance, raise it as a planned change item rather than letting it grow unbounded | Size/health review currently stops at "report"; the defrag decision is the natural next step and needs change-control lead time | Keep Quarterly |
+
+### Exchange Messaging (cards 013–021)
+
+| Card | Suggested extension | Why | Cadence note |
+|---|---|---|---|
+| OPS-013 (DB health) | Add **backup-pass-flag / database mount-state / lagged-copy detail** per DB and a whitespace *trend* (not just current value) | Whitespace without trend hides a truncation problem early; backup-pass flag is the direct link to OPS-021 | Keep Weekly |
+| OPS-014 (DAG) | Add **witness/member detail** (witness server reachability, maintenance-mode members, network subnetwork config) | Failover readiness degrades silently when a witness or a member drops out of the expected set | Keep Daily |
+| OPS-015 (queues) | Add **queue-database capacity** and **outbound-connector saturation** review | Stuck queues are covered; a filling queue DB or saturated smart-host connector is the precursor failure | Keep Daily |
+| OPS-016 (certs) | Add **certificate-binding coverage check**: every Exchange service that requires a certificate (SMTP, IIS/OWA/ECP/ActiveSync, IMAP/POP if enabled) has a valid, non-expired binding — expiry is covered, *coverage* is not | An unbound service is an outage or a plaintext fallback waiting to happen | Keep Monthly |
+| OPS-017 (log truncation) | Add **transaction-log directory capacity alerting** (free space threshold on the log volume, not just truncation success) | Truncation failing because the volume is full is the failure mode this card exists to catch — check the volume too | Keep Daily |
+| OPS-019 (connectors/rules) | Add **transport-rule sprawl audit**: count of enabled/disabled rules, rules with no recent matches, conflicting/overlapping conditions | Rule sprawl is how mail flow silently changes behavior; "health review" currently doesn't quantify sprawl | Keep Monthly |
+| OPS-020 (message tracking) | Add **tracking-log partition/virtual-directory capacity and path health** | Tracking logs filling the volume breaks both troubleshooting and (in some configs) transport itself | Keep Weekly |
+
+### Security Tooling (cards 022–024)
+
+| Card | Suggested extension | Why | Cadence note |
+|---|---|---|---|
+| OPS-022 (ePO) | Extend heartbeat/coverage to **agent-version currency** (agents on outdated versions may not receive current DAT/OTP), **discovered-but-unenrolled endpoints**, and **policy-assignment violations** | Heartbeat proves the agent is alive, not that it is *current and compliant* — the efficacy gap GAP-ANALYSIS weakness #3 names, applied to ePO itself. New candidate B3 (OPS-037, Trellix DAT currency) complements this | Keep Weekly |
+| OPS-023 (Splunk) | Add **search-scheduler health** and (if clustered) **indexer/search-head cluster status**; cross-reference new OPS-053 (silent log sources) and B4 efficacy card | splunkd health + forwarders + capacity + license are covered; the search layer that actually produces detections is not | Keep Weekly |
+| OPS-024 (Nessus) | Add **scan-coverage completeness**: every in-scope asset was actually scanned this cycle, plus the **credential-auth-failure list** from the latest scans | Engine/plugin health is covered; an asset that silently never got scanned (or scans uncredentialed) shows as "healthy" while producing no real findings — complements B5 | Keep Weekly |
+
+### Windows Server (General) (cards 025–034)
+
+| Card | Suggested extension | Why | Cadence note |
+|---|---|---|---|
+| OPS-025 (AD CS) | Add **CA database + CA backup health** (CA private-key/DB backup recent and restorable) and **CRL/OCSP distribution-point availability** | CA health covers service status; losing the CA without a backup is unrecoverable, and clients fail cert validation silently when CRL points are down | Keep Monthly |
+| OPS-026 (scheduled tasks) | Note the `\Microsoft\*` exclusion is correct for *job success* monitoring; pair with new OPS-049 (persistence audit) which covers the security question the exclusion leaves open | Prevents a future reader from "fixing" the exclusion or assuming OS tasks are security-reviewed | No change; cross-ref |
+| OPS-027 (service account passwords) | Add **"password never expires" flag audit** for all service/user accounts and **gMSA coverage review** (which service accounts could/should migrate to group Managed Service Accounts) | Expiration *tracking* is covered; accounts configured to *never* expire are the inverse finding that tracking alone misses | Keep Monthly |
+| OPS-028 (hardware/OOB) | Add **OOB controller firmware currency** (iDRAC/iLO firmware vs. vendor current/advisories) and **OOB credential hygiene + management-network segmentation verification** | Card covers hardware *health*; the OOB controller is itself a privileged network-reachable admin surface (the card's own precautions say so) — its firmware and credentials deserve the same review cadence | Keep Weekly |
+| OPS-029 (functional patching) | Add **post-update service-health verification step** (confirm dependent services came back clean after patching) and **OEM driver/firmware alignment** via vendor catalog | Patching without post-verify leaves the fleet "patched but broken"; functional patching includes drivers/firmware per the card title | Keep Monthly |
+| OPS-031 (shares) | Add **share-permission baseline comparison**, **orphaned-share detection** (share path missing/inaccessible), and **hidden/administrative share inventory** | Share health + capacity is covered; permission drift and orphaned shares are access-control findings (AC-3/AC-6 intent) | Keep Weekly |
+| OPS-032 (DHCP) | Add **DHCP failover relationship health** (if scoped), **DHCP server event-log review**, and **rogue-DHCP detection** (unauthorized responders on the wire) | Scope utilization/lease health is covered; failover silently breaking or a rogue server handing out bad config are different failure classes | Keep Weekly |
+| OPS-033 (uptime/reboot) | Add **pending-reboot detection** (pending-rename-file / reboot-pending flags, pending-update lists) so "reboot compliance" is measured against reality, not just uptime | A server that has been up 90 days with pending patches is non-compliant but would pass a pure uptime check | Keep Weekly |
+| OPS-034 (core services) | Add **service startup-type audit** (Automatic services that should be Disabled/Manual on servers — e.g., Spooler where printing isn't needed) and **service failure-recovery action verification** (first/second/subsequent failure = restart where appropriate) | Service *health* is covered; startup-type hygiene shrinks the attack surface and failure-recovery config is what keeps health from becoming an outage | Keep Daily |
+
+---
+
+## Part 2 — New operational card candidates (OPS-046 onward)
+
+MRC-COVERAGE-REVIEW Part B already allocated **OPS-035…045** (B1–B11: enterprise backup job/catalog, WSUS, Trellix DAT currency, Splunk efficacy, Nessus credentialed success, BitLocker sweep, firewall-profile sweep, AppLocker health, NPS health, audit-policy sweep, cert inventory). The following **11 candidates (OPS-046…056)** are additional, not duplicated there. Cadences are "align with" an existing related card (internal analogue) or ODP-flagged per rule 1.
+
+> **Status (2026-12-20, Wave-2 build):** all 11 are now built as Guide-status cards (OPS-046…056), each with a companion read-only PowerShell script per rule 9. Where a check has a manual half the script does not cover (OPS-052/054/055), the card flags it and the script defers to the card's manual path rather than fabricating a pass. Tracking matrix: [`mrc-cards/README.md`](mrc-cards/README.md).
+
+| Proposed ID | Candidate card | What it checks | Cadence (source) | Pattern | Scriptable | Support intent / source |
+|---|---|---|---|---|---|---|
+| OPS-046 | **VSS writer & backup-prerequisite stability sweep** | `vssadmin list writers` — all writers Stable; no failed/shadow-copy errors; VSS service health; prerequisite health for every app-aware backup job (incl. OPS-007/021 and B1's solution jobs) | Weekly (align OPS-021/007 backup-verification rhythm; ODP flag) | A | Yes — `vssadmin`, VSS event logs | Prerequisite for all backup verification; NetBackup/Veeam guides assume stable VSS ([Veritas guide](../reference/external-sources/veritas-netbackup-administrators-guide.md), [Veeam guide](../reference/external-sources/veeam-backup-replication-user-guide.md)) |
+| OPS-047 | **Server DNS client configuration audit** | Sweep `Get-DnsClientServerAddress` across servers/DCs: every server points to internal AD DNS (not public resolvers); no stale/secondary public DNS | Monthly (align OPS-003 weekly DNS review at fleet scope; ODP flag) | A | Yes — `Get-DnsClientServerAddress` | Classic AD-breaking misconfiguration; nearest analogue [AD health monitoring](../reference/external-sources/microsoft-learn-active-directory-health-monitoring.md) (flag: practice-based) |
+| OPS-048 | **Local administrator group membership sweep + hidden-account audit** | `Get-LocalGroupMember Administrators` across fleet: flag unknown/orphaned/renamed local admin accounts, guest-state anomalies, accounts not in the authorized roster | Monthly (align OPS-008 stale-object cadence; ODP flag) | A/B | Yes — `Get-LocalGroupMember`, `net localgroup` | AC-6 least-privilege intent; [AD account-management cmdlets](../reference/external-sources/microsoft-learn-ad-account-management-cmdlets.md) (nearest analogue) |
+| OPS-049 | **Scheduled-task & autostart persistence audit** | Security-focused complement to OPS-026: tasks running as SYSTEM/privileged with world-writable action paths or writable working dirs, unexpected Run-key/startup-folder entries, non-standard task locations | Monthly (align OPS-026 weekly job-success cadence at security scope; ODP flag) | B | Yes — `Get-ScheduledTask` action/path inspection, startup-item enumeration | Persistence-vector review; no repo-external source names it — practice-based, ODP-flagged |
+| OPS-050 | **SMB/RDP host-hardening configuration sweep** | SMBv1 disabled fleet-wide, SMB signing per policy where required, RDP NLA enforced, RDP restricted to authorized groups/paths | Quarterly (align CM-6 baseline-check rhythm, master task #58; ODP flag) | A | Yes — `Get-SmbServerConfiguration`, `Get-SmbShare`, RDP reg/TSGateway queries | SC-8/CM-7/AC-17 intent; DoD STIG baselines in repo expect these settings ([DISA STIG compilations](../reference/external-sources/dod-cyber-exchange-stig-compilations.md)) |
+| OPS-051 | **Windows role/feature inventory drift** | `Get-WindowsFeature` sweep vs. approved baseline: unexpected roles/features installed (attack-surface creep), vs. CM-7 least functionality | Quarterly (align master task #85 CM-7(1) annual + #58 CM-6 quarterly; ODP flag) | A | Yes — `Get-WindowsFeature` | CM-7/CM-8 intent; [crosswalk CM-7 workbook](../reference/crosswalk/controls/CM-7.xlsx) |
+| OPS-052 | **Antivirus exclusion audit** | Review AV/EDR exclusion lists (ePO policy reports + local registry where applicable): exclusions are attack surface; flag broad/unjustified paths | Monthly (align OPS-022 weekly ePO rhythm; ODP flag) | B | Partially — ePO report export; local paths via registry | SI-3 malicious-code-protection intent; [Trellix ePO Product Guide](../reference/external-sources/trellix-epo-product-guide.md) |
+| OPS-053 | **Silent log-source detection (Splunk side)** | Expected-source inventory vs. actually-indexed sources: which critical log sources (DCs, firewalls, apps) have produced **zero events** in the window — "no news is not good news" detection | Weekly (align OPS-023 weekly; ODP flag) | A | Yes — Splunk REST/`_internal` index queries, e.g. `| eventcount` per source against a source inventory file | AU-6/SI-4 intent; [Splunk Admin Manual](../reference/external-sources/splunk-enterprise-admin-manual.md); directly strengthens master tasks #2/#22 |
+| OPS-054 | **Exchange update (HU/CU) compliance + post-update health** | Installed Exchange CU/HU level vs. current supported build; post-update service/DB health confirmation | Monthly (align SI-2 patch-cadence intent, master task #44; ODP flag) | A/C | Yes — `Get-ExchangeServer` build info, `UpdateService` health | SI-2 flaw-remediation intent; no repo-external Exchange-specific source — practice-based, ODP-flagged |
+| OPS-055 | **AD Sites & Services / subnet definition review** | Stale/missing subnet objects, sites without associated subnets, replication-topology sanity — the input that silently breaks OPS-001 replication health | Quarterly (align OPS-005/006 monthly AD-config reviews; ODP flag) | B | Partially — `Get-ADReplicationSite`, `Get-ADReplicationSubnet` | Replication reliability; nearest analogue [AD health monitoring](../reference/external-sources/microsoft-learn-active-directory-health-monitoring.md) |
+| OPS-056 | **SYSVOL script-folder content audit** | Inventory + change-detect (hash) logon/startup scripts under SYSVOL policy folders — SYSVOL script injection is a well-known domain-persistence vector; any change without a change ticket is a finding | Monthly (align OPS-004 weekly SYSVOL/DFSR at content scope; ODP flag) | B | Yes — file enumeration + hash baseline comparison | AC-2/CM-3 intent; no repo-external source names it — practice-based, ODP-flagged |
+
+**Numbering note:** these append after the B1–B11 allocation (OPS-035…045) exactly as MRC-COVERAGE-REVIEW Part D requires — append-only, never renumber (`build_operational_tasking.py` `OPS_TASKS` + `GUIDE_CARDS` skip-set pattern).
+
+---
+
+## Part 3 — Script & automation improvements
+
+1. **No "missing script" work for OPS-022/028/030** (deliberate N/A, see §0). If the organization later opts in, each card's Section 5.3 already specifies the query surface; a scripted version must still follow the scripts-README read-only/parameterized/structured-output standard.
+2. **One-time lint pass over the existing 31 scripts.** Spot-check found OPS-023/026 compliant, but a systematic pass should verify, per scripts-README rule 4: every script emits the minimum structured fields (`Timestamp`, `CheckName`, `Target`, `Result`, `Detail`); rule 5 exit-code discipline (0/1, no unhandled exceptions on unreachable hosts); rule 6 no embedded hostnames/credentials; safety disclaimer present in `.NOTES`. A `PSScriptAnalyzer` run plus a small custom field-check script would make this repeatable.
+3. **Cross-script dependency headers (addresses GAP-ANALYSIS weakness #2 at the script level).** Add a standard `.NOTES` line to dependent scripts naming their upstream checks, e.g. OPS-004 (DFSR) and OPS-011 (GPO) both note "interpret results in light of OPS-001 replication health"; OPS-016/025 note the certificate-dependency chain; B1 (backup) notes dependency on OPS-007/021 and OPS-046 (VSS). Cheap, and it makes the dependency model discoverable without a separate system.
+4. **Standardize report-folder convention.** Scripts already default to `.\reports\<MRC-ID>_<timestamp>.txt`; when the organization picks its GRC/ticketing system (PROGRESS.md open question #1), add the filing path to each script's `.NOTES` rather than leaving every card's Section 6 as "_fill in the exact path/system used at this organization_."
+
+## Part 4 — Structural improvements to the ops family
+
+1. **Frequency validation pass (GAP-ANALYSIS weakness #1).** The 34 frequencies are judgment calls. Candidates worth a deliberate decision (not unilateral change): OPS-005 FSMO (monthly — arguably quarterly; role *holders* rarely move, but holder *health* matters), OPS-012 ntdsdit (quarterly — fine, but add the defrag trigger per Part 1), OPS-030 licensing (quarterly — fine). Record decisions in `OPERATIONAL-TASKING.md`'s generator (`OPS_TASKS`) with a rationale comment, per the generate-don't-hand-author pattern.
+2. **Informational JSIG-support crosswalk.** `OPERATIONAL-TASKING.md` deliberately avoids per-row control citations (to prevent "extracted control requirement" confusion), and only five support relationships are noted in prose (#7, #21 → CP-9; #8 → AC-2; #22–24 → SI-3/AU-6/RA-5; #27 → IA-5). A **separate generated informational crosswalk** (ops task → supporting JSIG control, explicitly marked "supports intent, does not satisfy the control") would make the rest of those relationships complete and reviewable — the same pattern `CONTROL-LANGUAGE-CROSSWALK.md` uses for the master calendar, without touching the tasking table itself.
+3. **Evidence-location convention.** Every card's Section 6 carries the "_fill in_" placeholder. Once the GRC/ticketing choice is made (PROGRESS open question #1), define one `EVIDENCE-LOCATIONS.md` (or a card-section template variable) so all 34+ cards resolve to a real path consistently.
+4. **Target-state coverage matrix.** Today: AD/DC 12, Exchange 9, Security Tooling 3, Windows General 10. With B1–B11 + OPS-046…056 the tooling layer grows from 3 to 6+ cards (closing the efficacy gap), backup goes from 2 product-specific checks to a solution-level verification + VSS prerequisite, and Windows General gains the hardening/persistence/hygiene checks above. Recommend recording the target matrix in `OPERATIONAL-TASKING.md`'s generator docstring so future additions stay balanced.
+5. **Dependency table (seed for weakness #2).** Minimum viable dependency notes to add to cards/generators: OPS-001 → gates OPS-004, OPS-011, OPS-055 interpretation; OPS-025 → feeds OPS-016 and all cert-dependent services; OPS-007/021 + OPS-046 → prerequisite for B1 backup verification; OPS-023 → prerequisite for OPS-053 and B4 efficacy; WSUS (B2) → prerequisite for OPS-029/033 patch-compliance claims.
+
+## Part 5 — Prioritization (ops family)
+
+**Tier 1 — build first (high operational risk closed, scriptable, aligned cadence):**
+1. **OPS-046 VSS stability** (prerequisite for every backup claim in the family)
+2. **OPS-047 DNS client config audit** (classic AD-breaking finding, trivially scriptable)
+3. **OPS-048 local admin sweep** (AC-6 intent, trivially scriptable)
+4. **OPS-053 silent log sources** (the AU-6/SI-4 evidence chain depends on it; complements B4)
+5. **Part 1 extensions to OPS-007 (restorability) and OPS-025 (CA backup)** — the two highest-consequence "exists but not recoverable" gaps
+
+**Tier 2 — strong value, cadence needs ODP sign-off:** OPS-049 persistence audit, OPS-050 SMB/RDP hardening, OPS-051 role/feature drift, OPS-052 AV exclusions, OPS-054 Exchange updates, OPS-055 sites/subnets, OPS-056 SYSVOL scripts, plus the remaining Part 1 extensions (OPS-001/003/008/009/011/012, OPS-013…020/022/023/024/027…034 as tabled).
+
+**Tier 3 — process/structural:** script lint pass, dependency headers, JSIG-support crosswalk generator, evidence-location convention, frequency-validation decisions (Part 4 items).
+
+---
+
+*Planning-only per AGENTS.md rule 6. Nothing here modifies cards, scripts, `OPERATIONAL-TASKING.md`, or any generator; building any item requires the human-approved steps in MRC-COVERAGE-REVIEW Part D (append-only IDs, generate-don't-hand-author, scripts-README standard for any new Guide card's automation).*

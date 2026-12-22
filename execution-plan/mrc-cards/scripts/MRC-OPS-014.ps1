@@ -16,6 +16,13 @@
     This script is READ-ONLY. It never triggers a database copy switchover, evicts a DAG member, or
     changes quorum configuration -- Test-ReplicationHealth itself is a read-only diagnostic cmdlet.
 
+    OPS-085 FOLD-IN (database-copy state & queue trend): beyond replication health and redundancy,
+    this script now also reviews per-copy content-index state, snapshots each copy's CopyQueueLength
+    into a history file and flags queue growth/lag versus the prior cycle, and (optionally) surfaces
+    database-copy reseed events from the Exchange replication event log. Reseed-event detection is
+    parameterized (-ReseedEventLog / -ReseedEventIds) because the exact reseed event IDs are
+    organization/version-specific -- the script never guesses them (AGENTS.md rule 1).
+
 .PARAMETER DagName
     Name of a specific Database Availability Group to check. If omitted, checks every DAG in the
     organization.
@@ -23,6 +30,27 @@
 .PARAMETER OutputPath
     Path to write the combined report file. Defaults to
     .\reports\MRC-OPS-014_<yyyyMMdd-HHmmss>.txt (created if it does not exist).
+
+.PARAMETER HistoryPath
+    CSV history file used by the OPS-085 fold-in copy-queue-length trend check (appended each run).
+    Default: .\reports\MRC-OPS-014-copyqueue-history.csv. Keep it across cycles or the trend check
+    has nothing to compare against.
+
+.PARAMETER CopyQueueWarnThreshold
+    CopyQueueLength value above which a database copy is flagged as replication lag. Default: 1000.
+    ODP judgment -- confirm with the Exchange administrator.
+
+.PARAMETER ReseedEventLog
+    Event log name to scan for database-copy reseed events (OPS-085 fold-in). Default:
+    'MSExchangeRepl'.
+
+.PARAMETER ReseedEventIds
+    Array of reseed event IDs to look for in -ReseedEventLog. Default: empty (detection skipped with
+    a note). Supply the organization's actual reseed event IDs to enable this check; the script does
+    not guess them.
+
+.PARAMETER ReseedLookbackDays
+    How far back to scan -ReseedEventLog for reseed events. Default: 2.
 
 .EXAMPLE
     .\MRC-OPS-014.ps1
@@ -38,9 +66,10 @@
     Frequency  : Daily
     Baseline   : Exchange Server DAG (per AGENTS.md rule 8)
     Requires   : Must be run in (or via a remote session to) Exchange Management Shell.
-    Exit codes : 0 = Test-ReplicationHealth passes every check on every DAG member and every database
-                 copy is in a healthy, redundant state. 1 = any check fails, or the DAG(s) could not
-                 be queried.
+    Exit codes : 0 = Test-ReplicationHealth passes every check on every DAG member, every database
+                 copy is in a healthy, redundant state, content indexes are healthy, and no copy
+                 queue exceeds its threshold. 1 = any check fails/warns (including the OPS-085
+                 fold-in content-index/queue checks), or the DAG(s) could not be queried.
 
     SAFETY DISCLAIMER: Provided as a starting point for the stated baseline environment. Not
     validated against a live production system in this repository. A human must review this script's
@@ -54,7 +83,22 @@ param(
     [string] $DagName,
 
     [Parameter(Mandatory = $false)]
-    [string] $OutputPath = ".\reports\MRC-OPS-014_$(Get-Date -Format 'yyyyMMdd-HHmmss').txt"
+    [string] $OutputPath = ".\reports\MRC-OPS-014_$(Get-Date -Format 'yyyyMMdd-HHmmss').txt",
+
+    [Parameter(Mandatory = $false)]
+    [string] $HistoryPath = ".\reports\MRC-OPS-014-copyqueue-history.csv",
+
+    [Parameter(Mandatory = $false)]
+    [int] $CopyQueueWarnThreshold = 1000,
+
+    [Parameter(Mandatory = $false)]
+    [string] $ReseedEventLog = 'MSExchangeRepl',
+
+    [Parameter(Mandatory = $false)]
+    [int[]] $ReseedEventIds = @(),
+
+    [Parameter(Mandatory = $false)]
+    [int] $ReseedLookbackDays = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -156,6 +200,106 @@ try {
     Write-ReportLine "WARNING: could not query database copy status for redundancy check: $($_.Exception.Message)"
 }
 
+# --- OPS-085 fold-in: database-copy state, content-index state, and copy-queue-length trend ---
+try {
+    $copyStatus = @(Get-MailboxDatabaseCopyStatus -Identity * -ErrorAction Stop)
+
+    # Content-index state per copy
+    foreach ($copy in $copyStatus) {
+        $ciState = $copy.ContentIndexState
+        if ($ciState -and $ciState -ne 'Healthy') {
+            if ($overallExitCode -eq 0) { $overallExitCode = 1 }
+            $results.Add([pscustomobject]@{
+                Timestamp = $ts; CheckName = 'DB-ContentIndex'; Target = "$($copy.DatabaseName)/$($copy.Name)"
+                Result = 'Warning'; Detail = "Content index state '$ciState' (not Healthy) -- search/indexing for this copy is degraded; investigate the content index"
+            })
+            Write-ReportLine "$($copy.DatabaseName)/$($copy.Name) content index: $ciState (Warning)"
+        }
+    }
+
+    # Copy-queue-length snapshot + trend vs prior cycle (history file)
+    $history = @{}
+    if (Test-Path -LiteralPath $HistoryPath) {
+        foreach ($row in (Import-Csv -LiteralPath $HistoryPath)) {
+            $key = "$($row.Database)/$($row.Server)"
+            if (-not $history.ContainsKey($key) -or [datetime]$row.Timestamp -gt [datetime]$history[$key].Timestamp) {
+                $history[$key] = $row
+            }
+        }
+    }
+    $historyRows = New-Object System.Collections.Generic.List[object]
+    foreach ($copy in $copyStatus) {
+        $cql = $copy.CopyQueueLength
+        if ($null -eq $cql) { continue }
+        $key = "$($copy.Database)/$($copy.Name)"
+        $historyRows.Add([pscustomobject]@{
+            Timestamp = $ts; Database = $copy.DatabaseName; Server = $copy.Name; CopyQueueLength = $cql
+        })
+        $lagResult = if ($cql -gt $CopyQueueWarnThreshold) { 'Warning' } else { $null }
+        $trendNote = ''
+        if ($history.ContainsKey($key)) {
+            $prevCql = [int]$history[$key].CopyQueueLength
+            $delta = $cql - $prevCql
+            if ($delta -gt 0) { $trendNote = " (queue GREW by $delta vs prior cycle: $prevCql -> $cql)" }
+            elseif ($delta -lt 0) { $trendNote = " (queue draining: $prevCql -> $cql)" }
+            else { $trendNote = " (queue stable at $cql)" }
+        } else {
+            $trendNote = ' (first recorded reading for this copy)'
+        }
+        if ($lagResult) {
+            if ($overallExitCode -eq 0) { $overallExitCode = 1 }
+            $results.Add([pscustomobject]@{
+                Timestamp = $ts; CheckName = 'DB-CopyQueue'; Target = $key
+                Result = $lagResult; Detail = "CopyQueueLength $cql exceeds threshold $CopyQueueWarnThreshold$trendNote -- replication lag; check network/log generation on this copy"
+            })
+            Write-ReportLine "$key copy queue: $cql > $CopyQueueWarnThreshold$trendNote (Warning)"
+        } elseif ($trendNote -like '*GREW*') {
+            $results.Add([pscustomobject]@{
+                Timestamp = $ts; CheckName = 'DB-CopyQueue'; Target = $key
+                Result = 'Warning'; Detail = "CopyQueueLength growing$trendNote (now $cql, below threshold) -- watch for backlog growth next cycle"
+            })
+            Write-ReportLine "$key copy queue growing$trendNote (Warning)"
+        }
+    }
+    $histDir = Split-Path -Path $HistoryPath -Parent
+    if ($histDir -and -not (Test-Path -LiteralPath $histDir)) { New-Item -ItemType Directory -Path $histDir -Force | Out-Null }
+    $historyRows | Export-Csv -LiteralPath $HistoryPath -Append -NoTypeInformation
+    Write-ReportLine "Appended $($historyRows.Count) copy-queue reading(s) to $HistoryPath."
+} catch {
+    $results.Add([pscustomobject]@{
+        Timestamp = $ts; CheckName = 'DB-CopyState'; Target = '(organization)'
+        Result = 'Warning'; Detail = "Could not query database copy state/queue for OPS-085 fold-in: $($_.Exception.Message)"
+    })
+    if ($overallExitCode -eq 0) { $overallExitCode = 1 }
+    Write-ReportLine "WARNING: could not query database copy state/queue: $($_.Exception.Message)"
+}
+
+# --- OPS-085 fold-in: database-copy reseed events (parameterized; never guessed) ---
+if ($ReseedEventIds.Count -gt 0) {
+    try {
+        $reseedEvents = @(Get-WinEvent -FilterHashtable @{ LogName = $ReseedEventLog; Id = $ReseedEventIds; StartTime = (Get-Date).AddDays(-$ReseedLookbackDays) } -MaxEvents 100 -ErrorAction Stop)
+        if ($reseedEvents.Count -gt 0) {
+            foreach ($ev in $reseedEvents) {
+                $results.Add([pscustomobject]@{
+                    Timestamp = $ts; CheckName = 'DB-Reseed'; Target = $ev.MachineName
+                    Result = 'Warning'; Detail = "Database-copy reseed event (ID $($ev.Id)) at $($ev.TimeCreated): $($ev.Message.Split("`n")[0]) -- a reseed often signals log-truncation/disk problems (see MRC-OPS-017); confirm cause"
+                })
+                Write-ReportLine "Reseed event ID $($ev.Id) at $($ev.TimeCreated) on $($ev.MachineName) (Warning)"
+            }
+        } else {
+            Write-ReportLine "No database-copy reseed events in the last $ReseedLookbackDays day(s)."
+        }
+    } catch {
+        $results.Add([pscustomobject]@{
+            Timestamp = $ts; CheckName = 'DB-Reseed'; Target = $ReseedEventLog
+            Result = 'Warning'; Detail = "Could not read reseed events from '$ReseedEventLog': $($_.Exception.Message)"
+        })
+        Write-ReportLine "WARNING: could not read reseed events: $($_.Exception.Message)"
+    }
+} else {
+    Write-ReportLine "NOTE: reseed-event detection skipped -- supply -ReseedEventIds (the organization's actual reseed event IDs) to enable it; the script does not guess event IDs."
+}
+
 Write-ReportLine ""
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
@@ -168,7 +312,7 @@ $warnCount = ($results | Where-Object Result -eq 'Warning').Count
 $passCount = ($results | Where-Object Result -eq 'Pass').Count
 Write-ReportLine "Totals: $passCount passed, $failCount failed, $warnCount warning(s)."
 
-Write-Host "DAG health/failover readiness check complete. $passCount passed / $failCount failed / $warnCount warning(s). Report: $OutputPath"
+Write-Host "DAG health/failover readiness check (incl. OPS-085 copy-state/queue fold-in) complete. $passCount passed / $failCount failed / $warnCount warning(s). Report: $OutputPath"
 
 $results
 exit $overallExitCode

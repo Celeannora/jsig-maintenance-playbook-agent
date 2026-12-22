@@ -16,9 +16,9 @@ Requirement statements and control enhancements are populated from the official 
 | [IA-6](#ia-6) | Authenticator Feedback | 153 | LOW, MODERATE, HIGH |
 | [IA-7](#ia-7) | Cryptographic Module Authentication | 153 | LOW, MODERATE, HIGH |
 | [IA-8](#ia-8) | Identification And Authentication (Non-Organizational Users) | 154 | LOW, MODERATE, HIGH |
-| [IA-9](#ia-9) | Service Identification And Authentication | 155 | Not listed in NIST XML / verify |
-| [IA-10](#ia-10) | Adaptive Identification And Authentication | 156 | Not listed in NIST XML / verify |
-| [IA-11](#ia-11) | Re-Authentication | 156 | Not listed in NIST XML / verify |
+| [IA-9](#ia-9) | Service Identification And Authentication | 155 | Listed in NIST XML; no baseline-impact data |
+| [IA-10](#ia-10) | Adaptive Identification And Authentication | 156 | Listed in NIST XML; no baseline-impact data |
+| [IA-11](#ia-11) | Re-Authentication | 156 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

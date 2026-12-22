@@ -23,6 +23,10 @@
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "USER-INITIATED LOGOUTS / MESSAGE DISPLAYS"
   },
+  "AC-13": {
+    "source": "reference/JSIG-source/chapter-3-AC-family.md",
+    "title": "SUPERVISION AND REVIEW \u2014 ACCESS CONTROL"
+  },
   "AC-14": {
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "PERMITTED ACTIONS WITHOUT IDENTIFICATION OR AUTHENTICATION"
@@ -479,19 +483,23 @@
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "SYSTEM USE NOTIFICATION"
   },
-  "AC-8(1)": {
+  "AC-9": {
+    "source": "reference/JSIG-source/chapter-3-AC-family.md",
+    "title": "PREVIOUS LOGON (ACCESS) NOTIFICATION"
+  },
+  "AC-9(1)": {
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "UNSUCCESSFUL LOGONS"
   },
-  "AC-8(2)": {
+  "AC-9(2)": {
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "SUCCESSFUL / UNSUCCESSFUL LOGONS"
   },
-  "AC-8(3)": {
+  "AC-9(3)": {
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "NOTIFICATION OF ACCOUNT CHANGES"
   },
-  "AC-8(4)": {
+  "AC-9(4)": {
     "source": "reference/JSIG-source/chapter-3-AC-family.md",
     "title": "ADDITIONAL LOGON INFORMATION"
   },
@@ -1411,58 +1419,6 @@
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "IDENTIFICATION AND AUTHENTICATION POLICY AND PROCEDURES"
   },
-  "IA-1(1)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS"
-  },
-  "IA-1(10)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "SINGLE SIGN-ON"
-  },
-  "IA-1(11)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "REMOTE ACCESS - SEPARATE DEVICE"
-  },
-  "IA-1(12)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "ACCEPTANCE OF PIV CREDENTIALS"
-  },
-  "IA-1(13)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "OUT-OF-BAND AUTHENTICATION"
-  },
-  "IA-1(2)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS"
-  },
-  "IA-1(3)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "LOCAL ACCESS TO PRIVILEGED ACCOUNTS"
-  },
-  "IA-1(4)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "LOCAL ACCESS TO NON-PRIVILEGED ACCOUNTS"
-  },
-  "IA-1(5)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "GROUP AUTHENTICATION"
-  },
-  "IA-1(6)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS - SEPARATE DEVICE"
-  },
-  "IA-1(7)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS - SEPARATE DEVICE"
-  },
-  "IA-1(8)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS - REPLAY RESISTANT"
-  },
-  "IA-1(9)": {
-    "source": "reference/JSIG-source/chapter-3-IA-family.md",
-    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS - REPLAY RESISTANT"
-  },
   "IA-10": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "ADAPTIVE IDENTIFICATION AND AUTHENTICATION"
@@ -1470,6 +1426,62 @@
   "IA-11": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "RE-AUTHENTICATION"
+  },
+  "IA-2": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "IDENTIFICATION AND AUTHENTICATION (ORGANIZATIONAL USERS)"
+  },
+  "IA-2(1)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS"
+  },
+  "IA-2(10)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "SINGLE SIGN-ON"
+  },
+  "IA-2(11)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "REMOTE ACCESS - SEPARATE DEVICE"
+  },
+  "IA-2(12)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "ACCEPTANCE OF PIV CREDENTIALS"
+  },
+  "IA-2(13)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "OUT-OF-BAND AUTHENTICATION"
+  },
+  "IA-2(2)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS"
+  },
+  "IA-2(3)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "LOCAL ACCESS TO PRIVILEGED ACCOUNTS"
+  },
+  "IA-2(4)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "LOCAL ACCESS TO NON-PRIVILEGED ACCOUNTS"
+  },
+  "IA-2(5)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "GROUP AUTHENTICATION"
+  },
+  "IA-2(6)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS - SEPARATE DEVICE"
+  },
+  "IA-2(7)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS - SEPARATE DEVICE"
+  },
+  "IA-2(8)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO PRIVILEGED ACCOUNTS - REPLAY RESISTANT"
+  },
+  "IA-2(9)": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "NETWORK ACCESS TO NON-PRIVILEGED ACCOUNTS - REPLAY RESISTANT"
   },
   "IA-3": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
@@ -1595,23 +1607,27 @@
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION"
   },
-  "IA-7(1)": {
+  "IA-8": {
+    "source": "reference/JSIG-source/chapter-3-IA-family.md",
+    "title": "IDENTIFICATION AND AUTHENTICATION (NON-ORGANIZATIONAL USERS)"
+  },
+  "IA-8(1)": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "ACCEPTANCE OF PIV CREDENTIALS FROM OTHER AGENCIES"
   },
-  "IA-7(2)": {
+  "IA-8(2)": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "ACCEPTANCE OF THIRD-PARTY CREDENTIALS"
   },
-  "IA-7(3)": {
+  "IA-8(3)": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "USE OF FICAM-APPROVED PRODUCTS"
   },
-  "IA-7(4)": {
+  "IA-8(4)": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "USE OF FICAM-ISSUED PROFILES"
   },
-  "IA-7(5)": {
+  "IA-8(5)": {
     "source": "reference/JSIG-source/chapter-3-IA-family.md",
     "title": "ACCEPTANCE OF PIV-I CREDENTIALS"
   },
@@ -3002,6 +3018,14 @@
   "SC-2(1)": {
     "source": "reference/JSIG-source/chapter-3-SC-family.md",
     "title": "INTERFACES FOR NON-PRIVILEGED USERS"
+  },
+  "SC-20": {
+    "source": "reference/JSIG-source/chapter-3-SC-family.md",
+    "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)"
+  },
+  "SC-21": {
+    "source": "reference/JSIG-source/chapter-3-SC-family.md",
+    "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)"
   },
   "SC-22": {
     "source": "reference/JSIG-source/chapter-3-SC-family.md",

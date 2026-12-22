@@ -11,9 +11,9 @@ Requirement statements and control enhancements are populated from the official 
 | [RA-1](#ra-1) | Risk Assessment Policy And Procedures | 218 | LOW, MODERATE, HIGH |
 | [RA-2](#ra-2) | Security Categorization | 218 | LOW, MODERATE, HIGH |
 | [RA-3](#ra-3) | Risk Assessment | 219 | LOW, MODERATE, HIGH |
-| [RA-4](#ra-4) | Risk Assessment Update | 220 | Not listed in NIST XML / verify |
+| [RA-4](#ra-4) | Risk Assessment Update | 220 | Listed in NIST XML; no baseline-impact data |
 | [RA-5](#ra-5) | Vulnerability Scanning | 220 | LOW, MODERATE, HIGH |
-| [RA-6](#ra-6) | Technical Surveillance Countermeasures Survey | 223 | Not listed in NIST XML / verify |
+| [RA-6](#ra-6) | Technical Surveillance Countermeasures Survey | 223 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

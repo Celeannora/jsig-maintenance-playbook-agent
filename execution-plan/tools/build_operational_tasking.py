@@ -97,6 +97,67 @@ OPS_TASKS = [
     (32, "Weekly", "DHCP scope utilization and lease health check", "Windows Server (General)", "Network Administrator", "B", "Windows Server DHCP Server role"),
     (33, "Weekly", "Server uptime and patch-reboot compliance tracking", "Windows Server (General)", "System Administrator", "A", "WSUS (Windows Server Update Services)"),
     (34, "Daily", "Core Windows service health check across servers", "Windows Server (General)", "System Administrator", "A", "Windows Server (Services console)"),
+
+    # --- Wave-2 tasks (built 2026-12-20; originally proposed as MRC-COVERAGE-REVIEW.md
+    # Part B B1-B11 = MRC-OPS-035...045 and OPERATIONAL-MAINTENANCE-REVIEW.md Part 2 =
+    # MRC-OPS-046...056). Append-only IDs 35-56, reserved since the Wave-3 build --
+    # never renumber (AGENTS.md / MRC-COVERAGE-REVIEW.md Part D). Cadences are single
+    # values chosen by aligning to the nearest existing card's rhythm; each is ODP-flagged
+    # in its card per rule 1 (several source candidates had compound cadences, e.g. B1's
+    # "weekly job review + monthly catalog/retention" -- the calendar row carries the
+    # primary cadence and the card body documents the deeper cycle).
+    (35, "Weekly", "Enterprise backup job success and catalog/retention verification", "Windows Server (General)", "System Administrator", "B", "Enterprise backup solution (NetBackup bpimagelist / Veeam Get-VBRJob)"),
+    (36, "Weekly", "WSUS / update-infrastructure health check (sync, capacity, stale clients)", "Windows Server (General)", "System Administrator", "B", "WSUS (Get-WsusServer COM API, content directory)"),
+    (37, "Weekly", "Trellix ePO fleet-wide DAT/OTP currency review", "Security Tooling (Operational Health)", "System Administrator", "B", "Trellix/McAfee ePO (system tree, product-deployment reports)"),
+    (38, "Weekly", "Splunk detection efficacy review (search health, correlation audits)", "Security Tooling (Operational Health)", "System Administrator", "B", "Splunk (REST API, _internal indexes)"),
+    (39, "Monthly", "Nessus credentialed-scan success-rate review", "Security Tooling (Operational Health)", "System Administrator", "B", "Nessus (REST API, scan results)"),
+    (40, "Monthly", "BitLocker / encryption-at-rest fleet sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-BitLockerVolume / WMI)"),
+    (41, "Quarterly", "Host firewall profile enforcement sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-NetFirewallProfile, GPO)"),
+    (42, "Monthly", "AppLocker policy health and exception review", "Windows Server (General)", "System Administrator", "B", "Windows Server (Get-AppLockerPolicy, AppLocker events)"),
+    (43, "Monthly", "NPS/RADIUS network-access health check", "Windows Server (General)", "System Administrator", "A", "Windows Server NPS (event logs, Get-Nps* cmdlets)"),
+    (44, "Monthly", "Audit-policy and audit-generation verification sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (auditpol, wevtutil, security log)"),
+    (45, "Monthly", "Enterprise certificate inventory and expiry discovery", "Windows Server (General)", "System Administrator", "B", "Windows Server (certificate stores, AD CS)"),
+    (46, "Weekly", "VSS writer and backup-prerequisite stability sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (vssadmin, VSS event logs)"),
+    (47, "Monthly", "Server DNS client configuration audit", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-DnsClientServerAddress)"),
+    (48, "Monthly", "Local administrator group membership and hidden-account sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-LocalGroupMember, net localgroup)"),
+    (49, "Monthly", "Scheduled-task and autostart persistence audit", "Windows Server (General)", "System Administrator", "B", "Windows Server (Get-ScheduledTask, startup items)"),
+    (50, "Quarterly", "SMB/RDP host-hardening configuration sweep", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-SmbServerConfiguration, RDP registry/TSGateway)"),
+    (51, "Quarterly", "Windows role/feature inventory drift review", "Windows Server (General)", "System Administrator", "A", "Windows Server (Get-WindowsFeature)"),
+    (52, "Monthly", "Antivirus exclusion audit", "Security Tooling (Operational Health)", "System Administrator", "B", "Trellix/McAfee ePO + Windows Server registry"),
+    (53, "Weekly", "Silent log-source detection (Splunk side)", "Security Tooling (Operational Health)", "System Administrator", "A", "Splunk (REST API, _internal index)"),
+    (54, "Monthly", "Exchange update (HU/CU) compliance and post-update health check", "Exchange Messaging", "System Administrator", "A", "Exchange Server (Get-ExchangeServer, UpdateService)"),
+    (55, "Quarterly", "AD Sites and Services / subnet definition review", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory (Get-ADReplicationSite, Get-ADReplicationSubnet)"),
+    (56, "Monthly", "SYSVOL script-folder content audit", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory (SYSVOL file enumeration + hashing)"),
+
+    # --- Wave-3 tasks (approved 2026-12-20, SERVER-ADMIN-MAINTENANCE-PROPOSALS.md) ---
+    (57, "Monthly", "Dormant-account detection sweep", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory / Windows Server (PowerShell, Search-ADAccount)"),
+    (58, "Quarterly", "Domain privileged-group membership sweep", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory / Windows Server (PowerShell, Get-ADGroupMember)"),
+    (59, "Monthly", "Built-in/administrator account hygiene check", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory / Windows Server (PowerShell, Get-LocalUser)"),
+    (60, "Monthly", "Joiner/mover/leaver SLA audit", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory / Windows Server + HR/termination feed"),
+    (61, "Quarterly", "Local security-policy baseline comparison", "Windows Server (General)", "System Administrator", "B", "Windows Server (secedit.exe, registry, Group Policy)"),
+    (62, "Quarterly", "Credential-protection state sweep (Credential Guard/VBS/LSASS PPL)", "Windows Server (General)", "System Administrator", "A", "Windows Server (PowerShell, Get-CimInstance DeviceGuard)"),
+    (63, "Monthly", "PowerShell/WinRM logging and security configuration check", "Windows Server (General)", "System Administrator", "A", "Windows Server (PowerShell, registry, WSMan)"),
+    (64, "Monthly", "LAPS deployment/state review", "Active Directory / Domain Controllers", "System Administrator", "B", "Active Directory / Windows LAPS"),
+    (65, "Weekly", "Time-synchronization health check (PDCe + members)", "Active Directory / Domain Controllers", "System Administrator", "A", "Windows Server (w32tm.exe, Active Directory)"),
+    (66, "Monthly", "Fleet disk-capacity trend/projection review", "Windows Server (General)", "System Administrator", "A", "Windows Server (PowerShell, Win32_LogicalDisk)"),
+    (67, "Monthly", "Storage path/multipath (MPIO) health check", "Windows Server (General)", "System Administrator", "A", "Windows Server (MPIO/iSCSI cmdlets, vendor storage tools)"),
+    (68, "Monthly", "Virtualization guest hygiene check (Integration Services, orphaned snapshots)", "Windows Server (General)", "System Administrator", "B", "Hyper-V / virtualization platform management tools"),
+    (69, "Monthly", "Performance baseline/trend review (PerfMon)", "Windows Server (General)", "System Administrator", "B", "Windows Server (Performance Monitor, Get-Counter)"),
+    (70, "Monthly", "Server inventory reconciliation sweep", "Windows Server (General)", "System Administrator", "B", "Active Directory / Windows Server + inventory/CMDB record"),
+    (71, "Quarterly", "Decommission completeness audit", "Windows Server (General)", "System Administrator", "B", "Active Directory / Windows Server DNS + inventory records"),
+    (72, "Quarterly", "Host BIOS/driver/firmware currency review", "Windows Server (General)", "System Administrator", "B", "Windows Server (WMI), OEM management tools"),
+    (73, "Quarterly", "Print-spooler hardening and hygiene check", "Windows Server (General)", "System Administrator", "B", "Windows Server (Print Management, registry)"),
+    (74, "Monthly", "Shadow-copy/Previous-Versions state check on file shares", "Windows Server (General)", "System Administrator", "A", "Windows Server (VSS, File and Storage Services)"),
+    (75, "Monthly", "File-server DFSR replication health check", "Windows Server (General)", "System Administrator", "A", "Windows Server (dfsrdiag.exe, DFS Replication cmdlets)"),
+    (76, "Quarterly", "DNS zone-transfer and notification security review", "Active Directory / Domain Controllers", "System Administrator", "B", "Windows Server DNS Server role (DNS console, dnscmd.exe)"),
+    (77, "Quarterly", "DNS conditional-forwarder/trust-point/root-hints audit", "Active Directory / Domain Controllers", "System Administrator", "B", "Windows Server DNS Server role (Get-DnsServer* cmdlets)"),
+    (78, "Monthly", "Immutable/offsite backup-copy verification", "Windows Server (General)", "System Administrator", "B", "Enterprise backup solution (NetBackup primary / Veeam alternate -- product-agnostic)"),
+    (79, "Quarterly", "Recovery-media currency check", "Windows Server (General)", "System Administrator", "B", "Windows Server (Windows ADK recovery drive/WinPE media)"),
+    (80, "Semi-annual", "DR/restore-drill evidence review", "Windows Server (General)", "System Administrator", "B", "Enterprise backup solution + DR drill records"),
+    (81, "Weekly", "Log-forwarding pipeline health check", "Security Tooling (Operational Health)", "System Administrator", "A", "Windows Event Forwarding / Splunk forwarders"),
+    (82, "Monthly", "Sysmon/EDR sensor state sweep", "Security Tooling (Operational Health)", "System Administrator", "A", "Sysmon, Trellix/McAfee ePO"),
+    (83, "Monthly", "Unexpected-reboot/crash-dump trend review", "Windows Server (General)", "System Administrator", "B", "Windows Server (Event Viewer, Sysinternals tools)"),
+    (84, "Monthly", "ActiveSync/mobile-device policy compliance review", "Exchange Messaging", "System Administrator", "B", "Exchange Server (Exchange Admin Center / Exchange Management Shell)"),
 ]
 
 RACI = {"accountable": "ISSM", "consulted": "ISSO", "informed": "AO/DAO"}
@@ -146,6 +207,58 @@ GUIDE_CARDS = {
     32,  # MRC-OPS-032 -- DHCP scope utilization and lease health check
     33,  # MRC-OPS-033 -- Server uptime and patch-reboot compliance tracking
     34,  # MRC-OPS-034 -- Core Windows service health check across servers
+    # Wave-2 (built 2026-12-20): all hand-authored at Guide quality per AGENTS.md rule 8.
+    35,  # MRC-OPS-035 -- Enterprise backup job success and catalog/retention verification
+    36,  # MRC-OPS-036 -- WSUS / update-infrastructure health check
+    37,  # MRC-OPS-037 -- Trellix ePO fleet-wide DAT/OTP currency review (Guide, no script -- ePO console/report task, precedent OPS-022)
+    38,  # MRC-OPS-038 -- Splunk detection efficacy review
+    39,  # MRC-OPS-039 -- Nessus credentialed-scan success-rate review
+    40,  # MRC-OPS-040 -- BitLocker / encryption-at-rest fleet sweep
+    41,  # MRC-OPS-041 -- Host firewall profile enforcement sweep
+    42,  # MRC-OPS-042 -- AppLocker policy health and exception review
+    43,  # MRC-OPS-043 -- NPS/RADIUS network-access health check
+    44,  # MRC-OPS-044 -- Audit-policy and audit-generation verification sweep
+    45,  # MRC-OPS-045 -- Enterprise certificate inventory and expiry discovery
+    46,  # MRC-OPS-046 -- VSS writer and backup-prerequisite stability sweep
+    47,  # MRC-OPS-047 -- Server DNS client configuration audit
+    48,  # MRC-OPS-048 -- Local administrator group membership and hidden-account sweep
+    49,  # MRC-OPS-049 -- Scheduled-task and autostart persistence audit
+    50,  # MRC-OPS-050 -- SMB/RDP host-hardening configuration sweep
+    51,  # MRC-OPS-051 -- Windows role/feature inventory drift review
+    52,  # MRC-OPS-052 -- Antivirus exclusion audit (partial script -- ePO side manual)
+    53,  # MRC-OPS-053 -- Silent log-source detection (Splunk side)
+    54,  # MRC-OPS-054 -- Exchange update (HU/CU) compliance and post-update health check
+    55,  # MRC-OPS-055 -- AD Sites and Services / subnet definition review (partial script)
+    56,  # MRC-OPS-056 -- SYSVOL script-folder content audit
+    # Wave-3 (approved 2026-12-20): all hand-authored at Guide quality per AGENTS.md rule 8.
+    57,  # MRC-OPS-057 -- Dormant-account detection sweep
+    58,  # MRC-OPS-058 -- Domain privileged-group membership sweep
+    59,  # MRC-OPS-059 -- Built-in/administrator account hygiene check
+    60,  # MRC-OPS-060 -- Joiner/mover/leaver SLA audit (partial script -- HR-feed reconciliation is manual)
+    61,  # MRC-OPS-061 -- Local security-policy baseline comparison
+    62,  # MRC-OPS-062 -- Credential-protection state sweep (Credential Guard/VBS/LSASS PPL)
+    63,  # MRC-OPS-063 -- PowerShell/WinRM logging and security configuration check
+    64,  # MRC-OPS-064 -- LAPS deployment/state review (source-weak -- no LAPS source in repo; ODP-flagged)
+    65,  # MRC-OPS-065 -- Time-synchronization health check (PDCe + members)
+    66,  # MRC-OPS-066 -- Fleet disk-capacity trend/projection review
+    67,  # MRC-OPS-067 -- Storage path/multipath (MPIO) health check (partial script -- vendor SAN tools manual)
+    68,  # MRC-OPS-068 -- Virtualization guest hygiene check (partial script -- Hyper-V module; vendor checks manual)
+    69,  # MRC-OPS-069 -- Performance baseline/trend review (PerfMon)
+    70,  # MRC-OPS-070 -- Server inventory reconciliation sweep
+    71,  # MRC-OPS-071 -- Decommission completeness audit (partial script -- AD/DNS residue checkable; rest manual)
+    72,  # MRC-OPS-072 -- Host BIOS/driver/firmware currency review (partial script -- WMI enumeration; OEM advisories manual)
+    73,  # MRC-OPS-073 -- Print-spooler hardening and hygiene check
+    74,  # MRC-OPS-074 -- Shadow-copy/Previous-Versions state check on file shares
+    75,  # MRC-OPS-075 -- File-server DFSR replication health check
+    76,  # MRC-OPS-076 -- DNS zone-transfer and notification security review (partial script -- transfer-tab settings need console review)
+    77,  # MRC-OPS-077 -- DNS conditional-forwarder/trust-point/root-hints audit
+    78,  # MRC-OPS-078 -- Immutable/offsite backup-copy verification (Guide, no script -- product-specific backup-console verification; NetBackup/Veeam paths documented manually per rule 8, same precedent as MRC-OPS-022)
+    79,  # MRC-OPS-079 -- Recovery-media currency check (Guide, no script -- inherently manual media task)
+    80,  # MRC-OPS-080 -- DR/restore-drill evidence review (Guide, no script -- judgment/manual drill task)
+    81,  # MRC-OPS-081 -- Log-forwarding pipeline health check (partial script -- WEF side; UF side via OPS-023-style checks)
+    82,  # MRC-OPS-082 -- Sysmon/EDR sensor state sweep (partial script -- Sysmon side; ePO console manual)
+    83,  # MRC-OPS-083 -- Unexpected-reboot/crash-dump trend review
+    84,  # MRC-OPS-084 -- ActiveSync/mobile-device policy compliance review (partial script -- EMS side; console review manual)
 }
 
 
@@ -165,13 +278,27 @@ def render_calendar():
         "that gap: pure IT-operations/functional-health sysadmin tasking for a Windows Server Active Directory "
         "domain, Exchange, and the same tool stack named in `mrc-cards/master/` (Trellix/McAfee HBSS, Splunk, Nessus).",
         "",
-        "**No row below cites a JSIG Control ID as its driver** — none of these 34 tasks are formally required by a "
+        "**No row below cites a JSIG Control ID as its driver** — none of these " + str(len(OPS_TASKS)) + " tasks are formally required by a "
         "specific JSIG ODP the way every Master Calendar row is. A handful operationally *support* the intent of a "
         "nearby control family without being required by it: backup-verification tasks (#7, #21) support CP-9's "
         "intent; AD object cleanup (#8) supports AC-2's intent; tool-health checks (#22–24) support SI-3/AU-6/RA-5's "
-        "intent; service-account password tracking (#27) supports IA-5's intent. Those are informational context, "
+        "intent; service-account password tracking (#27) supports IA-5's intent. The Wave-2 tasks (#35–56, built "
+        "2026-12-20 per [`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and "
+        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2) and the Wave-3 tasks "
+        "(#57–84, added 2026-12-20 per [`SERVER-ADMIN-MAINTENANCE-PROPOSALS.md`](SERVER-ADMIN-MAINTENANCE-PROPOSALS.md)) "
+        "similarly support — without being required by — account/privilege-hygiene (AC-2/AC-6/IA-2), "
+        "host-configuration-baseline (CM-6), time-synchronization (AU-8), audit-logging configuration (AU-12), "
+        "inventory (CM-8), backup/DR (CP-9), sensor/telemetry (SI-3/SI-4), and host-hardening/persistence "
+        "(SC/CM/AU) intents; per-task rationale lives in the proposal/review docs and each card's References "
+        "section. Those are informational context, "
         "not formal citations, and are not repeated per-row in the table to avoid being mistaken for an extracted "
         "control requirement.",
+        "",
+        "**Numbering note:** task/MRC numbers are append-only and never renumbered. Numbers 35–56 (Wave-2, built "
+        "2026-12-20) were previously reserved for the candidates documented in "
+        "[`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and "
+        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2; they are now built. "
+        "Number 85 is the next free append-only ID for any future operational task.",
         "",
         "**RACI:** every task below uses Responsible = the task's own role (System Administrator or Network "
         "Administrator), Accountable = ISSM, Consulted = ISSO, Informed = AO/DAO — the exact mapping "

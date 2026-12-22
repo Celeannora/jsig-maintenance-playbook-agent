@@ -8,7 +8,7 @@ This index lists every family and control count extracted from the JSIG table of
 | [AC](./AC.md) | Access Control | 25 | 43 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [AT](./AT.md) | Awareness And Training | 5 | 79 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [AU](./AU.md) | Audit And Accountability | 16 | 84 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
-| [CA](./CA.md) | Security Assessment And Authorization | 8 | 100 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
+| [CA](./CA.md) | Security Assessment And Authorization | 9 | 100 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [CM](./CM.md) | Configuration Management | 11 | 112 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [CP](./CP.md) | Contingency Planning | 13 | 129 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [IA](./IA.md) | Identification And Authentication | 11 | 143 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
@@ -22,7 +22,7 @@ This index lists every family and control count extracted from the JSIG table of
 | [SA](./SA.md) | System And Services Acquisition | 22 | 224 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [SC](./SC.md) | System And Communications Protection | 44 | 250 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [SI](./SI.md) | System And Information Integrity | 17 | 281 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
-| [PM](./PM.md) | Program Management | 9 | 300 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
+| [PM](./PM.md) | Program Management | 16 | 300 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [AP](./AP.md) | Authority And Purpose | 2 | 308 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [AR](./AR.md) | Accountability, Audit And Risk Management | 8 | 309 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |
 | [DI](./DI.md) | Data Quality And Integrity | 2 | 314 | TOC/control inventory extracted; NIST baseline statements populated; full JSIG family body requires manual ODP verification. |

@@ -16,15 +16,15 @@ Requirement statements and control enhancements are populated from the official 
 | [SI-6](#si-6) | Security Function Verification | 291 | HIGH |
 | [SI-7](#si-7) | Software, Firmware, And Information Integrity | 291 | MODERATE, HIGH |
 | [SI-8](#si-8) | Spam Protection | 294 | MODERATE, HIGH |
-| [SI-9](#si-9) | Information Input Restrictions | 295 | Not listed in NIST XML / verify |
+| [SI-9](#si-9) | Information Input Restrictions | 295 | Listed in NIST XML; no baseline-impact data |
 | [SI-10](#si-10) | Information Input Validation | 295 | MODERATE, HIGH |
 | [SI-11](#si-11) | Error Handling | 296 | MODERATE, HIGH |
 | [SI-12](#si-12) | Information Handling And Retention | 297 | LOW, MODERATE, HIGH |
-| [SI-13](#si-13) | Predictable Failure Prevention | 297 | Not listed in NIST XML / verify |
-| [SI-14](#si-14) | Non-Persistence | 298 | Not listed in NIST XML / verify |
-| [SI-15](#si-15) | Information Output Filtering | 298 | Not listed in NIST XML / verify |
+| [SI-13](#si-13) | Predictable Failure Prevention | 297 | Listed in NIST XML; no baseline-impact data |
+| [SI-14](#si-14) | Non-Persistence | 298 | Listed in NIST XML; no baseline-impact data |
+| [SI-15](#si-15) | Information Output Filtering | 298 | Listed in NIST XML; no baseline-impact data |
 | [SI-16](#si-16) | Memory Protection | 299 | MODERATE, HIGH |
-| [SI-17](#si-17) | Fail-Safe Procedures | 299 | Not listed in NIST XML / verify |
+| [SI-17](#si-17) | Fail-Safe Procedures | 299 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

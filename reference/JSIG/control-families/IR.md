@@ -16,8 +16,8 @@ Requirement statements and control enhancements are populated from the official 
 | [IR-6](#ir-6) | Incident Reporting | 164 | LOW, MODERATE, HIGH |
 | [IR-7](#ir-7) | Incident Response Assistance | 165 | LOW, MODERATE, HIGH |
 | [IR-8](#ir-8) | Incident Response Plan | 166 | LOW, MODERATE, HIGH |
-| [IR-9](#ir-9) | Information Spillage Response | 167 | Not listed in NIST XML / verify |
-| [IR-10](#ir-10) | Integrated Information Security Analysis Team | 168 | Not listed in NIST XML / verify |
+| [IR-9](#ir-9) | Information Spillage Response | 167 | Listed in NIST XML; no baseline-impact data |
+| [IR-10](#ir-10) | Integrated Information Security Analysis Team | 168 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

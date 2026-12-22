@@ -12,15 +12,15 @@ Requirement statements and control enhancements are populated from the official 
 | [CP-2](#cp-2) | Contingency Plan | 131 | LOW, MODERATE, HIGH |
 | [CP-3](#cp-3) | Contingency Training | 134 | LOW, MODERATE, HIGH |
 | [CP-4](#cp-4) | Contingency Plan Testing | 135 | LOW, MODERATE, HIGH |
-| [CP-5](#cp-5) | Contingency Plan Update | 136 | Not listed in NIST XML / verify |
+| [CP-5](#cp-5) | Contingency Plan Update | 136 | Listed in NIST XML; no baseline-impact data |
 | [CP-6](#cp-6) | Alternate Storage Site | 136 | MODERATE, HIGH |
 | [CP-7](#cp-7) | Alternate Processing Site | 137 | MODERATE, HIGH |
 | [CP-8](#cp-8) | Telecommunications Services | 138 | MODERATE, HIGH |
 | [CP-9](#cp-9) | Information System Backup | 139 | LOW, MODERATE, HIGH |
 | [CP-10](#cp-10) | Information System Recovery And Reconstitution | 140 | LOW, MODERATE, HIGH |
-| [CP-11](#cp-11) | Alternate Communications Protocols | 141 | Not listed in NIST XML / verify |
-| [CP-12](#cp-12) | Safe Mode | 141 | Not listed in NIST XML / verify |
-| [CP-13](#cp-13) | Alternative Security Mechanisms | 142 | Not listed in NIST XML / verify |
+| [CP-11](#cp-11) | Alternate Communications Protocols | 141 | Listed in NIST XML; no baseline-impact data |
+| [CP-12](#cp-12) | Safe Mode | 141 | Listed in NIST XML; no baseline-impact data |
+| [CP-13](#cp-13) | Alternative Security Mechanisms | 142 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

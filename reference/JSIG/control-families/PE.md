@@ -14,7 +14,7 @@ Requirement statements and control enhancements are populated from the official 
 | [PE-4](#pe-4) | Access Control For Transmission Medium | 193 | MODERATE, HIGH |
 | [PE-5](#pe-5) | Access Control For Output Devices | 193 | MODERATE, HIGH |
 | [PE-6](#pe-6) | Monitoring Physical Access | 196 | LOW, MODERATE, HIGH |
-| [PE-7](#pe-7) | Visitor Control | 196 | Not listed in NIST XML / verify |
+| [PE-7](#pe-7) | Visitor Control | 196 | Listed in NIST XML; no baseline-impact data |
 | [PE-8](#pe-8) | Visitor Access Records | 197 | LOW, MODERATE, HIGH |
 | [PE-9](#pe-9) | Power Equipment And Cabling | 197 | MODERATE, HIGH |
 | [PE-10](#pe-10) | Emergency Shutoff | 197 | MODERATE, HIGH |
@@ -26,8 +26,8 @@ Requirement statements and control enhancements are populated from the official 
 | [PE-16](#pe-16) | Delivery And Removal | 200 | LOW, MODERATE, HIGH |
 | [PE-17](#pe-17) | Alternate Work Site | 200 | MODERATE, HIGH |
 | [PE-18](#pe-18) | Location Of Information System Components | 201 | HIGH |
-| [PE-19](#pe-19) | Information Leakage | 201 | Not listed in NIST XML / verify |
-| [PE-20](#pe-20) | Asset Monitoring And Tracking | 203 | Not listed in NIST XML / verify |
+| [PE-19](#pe-19) | Information Leakage | 201 | Listed in NIST XML; no baseline-impact data |
+| [PE-20](#pe-20) | Asset Monitoring And Tracking | 203 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

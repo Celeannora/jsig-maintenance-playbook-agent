@@ -13,23 +13,23 @@ Requirement statements and control enhancements are populated from the official 
 | [SA-3](#sa-3) | System Development Life Cycle | 225 | LOW, MODERATE, HIGH |
 | [SA-4](#sa-4) | Acquisition Process | 225 | LOW, MODERATE, HIGH |
 | [SA-5](#sa-5) | Information System Documentation | 228 | LOW, MODERATE, HIGH |
-| [SA-6](#sa-6) | Software Usage Restrictions | 229 | Not listed in NIST XML / verify |
-| [SA-7](#sa-7) | User-Installed Software | 229 | Not listed in NIST XML / verify |
+| [SA-6](#sa-6) | Software Usage Restrictions | 229 | Listed in NIST XML; no baseline-impact data |
+| [SA-7](#sa-7) | User-Installed Software | 229 | Listed in NIST XML; no baseline-impact data |
 | [SA-8](#sa-8) | Security Engineering Principles | 229 | MODERATE, HIGH |
 | [SA-9](#sa-9) | External Information System Services | 230 | LOW, MODERATE, HIGH |
 | [SA-10](#sa-10) | Developer Configuration Management | 232 | MODERATE, HIGH |
 | [SA-11](#sa-11) | Developer Security Testing And Evaluation | 234 | MODERATE, HIGH |
 | [SA-12](#sa-12) | Supply Chain Protection | 236 | HIGH |
-| [SA-13](#sa-13) | Trustworthiness | 240 | Not listed in NIST XML / verify |
-| [SA-14](#sa-14) | Criticality Analysis | 241 | Not listed in NIST XML / verify |
+| [SA-13](#sa-13) | Trustworthiness | 240 | Listed in NIST XML; no baseline-impact data |
+| [SA-14](#sa-14) | Criticality Analysis | 241 | Listed in NIST XML; no baseline-impact data |
 | [SA-15](#sa-15) | Development Process, Standards, And Tools | 241 | HIGH |
 | [SA-16](#sa-16) | Developer-Provided Training | 244 | HIGH |
 | [SA-17](#sa-17) | Developer Security Architecture And Design | 244 | HIGH |
-| [SA-18](#sa-18) | Tamper Resistance And Detection | 246 | Not listed in NIST XML / verify |
-| [SA-19](#sa-19) | Component Authenticity | 246 | Not listed in NIST XML / verify |
-| [SA-20](#sa-20) | Customized Development Of Critical Components | 247 | Not listed in NIST XML / verify |
-| [SA-21](#sa-21) | Developer Screening | 247 | Not listed in NIST XML / verify |
-| [SA-22](#sa-22) | Unsupported System Components | 248 | Not listed in NIST XML / verify |
+| [SA-18](#sa-18) | Tamper Resistance And Detection | 246 | Listed in NIST XML; no baseline-impact data |
+| [SA-19](#sa-19) | Component Authenticity | 246 | Listed in NIST XML; no baseline-impact data |
+| [SA-20](#sa-20) | Customized Development Of Critical Components | 247 | Listed in NIST XML; no baseline-impact data |
+| [SA-21](#sa-21) | Developer Screening | 247 | Listed in NIST XML; no baseline-impact data |
+| [SA-22](#sa-22) | Unsupported System Components | 248 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

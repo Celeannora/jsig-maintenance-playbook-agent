@@ -1,6 +1,6 @@
 # MRC Card Status — Stub / Guide Tracking Matrix
 
-Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (110, JSIG Master Calendar), **ops** (34, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **160** cards.
+Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (110, JSIG Master Calendar), **ops** (84, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **210** cards.
 
 Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_OVERRIDES` or `DRAFT_STATUS_OVERRIDES` dict in `/home/user/workspace/build_mrc_status_readme.py` and re-run `python3 build_mrc_status_readme.py`.
 
@@ -12,7 +12,7 @@ Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_O
 | **Draft** | Card has been hand-authored as a first-pass, sourced rough draft -- real, control-specific action steps grounded in cited reference documentation (see [`reference/external-sources/INDEX.md`](../../reference/external-sources/INDEX.md)), including named tools/commands where applicable. Not yet certified to full Guide quality (no companion automation script or exhaustive failure-triage table, and not yet verified against a live environment). **Substantially more specific than Stub, but review before treating as a final, ready-to-sign-off procedure.** |
 | **Guide** | Card has been hand-authored with exact, tool-specific steps an employee can follow literally -- naming the actual product, screen, command, or menu path in the assumed baseline environment (see [`AGENTS.md`](../../AGENTS.md) rule 8: Windows Server/Active Directory, Splunk, Tenable Nessus, Trellix/McAfee ePO). **Usable as-is by an employee performing the task.** |
 
-**Current progress: 34 / 160 cards upgraded to Guide status, 110 / 160 at Draft status (16 remaining as Stub).**
+**Current progress: 84 / 210 cards upgraded to Guide status, 110 / 210 at Draft status (16 remaining as Stub).**
 
 **Script** column: `Yes` = a runnable PowerShell automation script exists under [`scripts/`](scripts/README.md) for this card; `No` = scriptable in principle but not yet built; `N/A` = inherently manual/judgment task, cannot be scripted (see [`AGENTS.md`](../../AGENTS.md) rule 9).
 
@@ -133,7 +133,7 @@ One card per [`MAINTENANCE-PLAN.md`](../../MAINTENANCE-PLAN.md) Sec 4 Master Cal
 | [MRC-109](master/MRC-109.md) | Track and initiate personnel reinvestigations | PS | Periodic (DoD/IC cycle) | Draft (hand-authored) | Draft | No |
 | [MRC-110](master/MRC-110.md) | Conduct Technical Surveillance Countermeasures Survey | RA | Periodic (facility policy) | Draft (hand-authored) | Draft | No |
 
-## Operational Tasking (34 cards)
+## Operational Tasking (84 cards)
 
 One card per Operational Tasking Calendar task. Full index: [`ops/INDEX.md`](ops/INDEX.md).
 
@@ -173,6 +173,56 @@ One card per Operational Tasking Calendar task. Full index: [`ops/INDEX.md`](ops
 | [MRC-OPS-032](ops/MRC-OPS-032.md) | DHCP scope utilization and lease health check | Windows Server (General) | Weekly | Pattern B | Guide | Yes |
 | [MRC-OPS-033](ops/MRC-OPS-033.md) | Server uptime and patch-reboot compliance tracking | Windows Server (General) | Weekly | Pattern A | Guide | Yes |
 | [MRC-OPS-034](ops/MRC-OPS-034.md) | Core Windows service health check across servers | Windows Server (General) | Daily | Pattern A | Guide | Yes |
+| [MRC-OPS-035](ops/MRC-OPS-035.md) | Enterprise backup job success and catalog/retention verification | Windows Server (General) | Weekly | Pattern B | Guide | Yes |
+| [MRC-OPS-036](ops/MRC-OPS-036.md) | WSUS / update-infrastructure health check (sync, capacity, stale clients) | Windows Server (General) | Weekly | Pattern B | Guide | Yes |
+| [MRC-OPS-037](ops/MRC-OPS-037.md) | Trellix ePO fleet-wide DAT/OTP currency review | Security Tooling (Operational Health) | Weekly | Pattern B | Guide | N/A |
+| [MRC-OPS-038](ops/MRC-OPS-038.md) | Splunk detection efficacy review (search health, correlation audits) | Security Tooling (Operational Health) | Weekly | Pattern B | Guide | Yes |
+| [MRC-OPS-039](ops/MRC-OPS-039.md) | Nessus credentialed-scan success-rate review | Security Tooling (Operational Health) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-040](ops/MRC-OPS-040.md) | BitLocker / encryption-at-rest fleet sweep | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-041](ops/MRC-OPS-041.md) | Host firewall profile enforcement sweep | Windows Server (General) | Quarterly | Pattern A | Guide | Yes |
+| [MRC-OPS-042](ops/MRC-OPS-042.md) | AppLocker policy health and exception review | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-043](ops/MRC-OPS-043.md) | NPS/RADIUS network-access health check | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-044](ops/MRC-OPS-044.md) | Audit-policy and audit-generation verification sweep | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-045](ops/MRC-OPS-045.md) | Enterprise certificate inventory and expiry discovery | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-046](ops/MRC-OPS-046.md) | VSS writer and backup-prerequisite stability sweep | Windows Server (General) | Weekly | Pattern A | Guide | Yes |
+| [MRC-OPS-047](ops/MRC-OPS-047.md) | Server DNS client configuration audit | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-048](ops/MRC-OPS-048.md) | Local administrator group membership and hidden-account sweep | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-049](ops/MRC-OPS-049.md) | Scheduled-task and autostart persistence audit | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-050](ops/MRC-OPS-050.md) | SMB/RDP host-hardening configuration sweep | Windows Server (General) | Quarterly | Pattern A | Guide | Yes |
+| [MRC-OPS-051](ops/MRC-OPS-051.md) | Windows role/feature inventory drift review | Windows Server (General) | Quarterly | Pattern A | Guide | Yes |
+| [MRC-OPS-052](ops/MRC-OPS-052.md) | Antivirus exclusion audit | Security Tooling (Operational Health) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-053](ops/MRC-OPS-053.md) | Silent log-source detection (Splunk side) | Security Tooling (Operational Health) | Weekly | Pattern A | Guide | Yes |
+| [MRC-OPS-054](ops/MRC-OPS-054.md) | Exchange update (HU/CU) compliance and post-update health check | Exchange Messaging | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-055](ops/MRC-OPS-055.md) | AD Sites and Services / subnet definition review | Active Directory / Domain Controllers | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-056](ops/MRC-OPS-056.md) | SYSVOL script-folder content audit | Active Directory / Domain Controllers | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-057](ops/MRC-OPS-057.md) | Dormant-account detection sweep | Active Directory / Domain Controllers | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-058](ops/MRC-OPS-058.md) | Domain privileged-group membership sweep | Active Directory / Domain Controllers | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-059](ops/MRC-OPS-059.md) | Built-in/administrator account hygiene check | Active Directory / Domain Controllers | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-060](ops/MRC-OPS-060.md) | Joiner/mover/leaver SLA audit | Active Directory / Domain Controllers | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-061](ops/MRC-OPS-061.md) | Local security-policy baseline comparison | Windows Server (General) | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-062](ops/MRC-OPS-062.md) | Credential-protection state sweep (Credential Guard/VBS/LSASS PPL) | Windows Server (General) | Quarterly | Pattern A | Guide | Yes |
+| [MRC-OPS-063](ops/MRC-OPS-063.md) | PowerShell/WinRM logging and security configuration check | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-064](ops/MRC-OPS-064.md) | LAPS deployment/state review | Active Directory / Domain Controllers | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-065](ops/MRC-OPS-065.md) | Time-synchronization health check (PDCe + members) | Active Directory / Domain Controllers | Weekly | Pattern A | Guide | Yes |
+| [MRC-OPS-066](ops/MRC-OPS-066.md) | Fleet disk-capacity trend/projection review | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-067](ops/MRC-OPS-067.md) | Storage path/multipath (MPIO) health check | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-068](ops/MRC-OPS-068.md) | Virtualization guest hygiene check (Integration Services, orphaned snapshots) | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-069](ops/MRC-OPS-069.md) | Performance baseline/trend review (PerfMon) | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-070](ops/MRC-OPS-070.md) | Server inventory reconciliation sweep | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-071](ops/MRC-OPS-071.md) | Decommission completeness audit | Windows Server (General) | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-072](ops/MRC-OPS-072.md) | Host BIOS/driver/firmware currency review | Windows Server (General) | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-073](ops/MRC-OPS-073.md) | Print-spooler hardening and hygiene check | Windows Server (General) | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-074](ops/MRC-OPS-074.md) | Shadow-copy/Previous-Versions state check on file shares | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-075](ops/MRC-OPS-075.md) | File-server DFSR replication health check | Windows Server (General) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-076](ops/MRC-OPS-076.md) | DNS zone-transfer and notification security review | Active Directory / Domain Controllers | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-077](ops/MRC-OPS-077.md) | DNS conditional-forwarder/trust-point/root-hints audit | Active Directory / Domain Controllers | Quarterly | Pattern B | Guide | Yes |
+| [MRC-OPS-078](ops/MRC-OPS-078.md) | Immutable/offsite backup-copy verification | Windows Server (General) | Monthly | Pattern B | Guide | N/A |
+| [MRC-OPS-079](ops/MRC-OPS-079.md) | Recovery-media currency check | Windows Server (General) | Quarterly | Pattern B | Guide | N/A |
+| [MRC-OPS-080](ops/MRC-OPS-080.md) | DR/restore-drill evidence review | Windows Server (General) | Semi-annual | Pattern B | Guide | N/A |
+| [MRC-OPS-081](ops/MRC-OPS-081.md) | Log-forwarding pipeline health check | Security Tooling (Operational Health) | Weekly | Pattern A | Guide | Yes |
+| [MRC-OPS-082](ops/MRC-OPS-082.md) | Sysmon/EDR sensor state sweep | Security Tooling (Operational Health) | Monthly | Pattern A | Guide | Yes |
+| [MRC-OPS-083](ops/MRC-OPS-083.md) | Unexpected-reboot/crash-dump trend review | Windows Server (General) | Monthly | Pattern B | Guide | Yes |
+| [MRC-OPS-084](ops/MRC-OPS-084.md) | ActiveSync/mobile-device policy compliance review | Exchange Messaging | Monthly | Pattern B | Guide | Yes |
 
 ## Network Infrastructure Tasking (16 cards)
 

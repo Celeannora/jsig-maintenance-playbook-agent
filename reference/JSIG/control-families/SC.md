@@ -17,17 +17,17 @@ The available JSIG snippets confirm SC-28 as one of three non-tailorable control
 | [SC-3](#sc-3) | Security Function Isolation | 251 | HIGH |
 | [SC-4](#sc-4) | Information In Shared Resources | 252 | MODERATE, HIGH |
 | [SC-5](#sc-5) | Denial Of Service Protection | 252 | LOW, MODERATE, HIGH |
-| [SC-6](#sc-6) | Resource Availability | 253 | Not listed in NIST XML / verify |
+| [SC-6](#sc-6) | Resource Availability | 253 | Listed in NIST XML; no baseline-impact data |
 | [SC-7](#sc-7) | Boundary Protection | 254 | LOW, MODERATE, HIGH |
 | [SC-8](#sc-8) | Transmission Confidentiality And Integrity | 258 | MODERATE, HIGH |
-| [SC-9](#sc-9) | Transmission Confidentiality | 260 | Not listed in NIST XML / verify |
+| [SC-9](#sc-9) | Transmission Confidentiality | 260 | Listed in NIST XML; no baseline-impact data |
 | [SC-10](#sc-10) | Network Disconnect | 260 | MODERATE, HIGH |
-| [SC-11](#sc-11) | Trusted Path | 261 | Not listed in NIST XML / verify |
+| [SC-11](#sc-11) | Trusted Path | 261 | Listed in NIST XML; no baseline-impact data |
 | [SC-12](#sc-12) | Cryptographic Key Establishment And Management | 261 | LOW, MODERATE, HIGH |
 | [SC-13](#sc-13) | Cryptographic Protection | 262 | LOW, MODERATE, HIGH |
-| [SC-14](#sc-14) | Public Access Protections | 262 | Not listed in NIST XML / verify |
+| [SC-14](#sc-14) | Public Access Protections | 262 | Listed in NIST XML; no baseline-impact data |
 | [SC-15](#sc-15) | Collaborative Computing Devices | 262 | LOW, MODERATE, HIGH |
-| [SC-16](#sc-16) | Transmission Of Security Attributes | 264 | Not listed in NIST XML / verify |
+| [SC-16](#sc-16) | Transmission Of Security Attributes | 264 | Listed in NIST XML; no baseline-impact data |
 | [SC-17](#sc-17) | Public Key Infrastructure Certificates | 264 | MODERATE, HIGH |
 | [SC-18](#sc-18) | Mobile Code | 265 | MODERATE, HIGH |
 | [SC-19](#sc-19) | Voice Over Internet Protocol | 267 | MODERATE, HIGH |
@@ -36,26 +36,26 @@ The available JSIG snippets confirm SC-28 as one of three non-tailorable control
 | [SC-22](#sc-22) | Session Authenticity | 269 | LOW, MODERATE, HIGH |
 | [SC-23](#sc-23) | Session Authenticity | 269 | MODERATE, HIGH |
 | [SC-24](#sc-24) | Fail In Known State | 270 | HIGH |
-| [SC-25](#sc-25) | Thin Nodes | 270 | Not listed in NIST XML / verify |
-| [SC-26](#sc-26) | Honeypots | 270 | Not listed in NIST XML / verify |
-| [SC-27](#sc-27) | Platform-Independent Applications | 270 | Not listed in NIST XML / verify |
+| [SC-25](#sc-25) | Thin Nodes | 270 | Listed in NIST XML; no baseline-impact data |
+| [SC-26](#sc-26) | Honeypots | 270 | Listed in NIST XML; no baseline-impact data |
+| [SC-27](#sc-27) | Platform-Independent Applications | 270 | Listed in NIST XML; no baseline-impact data |
 | [SC-28](#sc-28) | Protection Of Information At Rest | 271 | MODERATE, HIGH |
-| [SC-29](#sc-29) | Heterogeneity | 272 | Not listed in NIST XML / verify |
-| [SC-30](#sc-30) | Concealment And Misdirection | 272 | Not listed in NIST XML / verify |
-| [SC-31](#sc-31) | Covert Channel Analysis | 273 | Not listed in NIST XML / verify |
-| [SC-32](#sc-32) | Information System Partitioning | 274 | Not listed in NIST XML / verify |
-| [SC-33](#sc-33) | Transmission Preparation Integrity | 274 | Not listed in NIST XML / verify |
-| [SC-34](#sc-34) | Non-Modifiable Executable Programs | 274 | Not listed in NIST XML / verify |
-| [SC-35](#sc-35) | Honeyclients | 275 | Not listed in NIST XML / verify |
-| [SC-36](#sc-36) | Distributed Processing And Storage | 275 | Not listed in NIST XML / verify |
-| [SC-37](#sc-37) | Out-Of-Band Channels | 276 | Not listed in NIST XML / verify |
-| [SC-38](#sc-38) | Operations Security | 276 | Not listed in NIST XML / verify |
+| [SC-29](#sc-29) | Heterogeneity | 272 | Listed in NIST XML; no baseline-impact data |
+| [SC-30](#sc-30) | Concealment And Misdirection | 272 | Listed in NIST XML; no baseline-impact data |
+| [SC-31](#sc-31) | Covert Channel Analysis | 273 | Listed in NIST XML; no baseline-impact data |
+| [SC-32](#sc-32) | Information System Partitioning | 274 | Listed in NIST XML; no baseline-impact data |
+| [SC-33](#sc-33) | Transmission Preparation Integrity | 274 | Listed in NIST XML; no baseline-impact data |
+| [SC-34](#sc-34) | Non-Modifiable Executable Programs | 274 | Listed in NIST XML; no baseline-impact data |
+| [SC-35](#sc-35) | Honeyclients | 275 | Listed in NIST XML; no baseline-impact data |
+| [SC-36](#sc-36) | Distributed Processing And Storage | 275 | Listed in NIST XML; no baseline-impact data |
+| [SC-37](#sc-37) | Out-Of-Band Channels | 276 | Listed in NIST XML; no baseline-impact data |
+| [SC-38](#sc-38) | Operations Security | 276 | Listed in NIST XML; no baseline-impact data |
 | [SC-39](#sc-39) | Process Isolation | 277 | LOW, MODERATE, HIGH |
-| [SC-40](#sc-40) | Wireless Link Protection | 277 | Not listed in NIST XML / verify |
-| [SC-41](#sc-41) | Port And I/O Device Access | 278 | Not listed in NIST XML / verify |
-| [SC-42](#sc-42) | Sensor Capability And Data | 279 | Not listed in NIST XML / verify |
-| [SC-43](#sc-43) | Usage Restrictions | 279 | Not listed in NIST XML / verify |
-| [SC-44](#sc-44) | Detonation Chambers | 280 | Not listed in NIST XML / verify |
+| [SC-40](#sc-40) | Wireless Link Protection | 277 | Listed in NIST XML; no baseline-impact data |
+| [SC-41](#sc-41) | Port And I/O Device Access | 278 | Listed in NIST XML; no baseline-impact data |
+| [SC-42](#sc-42) | Sensor Capability And Data | 279 | Listed in NIST XML; no baseline-impact data |
+| [SC-43](#sc-43) | Usage Restrictions | 279 | Listed in NIST XML; no baseline-impact data |
+| [SC-44](#sc-44) | Detonation Chambers | 280 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

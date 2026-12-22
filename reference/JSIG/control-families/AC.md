@@ -20,23 +20,23 @@ The available JSIG snippets confirm that DoD SAP-specific policy and procedures 
 | [AC-6](#ac-6) | Least Privilege | 59 | MODERATE, HIGH |
 | [AC-7](#ac-7) | Unsuccessful Logon Attempts | 61 | LOW, MODERATE, HIGH |
 | [AC-8](#ac-8) | System Use Notification | 62 | LOW, MODERATE, HIGH |
-| [AC-9](#ac-9) | Previous Logon (Access) Notification | 63 | Not listed in NIST XML / verify |
+| [AC-9](#ac-9) | Previous Logon (Access) Notification | 63 | Listed in NIST XML; no baseline-impact data |
 | [AC-10](#ac-10) | Concurrent Session Control | 63 | HIGH |
 | [AC-11](#ac-11) | Session Lock | 64 | MODERATE, HIGH |
 | [AC-12](#ac-12) | Session Termination | 64 | MODERATE, HIGH |
-| [AC-13](#ac-13) | Supervision And Review — Access Control | 65 | Not listed in NIST XML / verify |
+| [AC-13](#ac-13) | Supervision And Review — Access Control | 65 | Listed in NIST XML; no baseline-impact data |
 | [AC-14](#ac-14) | Permitted Actions Without Identification Or Authentication | 65 | LOW, MODERATE, HIGH |
-| [AC-15](#ac-15) | Automated Marking | 66 | Not listed in NIST XML / verify |
-| [AC-16](#ac-16) | Security Attributes | 66 | Not listed in NIST XML / verify |
+| [AC-15](#ac-15) | Automated Marking | 66 | Listed in NIST XML; no baseline-impact data |
+| [AC-16](#ac-16) | Security Attributes | 66 | Listed in NIST XML; no baseline-impact data |
 | [AC-17](#ac-17) | Remote Access | 69 | LOW, MODERATE, HIGH |
 | [AC-18](#ac-18) | Wireless Access | 70 | LOW, MODERATE, HIGH |
 | [AC-19](#ac-19) | Access Control For Mobile Devices | 71 | LOW, MODERATE, HIGH |
 | [AC-20](#ac-20) | Use Of External Information Systems | 73 | LOW, MODERATE, HIGH |
 | [AC-21](#ac-21) | Information Sharing | 75 | MODERATE, HIGH |
 | [AC-22](#ac-22) | Publicly Accessible Content | 76 | LOW, MODERATE, HIGH |
-| [AC-23](#ac-23) | Data Mining Protection | 77 | Not listed in NIST XML / verify |
-| [AC-24](#ac-24) | Access Control Decisions | 77 | Not listed in NIST XML / verify |
-| [AC-25](#ac-25) | Reference Monitor | 78 | Not listed in NIST XML / verify |
+| [AC-23](#ac-23) | Data Mining Protection | 77 | Listed in NIST XML; no baseline-impact data |
+| [AC-24](#ac-24) | Access Control Decisions | 77 | Listed in NIST XML; no baseline-impact data |
+| [AC-25](#ac-25) | Reference Monitor | 78 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

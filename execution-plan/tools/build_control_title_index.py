@@ -40,13 +40,13 @@ import re
 SOURCE_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "reference", "JSIG-source")
 OUT_FILE = os.path.join(os.path.dirname(__file__), "data", "control_title_index.json")
 
-BASE_RE = re.compile(r"^([A-Z]{2}-\d+)\s{2,}([A-Z][A-Z0-9 ,/\-\.&']+?)\s*$")
+BASE_RE = re.compile(r"^([A-Z]{2}-\d+)\s{2,}([A-Z][A-Z0-9 ,/\-\.&'()—]+?)\s*$")
 ENH_RE = re.compile(r"^\s*\((\d+)\)\s+[A-Z0-9 ,/\-\.&']+\|\s*([A-Z0-9 ,/\-\.&'\(\)]+?)\s*$")
 
 
 def parse_family_file(path):
     """Returns dict: control_id -> {"title": str, "source": relpath}."""
-    rel = os.path.relpath(path, os.path.join(os.path.dirname(__file__), "..", ".."))
+    rel = os.path.relpath(path, os.path.join(os.path.dirname(__file__), "..", "..")).replace(os.sep, "/")
     with open(path, encoding="utf-8") as f:
         lines = f.read().splitlines()
 

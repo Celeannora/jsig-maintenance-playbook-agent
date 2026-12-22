@@ -20,10 +20,10 @@ Requirement statements and control enhancements are populated from the official 
 | [AU-10](#au-10) | Non-Repudiation | 95 | HIGH |
 | [AU-11](#au-11) | Audit Record Retention | 96 | LOW, MODERATE, HIGH |
 | [AU-12](#au-12) | Audit Generation | 97 | LOW, MODERATE, HIGH |
-| [AU-13](#au-13) | Monitoring For Information Disclosure | 97 | Not listed in NIST XML / verify |
-| [AU-14](#au-14) | Session Audit | 98 | Not listed in NIST XML / verify |
-| [AU-15](#au-15) | Alternate Audit Capability | 98 | Not listed in NIST XML / verify |
-| [AU-16](#au-16) | Cross-Organizational Auditing | 99 | Not listed in NIST XML / verify |
+| [AU-13](#au-13) | Monitoring For Information Disclosure | 97 | Listed in NIST XML; no baseline-impact data |
+| [AU-14](#au-14) | Session Audit | 98 | Listed in NIST XML; no baseline-impact data |
+| [AU-15](#au-15) | Alternate Audit Capability | 98 | Listed in NIST XML; no baseline-impact data |
+| [AU-16](#au-16) | Cross-Organizational Auditing | 99 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

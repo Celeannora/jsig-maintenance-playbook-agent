@@ -19,7 +19,7 @@ The available JSIG snippets identify media handling, sanitization, releasing sys
 | [MP-5](#mp-5) | Media Transport | 181 | MODERATE, HIGH |
 | [MP-6](#mp-6) | Media Sanitization | 182 | LOW, MODERATE, HIGH |
 | [MP-7](#mp-7) | Media Use | 187 | LOW, MODERATE, HIGH |
-| [MP-8](#mp-8) | Media Downgrading | 189 | Not listed in NIST XML / verify |
+| [MP-8](#mp-8) | Media Downgrading | 189 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

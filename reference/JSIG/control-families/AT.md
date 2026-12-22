@@ -12,7 +12,7 @@ Requirement statements and control enhancements are populated from the official 
 | [AT-2](#at-2) | Security Awareness Training | 79 | LOW, MODERATE, HIGH |
 | [AT-3](#at-3) | Role-Based Security Training | 80 | LOW, MODERATE, HIGH |
 | [AT-4](#at-4) | Security Training Records | 83 | LOW, MODERATE, HIGH |
-| [AT-5](#at-5) | Contacts With Security Groups And Associations | 83 | Not listed in NIST XML / verify |
+| [AT-5](#at-5) | Contacts With Security Groups And Associations | 83 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

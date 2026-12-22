@@ -10,13 +10,13 @@ Requirement statements and control enhancements are populated from the official 
 |---|---|---:|---|
 | [PL-1](#pl-1) | Security Planning Policy And Procedures | 204 | LOW, MODERATE, HIGH |
 | [PL-2](#pl-2) | System Security Plan | 204 | LOW, MODERATE, HIGH |
-| [PL-3](#pl-3) | System Security Plan Update | 206 | Not listed in NIST XML / verify |
+| [PL-3](#pl-3) | System Security Plan Update | 206 | Listed in NIST XML; no baseline-impact data |
 | [PL-4](#pl-4) | Rules Of Behavior | 206 | LOW, MODERATE, HIGH |
-| [PL-5](#pl-5) | Privacy Impact Assessment | 208 | Not listed in NIST XML / verify |
-| [PL-6](#pl-6) | Security-Related Activity Planning | 209 | Not listed in NIST XML / verify |
-| [PL-7](#pl-7) | Security Concept Of Operations | 209 | Not listed in NIST XML / verify |
+| [PL-5](#pl-5) | Privacy Impact Assessment | 208 | Listed in NIST XML; no baseline-impact data |
+| [PL-6](#pl-6) | Security-Related Activity Planning | 209 | Listed in NIST XML; no baseline-impact data |
+| [PL-7](#pl-7) | Security Concept Of Operations | 209 | Listed in NIST XML; no baseline-impact data |
 | [PL-8](#pl-8) | Information Security Architecture | 209 | MODERATE, HIGH |
-| [PL-9](#pl-9) | Central Management | 211 | Not listed in NIST XML / verify |
+| [PL-9](#pl-9) | Central Management | 211 | Listed in NIST XML; no baseline-impact data |
 
 ## Controls
 

@@ -61,3 +61,49 @@ Every script in this folder must follow this shape so an admin unfamiliar with a
 | MRC-OPS-032 | [`MRC-OPS-032.ps1`](MRC-OPS-032.ps1) | [DHCP scope utilization and lease health check](../ops/MRC-OPS-032.md) |
 | MRC-OPS-033 | [`MRC-OPS-033.ps1`](MRC-OPS-033.ps1) | [Server uptime and patch-reboot compliance tracking](../ops/MRC-OPS-033.md) |
 | MRC-OPS-034 | [`MRC-OPS-034.ps1`](MRC-OPS-034.ps1) | [Core Windows service health check across servers](../ops/MRC-OPS-034.md) |
+| MRC-OPS-035 | [`MRC-OPS-035.ps1`](MRC-OPS-035.ps1) | [Enterprise backup job success and catalog/retention verification](../ops/MRC-OPS-035.md) |
+| MRC-OPS-036 | [`MRC-OPS-036.ps1`](MRC-OPS-036.ps1) | [WSUS / update-infrastructure health check (sync, capacity, stale clients)](../ops/MRC-OPS-036.md) |
+| MRC-OPS-038 | [`MRC-OPS-038.ps1`](MRC-OPS-038.ps1) | [Splunk detection efficacy review (search health, correlation audits)](../ops/MRC-OPS-038.md) |
+| MRC-OPS-039 | [`MRC-OPS-039.ps1`](MRC-OPS-039.ps1) | [Nessus credentialed-scan success-rate review](../ops/MRC-OPS-039.md) |
+| MRC-OPS-040 | [`MRC-OPS-040.ps1`](MRC-OPS-040.ps1) | [BitLocker / encryption-at-rest fleet sweep](../ops/MRC-OPS-040.md) |
+| MRC-OPS-041 | [`MRC-OPS-041.ps1`](MRC-OPS-041.ps1) | [Host firewall profile enforcement sweep](../ops/MRC-OPS-041.md) |
+| MRC-OPS-042 | [`MRC-OPS-042.ps1`](MRC-OPS-042.ps1) | [AppLocker policy health and exception review](../ops/MRC-OPS-042.md) |
+| MRC-OPS-043 | [`MRC-OPS-043.ps1`](MRC-OPS-043.ps1) | [NPS/RADIUS network-access health check](../ops/MRC-OPS-043.md) |
+| MRC-OPS-044 | [`MRC-OPS-044.ps1`](MRC-OPS-044.ps1) | [Audit-policy and audit-generation verification sweep](../ops/MRC-OPS-044.md) |
+| MRC-OPS-045 | [`MRC-OPS-045.ps1`](MRC-OPS-045.ps1) | [Enterprise certificate inventory and expiry discovery](../ops/MRC-OPS-045.md) |
+| MRC-OPS-046 | [`MRC-OPS-046.ps1`](MRC-OPS-046.ps1) | [VSS writer and backup-prerequisite stability sweep](../ops/MRC-OPS-046.md) |
+| MRC-OPS-047 | [`MRC-OPS-047.ps1`](MRC-OPS-047.ps1) | [Server DNS client configuration audit](../ops/MRC-OPS-047.md) |
+| MRC-OPS-048 | [`MRC-OPS-048.ps1`](MRC-OPS-048.ps1) | [Local administrator group membership and hidden-account sweep](../ops/MRC-OPS-048.md) |
+| MRC-OPS-049 | [`MRC-OPS-049.ps1`](MRC-OPS-049.ps1) | [Scheduled-task and autostart persistence audit](../ops/MRC-OPS-049.md) |
+| MRC-OPS-050 | [`MRC-OPS-050.ps1`](MRC-OPS-050.ps1) | [SMB/RDP host-hardening configuration sweep](../ops/MRC-OPS-050.md) |
+| MRC-OPS-051 | [`MRC-OPS-051.ps1`](MRC-OPS-051.ps1) | [Windows role/feature inventory drift review](../ops/MRC-OPS-051.md) |
+| MRC-OPS-052 | [`MRC-OPS-052.ps1`](MRC-OPS-052.ps1) | [Antivirus exclusion audit](../ops/MRC-OPS-052.md) |
+| MRC-OPS-053 | [`MRC-OPS-053.ps1`](MRC-OPS-053.ps1) | [Silent log-source detection (Splunk side)](../ops/MRC-OPS-053.md) |
+| MRC-OPS-054 | [`MRC-OPS-054.ps1`](MRC-OPS-054.ps1) | [Exchange update (HU/CU) compliance and post-update health check](../ops/MRC-OPS-054.md) |
+| MRC-OPS-055 | [`MRC-OPS-055.ps1`](MRC-OPS-055.ps1) | [AD Sites and Services / subnet definition review](../ops/MRC-OPS-055.md) |
+| MRC-OPS-056 | [`MRC-OPS-056.ps1`](MRC-OPS-056.ps1) | [SYSVOL script-folder content audit](../ops/MRC-OPS-056.md) |
+| MRC-OPS-057 | [`MRC-OPS-057.ps1`](MRC-OPS-057.ps1) | [Dormant-account detection sweep](../ops/MRC-OPS-057.md) |
+| MRC-OPS-058 | [`MRC-OPS-058.ps1`](MRC-OPS-058.ps1) | [Domain privileged-group membership sweep](../ops/MRC-OPS-058.md) |
+| MRC-OPS-059 | [`MRC-OPS-059.ps1`](MRC-OPS-059.ps1) | [Built-in/administrator account hygiene check](../ops/MRC-OPS-059.md) |
+| MRC-OPS-060 | [`MRC-OPS-060.ps1`](MRC-OPS-060.ps1) | [Joiner/mover/leaver SLA audit](../ops/MRC-OPS-060.md) |
+| MRC-OPS-061 | [`MRC-OPS-061.ps1`](MRC-OPS-061.ps1) | [Local security-policy baseline comparison](../ops/MRC-OPS-061.md) |
+| MRC-OPS-062 | [`MRC-OPS-062.ps1`](MRC-OPS-062.ps1) | [Credential-protection state sweep (Credential Guard/VBS/LSASS PPL)](../ops/MRC-OPS-062.md) |
+| MRC-OPS-063 | [`MRC-OPS-063.ps1`](MRC-OPS-063.ps1) | [PowerShell/WinRM logging and security configuration check](../ops/MRC-OPS-063.md) |
+| MRC-OPS-064 | [`MRC-OPS-064.ps1`](MRC-OPS-064.ps1) | [LAPS deployment/state review](../ops/MRC-OPS-064.md) |
+| MRC-OPS-065 | [`MRC-OPS-065.ps1`](MRC-OPS-065.ps1) | [Time-synchronization health check (PDCe + members)](../ops/MRC-OPS-065.md) |
+| MRC-OPS-066 | [`MRC-OPS-066.ps1`](MRC-OPS-066.ps1) | [Fleet disk-capacity trend/projection review](../ops/MRC-OPS-066.md) |
+| MRC-OPS-067 | [`MRC-OPS-067.ps1`](MRC-OPS-067.ps1) | [Storage path/multipath (MPIO) health check](../ops/MRC-OPS-067.md) |
+| MRC-OPS-068 | [`MRC-OPS-068.ps1`](MRC-OPS-068.ps1) | [Virtualization guest hygiene check (Integration Services, orphaned snapshots)](../ops/MRC-OPS-068.md) |
+| MRC-OPS-069 | [`MRC-OPS-069.ps1`](MRC-OPS-069.ps1) | [Performance baseline/trend review (PerfMon)](../ops/MRC-OPS-069.md) |
+| MRC-OPS-070 | [`MRC-OPS-070.ps1`](MRC-OPS-070.ps1) | [Server inventory reconciliation sweep](../ops/MRC-OPS-070.md) |
+| MRC-OPS-071 | [`MRC-OPS-071.ps1`](MRC-OPS-071.ps1) | [Decommission completeness audit](../ops/MRC-OPS-071.md) |
+| MRC-OPS-072 | [`MRC-OPS-072.ps1`](MRC-OPS-072.ps1) | [Host BIOS/driver/firmware currency review](../ops/MRC-OPS-072.md) |
+| MRC-OPS-073 | [`MRC-OPS-073.ps1`](MRC-OPS-073.ps1) | [Print-spooler hardening and hygiene check](../ops/MRC-OPS-073.md) |
+| MRC-OPS-074 | [`MRC-OPS-074.ps1`](MRC-OPS-074.ps1) | [Shadow-copy/Previous-Versions state check on file shares](../ops/MRC-OPS-074.md) |
+| MRC-OPS-075 | [`MRC-OPS-075.ps1`](MRC-OPS-075.ps1) | [File-server DFSR replication health check](../ops/MRC-OPS-075.md) |
+| MRC-OPS-076 | [`MRC-OPS-076.ps1`](MRC-OPS-076.ps1) | [DNS zone-transfer and notification security review](../ops/MRC-OPS-076.md) |
+| MRC-OPS-077 | [`MRC-OPS-077.ps1`](MRC-OPS-077.ps1) | [DNS conditional-forwarder/trust-point/root-hints audit](../ops/MRC-OPS-077.md) |
+| MRC-OPS-081 | [`MRC-OPS-081.ps1`](MRC-OPS-081.ps1) | [Log-forwarding pipeline health check](../ops/MRC-OPS-081.md) |
+| MRC-OPS-082 | [`MRC-OPS-082.ps1`](MRC-OPS-082.ps1) | [Sysmon/EDR sensor state sweep](../ops/MRC-OPS-082.md) |
+| MRC-OPS-083 | [`MRC-OPS-083.ps1`](MRC-OPS-083.ps1) | [Unexpected-reboot/crash-dump trend review](../ops/MRC-OPS-083.md) |
+| MRC-OPS-084 | [`MRC-OPS-084.ps1`](MRC-OPS-084.ps1) | [ActiveSync/mobile-device policy compliance review](../ops/MRC-OPS-084.md) |

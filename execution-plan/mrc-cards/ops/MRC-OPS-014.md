@@ -18,6 +18,8 @@
 
 **Other references:** [OPERATIONAL-TASKING.md](../../OPERATIONAL-TASKING.md#calendar) (source row) · [ROLE-CROSSWALK.md](../../ROLE-CROSSWALK.md) (Responsible/Accountable mapping) · [ESCALATION-MATRIX.md](../../templates/ESCALATION-MATRIX.md) (CAT-tier SLA/routing, if a finding results in a security-relevant exception) · [`scripts/MRC-OPS-014.ps1`](../scripts/MRC-OPS-014.ps1) (companion automation script) · [`scripts/README.md`](../scripts/README.md) (automation-script standard) · [MRC-OPS-013](MRC-OPS-013.md) (mailbox database health and whitespace review — its database copy status check overlaps with this card's redundancy check) · [MRC-OPS-017](MRC-OPS-017.md) (transaction log truncation and disk space check — a growing replay queue found here is often explained by a log-truncation problem on the passive copy's volume)
 
+**Scope fold-in (OPS-085):** this card absorbs the former candidate **MRC-OPS-085 "Database-copy state & queue trend"** — database-copy content state, copy-queue-length trend, and reseed events — as an extension of this card's database-copy status check rather than as a separate card (build-vs-fold decision resolved 2026-12-20, user-approved). The §5.1 automated path and the companion script [`scripts/MRC-OPS-014.ps1`](../scripts/MRC-OPS-014.ps1) cover the extended scope (content-index state, copy-queue-length trend via a persisted history file, and optional parameterized reseed-event detection); §5.2 gives the manual spot-check equivalent. No separate MRC-OPS-085 card exists.
+
 ## 3. Personnel / RACI
 
 | Responsible (executes) | Accountable | Consulted | Informed |
@@ -30,7 +32,7 @@ This is a read-only diagnostic task. `Test-ReplicationHealth` and `Get-MailboxDa
 
 ## 5. Procedure
 
-This card assumes access to an Exchange Management Shell session with read permissions to DAG, replication-health, and database-copy status information. `Test-ReplicationHealth` should be run locally on (or via a remote session directly to) each Mailbox server that is a DAG member, since it evaluates that server's own cluster/replication service state.
+This card assumes access to an Exchange Management Shell session with read permissions to DAG, replication-health, and database-copy status information. `Test-ReplicationHealth` should be run locally on (or via a remote session directly to) each Mailbox server that is a DAG member, since it evaluates that server's own cluster/replication service state. In addition to replication health and redundancy, this card reviews per-copy content-index state, copy-queue-length trend, and (optionally) reseed events — the OPS-085 scope folded into this card (see §2).
 
 ### 5.1 Automated path (recommended)
 
@@ -66,8 +68,11 @@ This card assumes access to an Exchange Management Shell session with read permi
 | `Test-ReplicationHealth` check `DatabaseAvailability` fails (e.g., high copy/replay queue length) | A specific database copy on that member has fallen behind or stopped replicating | Cross-reference [MRC-OPS-013](MRC-OPS-013.md) and [MRC-OPS-017](MRC-OPS-017.md) for that database's copy status and log/disk-space health; escalate if the queue is growing rather than catching up |
 | `Test-ReplicationHealth` check `ClusterNetwork`/`QuorumGroup` fails | The failover cluster itself is degraded — could affect the DAG's ability to fail over automatically at all | **Escalate immediately**; this affects every database in the DAG, not just one |
 | A database shows fewer than 2 `HealthyCopies` | Reduced or zero redundancy — the next single-server failure could cause an outage for that database | **Escalate same day** given the Daily frequency of this check; do not delay to the next cycle |
+| A copy's `ContentIndexState` is not `Healthy` | The content index for that copy is degraded — search/indexing for that copy is impaired (OPS-085 fold-in) | Investigate the content index; if it persists or spreads, escalate — a degraded index can mask other replication problems |
+| `CopyQueueLength` above threshold, or growing cycle-over-cycle | Replication lag on that copy — logs are not shipping/applying fast enough (OPS-085 fold-in) | Check network path and log generation on that copy; cross-reference [MRC-OPS-017](MRC-OPS-017.md); escalate if the queue is growing rather than draining |
+| A database-copy **reseed event** appears in the replication event log | A copy was reseeded — often a symptom of log-truncation or disk-space problems on the passive copy (OPS-085 fold-in; reseed-event detection is parameterized via `-ReseedEventIds`) | Confirm the reseed cause (see [MRC-OPS-017](MRC-OPS-017.md)); a recurring reseed for the same copy is a finding, not noise |
 
-This table reflects general practice for the assumed Exchange DAG baseline and is not exhaustive.
+This table reflects general practice for the assumed Exchange DAG baseline and is not exhaustive. The copy-state/queue/reseed rows reflect the OPS-085 scope folded into this card.
 
 ## 6. Validation, Evidence, Findings, Escalation, Closure
 
@@ -75,7 +80,7 @@ This table reflects general practice for the assumed Exchange DAG baseline and i
 |---|---|
 | Reviewed By (Validation) | ISSM |
 | Repository Path (Evidence Package) | Automated-path report file(s) from `.\reports\MRC-OPS-014_<timestamp>.txt`, filed to the local ticketing/GRC system or file share used for this cycle — _fill in the exact path/system used at this organization_ |
-| Findings | Any `Fail` (replication-health check failure or zero redundant copies) or `Warning` (reduced-but-not-zero redundancy) result from the automated/manual review is a finding for this cycle |
+| Findings | Any `Fail` (replication-health check failure or zero redundant copies) or `Warning` (reduced-but-not-zero redundancy, degraded content index, copy-queue lag/growth, or a reseed event — the latter three being the OPS-085 fold-in scope) result from the automated/manual review is a finding for this cycle |
 | Escalation Routing | Any Fail is routed as a priority IT operations incident given the Daily frequency and outage-readiness implications of this check, with CAT-tier routing via [`ESCALATION-MATRIX.md`](../../templates/ESCALATION-MATRIX.md) added if there is any security-relevant implication |
 | Next Due Date (Closure) | This task's frequency (**Daily**) advanced one cycle from the Actual Completion Date below |
 

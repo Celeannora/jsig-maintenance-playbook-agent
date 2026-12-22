@@ -8,13 +8,13 @@ Primary source: [JSIG PDF, DCSA](https://www.dcsa.mil/portals/91/documents/ctp/n
 
 ## Why this repo exists
 
-Standing up and sustaining a JSIG-governed system requires (a) knowing exactly which of the 26 control families and ~274 controls apply, (b) knowing who is responsible for what per JSIG §1.5, and (c) running an actual recurring maintenance cadence rather than treating RMF as a one-time authorization event. This repo assembles all three into one clone-and-use offline package.
+Standing up and sustaining a JSIG-governed system requires (a) knowing exactly which of the 26 control families and ~282 controls apply, (b) knowing who is responsible for what per JSIG §1.5, and (c) running an actual recurring maintenance cadence rather than treating RMF as a one-time authorization event. This repo assembles all three into one clone-and-use offline package.
 
 ## Repository layout
 
 ```
 reference/                          # Consolidated umbrella for all offline reference & research material
-  JSIG/                              # Control-family reference (26 families, 274 controls)
+  JSIG/                              # Control-family reference (26 families, 282 controls)
     README.md                         # Overview + extraction status
     control-families/INDEX.md         # Master index of all 26 families
     control-families/<CODE>.md        # One file per family: control IDs, titles, NIST baseline text, JSIG notes

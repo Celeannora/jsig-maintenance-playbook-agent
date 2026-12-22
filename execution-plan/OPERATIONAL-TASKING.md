@@ -6,7 +6,9 @@
 
 [`MAINTENANCE-PLAN.md`](../MAINTENANCE-PLAN.md) §4's 110-task Master Calendar is entirely JSIG-control-driven — every row exists because a specific Control ID/ODP requires it, and that file is not touched by this document or its generator. JSIG governs security **posture**; it says nothing about whether the domain, mail system, or the security tool stack itself is actually running. This is a second, additive calendar for that gap: pure IT-operations/functional-health sysadmin tasking for a Windows Server Active Directory domain, Exchange, and the same tool stack named in `mrc-cards/master/` (Trellix/McAfee HBSS, Splunk, Nessus).
 
-**No row below cites a JSIG Control ID as its driver** — none of these 34 tasks are formally required by a specific JSIG ODP the way every Master Calendar row is. A handful operationally *support* the intent of a nearby control family without being required by it: backup-verification tasks (#7, #21) support CP-9's intent; AD object cleanup (#8) supports AC-2's intent; tool-health checks (#22–24) support SI-3/AU-6/RA-5's intent; service-account password tracking (#27) supports IA-5's intent. Those are informational context, not formal citations, and are not repeated per-row in the table to avoid being mistaken for an extracted control requirement.
+**No row below cites a JSIG Control ID as its driver** — none of these 84 tasks are formally required by a specific JSIG ODP the way every Master Calendar row is. A handful operationally *support* the intent of a nearby control family without being required by it: backup-verification tasks (#7, #21) support CP-9's intent; AD object cleanup (#8) supports AC-2's intent; tool-health checks (#22–24) support SI-3/AU-6/RA-5's intent; service-account password tracking (#27) supports IA-5's intent. The Wave-2 tasks (#35–56, built 2026-12-20 per [`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and [`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2) and the Wave-3 tasks (#57–84, added 2026-12-20 per [`SERVER-ADMIN-MAINTENANCE-PROPOSALS.md`](SERVER-ADMIN-MAINTENANCE-PROPOSALS.md)) similarly support — without being required by — account/privilege-hygiene (AC-2/AC-6/IA-2), host-configuration-baseline (CM-6), time-synchronization (AU-8), audit-logging configuration (AU-12), inventory (CM-8), backup/DR (CP-9), sensor/telemetry (SI-3/SI-4), and host-hardening/persistence (SC/CM/AU) intents; per-task rationale lives in the proposal/review docs and each card's References section. Those are informational context, not formal citations, and are not repeated per-row in the table to avoid being mistaken for an extracted control requirement.
+
+**Numbering note:** task/MRC numbers are append-only and never renumbered. Numbers 35–56 (Wave-2, built 2026-12-20) were previously reserved for the candidates documented in [`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and [`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2; they are now built. Number 85 is the next free append-only ID for any future operational task.
 
 **RACI:** every task below uses Responsible = the task's own role (System Administrator or Network Administrator), Accountable = ISSM, Consulted = ISSO, Informed = AO/DAO — the exact mapping [`ROLE-CROSSWALK.md`](ROLE-CROSSWALK.md) already documents for both operational titles (ISSM accountable, Privileged User executing under ISSO technical supervision), reused here rather than invented fresh.
 
@@ -48,7 +50,57 @@
 | 32 | Weekly | DHCP scope utilization and lease health check † | Windows Server (General) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 33 | Weekly | Server uptime and patch-reboot compliance tracking † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
 | 34 | Daily | Core Windows service health check across servers † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 35 | Weekly | Enterprise backup job success and catalog/retention verification † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 36 | Weekly | WSUS / update-infrastructure health check (sync, capacity, stale clients) † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 37 | Weekly | Trellix ePO fleet-wide DAT/OTP currency review † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 38 | Weekly | Splunk detection efficacy review (search health, correlation audits) † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 39 | Monthly | Nessus credentialed-scan success-rate review † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 40 | Monthly | BitLocker / encryption-at-rest fleet sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 41 | Quarterly | Host firewall profile enforcement sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 42 | Monthly | AppLocker policy health and exception review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 43 | Monthly | NPS/RADIUS network-access health check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 44 | Monthly | Audit-policy and audit-generation verification sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 45 | Monthly | Enterprise certificate inventory and expiry discovery † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 46 | Weekly | VSS writer and backup-prerequisite stability sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 47 | Monthly | Server DNS client configuration audit † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 48 | Monthly | Local administrator group membership and hidden-account sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 49 | Monthly | Scheduled-task and autostart persistence audit † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 50 | Quarterly | SMB/RDP host-hardening configuration sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 51 | Quarterly | Windows role/feature inventory drift review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 52 | Monthly | Antivirus exclusion audit † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 53 | Weekly | Silent log-source detection (Splunk side) † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 54 | Monthly | Exchange update (HU/CU) compliance and post-update health check † | Exchange Messaging | System Administrator | ISSM | ISSO | AO/DAO |
+| 55 | Quarterly | AD Sites and Services / subnet definition review † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 56 | Monthly | SYSVOL script-folder content audit † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 57 | Monthly | Dormant-account detection sweep † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 58 | Quarterly | Domain privileged-group membership sweep † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 59 | Monthly | Built-in/administrator account hygiene check † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 60 | Monthly | Joiner/mover/leaver SLA audit † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 61 | Quarterly | Local security-policy baseline comparison † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 62 | Quarterly | Credential-protection state sweep (Credential Guard/VBS/LSASS PPL) † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 63 | Monthly | PowerShell/WinRM logging and security configuration check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 64 | Monthly | LAPS deployment/state review † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 65 | Weekly | Time-synchronization health check (PDCe + members) † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 66 | Monthly | Fleet disk-capacity trend/projection review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 67 | Monthly | Storage path/multipath (MPIO) health check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 68 | Monthly | Virtualization guest hygiene check (Integration Services, orphaned snapshots) † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 69 | Monthly | Performance baseline/trend review (PerfMon) † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 70 | Monthly | Server inventory reconciliation sweep † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 71 | Quarterly | Decommission completeness audit † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 72 | Quarterly | Host BIOS/driver/firmware currency review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 73 | Quarterly | Print-spooler hardening and hygiene check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 74 | Monthly | Shadow-copy/Previous-Versions state check on file shares † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 75 | Monthly | File-server DFSR replication health check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 76 | Quarterly | DNS zone-transfer and notification security review † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 77 | Quarterly | DNS conditional-forwarder/trust-point/root-hints audit † | Active Directory / Domain Controllers | System Administrator | ISSM | ISSO | AO/DAO |
+| 78 | Monthly | Immutable/offsite backup-copy verification † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 79 | Quarterly | Recovery-media currency check † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 80 | Semi-annual | DR/restore-drill evidence review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 81 | Weekly | Log-forwarding pipeline health check † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 82 | Monthly | Sysmon/EDR sensor state sweep † | Security Tooling (Operational Health) | System Administrator | ISSM | ISSO | AO/DAO |
+| 83 | Monthly | Unexpected-reboot/crash-dump trend review † | Windows Server (General) | System Administrator | ISSM | ISSO | AO/DAO |
+| 84 | Monthly | ActiveSync/mobile-device policy compliance review † | Exchange Messaging | System Administrator | ISSM | ISSO | AO/DAO |
 
 † Upgraded to Guide status (exact, tool-specific steps) per [`AGENTS.md`](../AGENTS.md) rule 8 -- see [`mrc-cards/README.md`](mrc-cards/README.md) for the full Stub/Guide tracking matrix.
 
-Total tasks: **34**. Actionable per-task cards: [`mrc-cards/ops/INDEX.md`](mrc-cards/ops/INDEX.md).
+Total tasks: **84**. Actionable per-task cards: [`mrc-cards/ops/INDEX.md`](mrc-cards/ops/INDEX.md).
