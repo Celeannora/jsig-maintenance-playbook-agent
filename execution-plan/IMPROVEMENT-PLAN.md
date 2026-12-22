@@ -224,7 +224,7 @@ The worker consumes the top unchecked item; items marked † are escalation-only
 must never be auto-worked.
 
 - [x] **Q1** (WS-E1) Promote checkers to tracked tools: `check_links.py`, `check_manifest.py`, `check_cadence.py` + `tools/README.md` rows + manifest entries — **done 2026-12-22** (verified: manifest PASS 740 entries; cadence PASS 210 cards / 0 drift; links reports exactly the 17 known pre-existing issues)
-- [ ] **Q2** (WS-A1) Fix the 5 link-depth bugs via generators + direct card edits; regenerate INDEXes
+- [x] **Q2** (WS-A1) Fix the 5 link-depth bugs via generators + direct card edits; regenerate INDEXes — **done 2026-12-22** (verified: links 17→12 broken — all 5 depth bugs resolve; remaining 12 are the known Q6 Learn citations; manifest PASS 744; cadence PASS 210 cards / 0 drift; regenerated INDEXes differ only in the AGENTS.md link line)
 - [ ] **Q3** (WS-A3) Repair dead absolute paths in `reference/external-sources/INDEX.md`
 - [ ] **Q4** (WS-B1) Refresh the 4 stale `MRC-COVERAGE-REVIEW.md` items
 - [ ] **Q5** (WS-B3) Update deep-review Finding 1 (14→12 dangling; AU-6/AC-19 intentional-exclusion nuance)

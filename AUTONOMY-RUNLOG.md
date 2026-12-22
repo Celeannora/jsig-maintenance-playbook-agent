@@ -10,6 +10,15 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-22 08:51 — Q2 Fix the 5 link-depth bugs (WS-A1)
+- **Done:** Fixed all 5 known link-depth bugs. Generators `build_mrc_cards.py` + `build_operational_tasking.py`: AGENTS.md index link `../../AGENTS.md` → `../../../AGENTS.md`; regenerated `mrc-cards/master/INDEX.md` + `mrc-cards/ops/INDEX.md` (differ only in that link line; `OPERATIONAL-TASKING.md` unchanged). Direct edits to the hand-authored cards the generators skip: `master/MRC-014.md` §1.5 citation `../../reference/…` → `../../../reference/…` (1 spot; the 2 already-correct `../../../reference/…` links untouched); `ops/MRC-OPS-072.md` `../initial-system-validation/` → `../../initial-system-validation/` (2 spots).
+- **Verification:** links gate 17 → 12 broken — all 5 Q2 targets resolve; the 12 remaining are the known Learn citations queued as Q6 (unchanged by this cycle, not caused by it). Manifest PASS (744 entries). Cadence PASS (210 cards / 0 drift). Generators gate: re-ran both; `git diff` is exactly the intended 7 insertions / 7 deletions across 6 files. Scripts gate N/A (no .ps1 changed). Tree gate: clean + push exit 0 (see commit).
+- **Committed:** `autonomy: Q2 — fix 5 link-depth bugs` on `agent/continuous-improvement` (pushed); this run-log entry ships in that same commit, so read the sha via `git log -1`.
+- **Next:** Q3 (WS-A3) — repair the dead absolute paths in `reference/external-sources/INDEX.md`.
+- **Notes/Blockers:** none. Links gate stays red only on the documented Q6 backlog (12 Learn citations) until Q6 lands. No sub-agents dispatched (single-item cycle).
+
+---
+
 ## 2026-12-22 08:50 — Run-1 incident + Q1 completion (interactive session — coordinator)
 
 - **Incident:** The first scheduled cycle (08:11) was killed mid-run when the user

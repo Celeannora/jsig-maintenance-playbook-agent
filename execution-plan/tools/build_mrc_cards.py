@@ -428,7 +428,7 @@ def main():
         f"`data/control_title_index.json`, and `runbooks/_EXECUTION-PATTERNS.md`. "
         f"Do not hand-edit individual cards, EXCEPT cards listed in `DRAFT_CARDS` in that "
         f"script, which have been hand-upgraded to Draft status per "
-        f"[AGENTS.md](../../AGENTS.md) rule 8 and are intentionally skipped by the generator "
+        f"[AGENTS.md](../../../AGENTS.md) rule 8 and are intentionally skipped by the generator "
         f"-- see [`mrc-cards/README.md`](../README.md) for the Stub/Draft/Guide tracking matrix.",
         "",
         f"Pattern assignment source: **{from_runbook}** tasks resolved from an existing runbook's authored "
