@@ -269,3 +269,6 @@ ISSM is a standing reviewer at every tier. Complete Sections 6–7 (actual obser
 | `data/nessus_reference.json` | Small, curated Nessus plugin database (built by `fetch`/`fetch-list`) — git-friendly, meant to be committed |
 | `data/stig_reference.json` | The built offline reference database (regenerate any time by re-running Step 1) |
 | `data/role_assignments.local.json` | Who holds each JSIG role, captured by `start_here.py` — local-only, gitignored, never committed |
+| `check_manifest.py` | Integrity gate — validates `manifest.txt` against ground truth: LC_ALL=C sort order, duplicates, disk existence, git parity (AGENTS.md rule 3). Prints PASS/FAIL per check |
+| `check_links.py` | Integrity gate — reports broken local Markdown links repo-wide (plan §5.4). The 17 known pre-existing failures are tracked as queue items Q2 (depth bugs) and Q6 (Learn citations) |
+| `check_cadence.py` | Integrity gate — reports MRC-card cadence drift across header prose vs §1 table vs §6 Next Due Date (plan §5.4; target 0 drift) |

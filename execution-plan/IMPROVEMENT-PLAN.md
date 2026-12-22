@@ -223,7 +223,7 @@ under `reference/JSIG-source/`, update `EXTRACTION-LOG.md` +
 The worker consumes the top unchecked item; items marked † are escalation-only and
 must never be auto-worked.
 
-- [ ] **Q1** (WS-E1) Promote checkers to tracked tools: `check_links.py`, `check_manifest.py`, `check_cadence.py` + `tools/README.md` rows + manifest entries
+- [x] **Q1** (WS-E1) Promote checkers to tracked tools: `check_links.py`, `check_manifest.py`, `check_cadence.py` + `tools/README.md` rows + manifest entries — **done 2026-12-22** (verified: manifest PASS 740 entries; cadence PASS 210 cards / 0 drift; links reports exactly the 17 known pre-existing issues)
 - [ ] **Q2** (WS-A1) Fix the 5 link-depth bugs via generators + direct card edits; regenerate INDEXes
 - [ ] **Q3** (WS-A3) Repair dead absolute paths in `reference/external-sources/INDEX.md`
 - [ ] **Q4** (WS-B1) Refresh the 4 stale `MRC-COVERAGE-REVIEW.md` items
@@ -238,13 +238,18 @@ must never be auto-worked.
 
 ## 7. Sub-agent dispatch
 
-Orca orchestration was the intended multi-agent layer for parallelizing workstreams.
-**As of 2026-12-22 the Orca CLI is not installed on this host** (`orca`, `orca-ide`,
-`orca-dev` all absent from PATH; no `ORCA_CLI_COMMAND` / `ORCA_DEV_REPO_ROOT`), and
-pi itself ships without sub-agents. Until Orca is available, autonomy = the single
-scheduled pi worker (this plan's §5 protocol) plus interactive sessions.
+Orca orchestration is the intended multi-agent layer for parallelizing workstreams.
+**As of 2026-12-22 the Orca CLI is installed, verified, and this repo is registered**
+(Orca v1.4.232; CLI at `C:\Users\Administrator\AppData\Local\Programs\orca\resources\bin\orca.exe`,
+also on the user PATH; workspace repo id `297468c6-da50-48bb-821d-079ad9557caa`). The
+earlier "not installed" finding was a PATH issue: the installer does not add the CLI
+dir to PATH, and the app self-registers it only while running — long-lived sessions
+started before that keep a stale PATH. Load the version-matched guide with
+`orca skills get orca-cli --json` before Orca operations. Dispatch rules: at most 2
+sub-agents per cycle, parallel-safe items only, results reviewed before the next
+cycle (see AUTONOMY-BRIEF.md "Sub-agents").
 
-When Orca becomes available, the parallelization map is:
+The parallelization map:
 
 - **Parallel-safe**: WS-A (A1/A3 touch disjoint files), WS-B (B1/B2/B3 disjoint),
   WS-E1/E2 — dispatchable as separate workers with disjoint path ownership.

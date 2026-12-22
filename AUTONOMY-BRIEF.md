@@ -16,9 +16,8 @@ Advance the ordered work queue in `execution-plan/IMPROVEMENT-PLAN.md` §6 by
    `AUTONOMY-RUNLOG.md`, then `execution-plan/IMPROVEMENT-PLAN.md` (§2 ground rules,
    §6 queue). If the pull failed or the tree is dirty, do not work — log and stop.
 2. **Health-check.** Run the tracked checkers (`py execution-plan/tools/check_manifest.py`,
-   `check_links.py`, `check_cadence.py` — until queue item Q1 lands, do best-effort
-   equivalents with one-shot scripts in the system temp dir, never in the repo).
-   If a previous run left something broken, repairing it **is** this cycle's item.
+   `check_links.py`, `check_cadence.py` — landed with Q1, 2026-12-22). If a previous run
+   left something broken, repairing it **is** this cycle's item.
 3. **Work.** Take the top unchecked `- [ ]` item in §6 (never the † escalation-only
    items). Follow the plan's acceptance criteria and every AGENTS.md rule. One item
    per cycle — resist bundling.
@@ -42,6 +41,24 @@ Advance the ordered work queue in `execution-plan/IMPROVEMENT-PLAN.md` §6 by
 - **Next:** <Q# the following run should take>
 - **Notes/Blockers:** <anything a human should know, or "none">
 ```
+
+## Sub-agents (Orca) — available
+
+Orca CLI v1.4.232 is installed, its runtime is running, and this repo is registered
+with it (repo id `297468c6-da50-48bb-821d-079ad9557caa`). For parallel-safe queue
+items you MAY dispatch **at most 2 sub-agents per cycle**:
+
+```text
+orca worktree create --name <task> --repo id:297468c6-da50-48bb-821d-079ad9557caa --agent pi --prompt "<task brief>" --json
+```
+
+Run `orca skills get orca-cli --json` first (version-matched guide — load it before
+any Orca operation). If `orca` does not resolve (stale PATH in long-lived sessions),
+use the full path `C:\Users\Administrator\AppData\Local\Programs\orca\resources\bin\orca.exe`.
+If the runtime is unreachable (`runtime_unavailable`), note it in the run log and
+continue single-worker — do not restart Orca more than once per day. Review any
+sub-agent's output (via the guide's terminal/orchestration commands) before your
+next cycle; never leave dispatched work unreviewed.
 
 ## Never
 

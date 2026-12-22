@@ -48,6 +48,12 @@ Write-Log '--- pi --print --no-session ---'
 & $piCmd --print --no-session $prompt 2>&1 | ForEach-Object { Write-Log ($_.ToString()) }
 $piExit = $LASTEXITCODE
 
+# File-level evidence of the worker's changes (pi print mode only emits its
+# final message above; this shows what actually changed on disk).
+$changed = @(& git status --porcelain 2>&1)
+Write-Log "--- post-run git status: $($changed.Count) path(s) changed/untracked ---"
+$changed | Select-Object -First 25 | ForEach-Object { Write-Log ("  " + $_) }
+
 $headAfter = (& git rev-parse --short HEAD 2>&1 | Out-String).Trim()
 Write-Log "HEAD after: $headAfter"
 Write-Log "=== run $stamp complete (pi exit $piExit) ==="

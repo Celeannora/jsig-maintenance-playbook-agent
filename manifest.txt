@@ -6,6 +6,7 @@ MAINTENANCE-PLAN.md
 PROGRESS.md
 README.md
 automation/run-autonomous-check.ps1
+automation/run-hidden.vbs
 execution-plan/CONTROL-LANGUAGE-CROSSWALK.md
 execution-plan/EXECUTION-PLAN-DEEP-REVIEW.md
 execution-plan/GAP-ANALYSIS.md
@@ -364,6 +365,9 @@ execution-plan/tools/build_network_infra_tasking.py
 execution-plan/tools/build_operational_tasking.py
 execution-plan/tools/build_raci_matrix.py
 execution-plan/tools/build_role_task_index.py
+execution-plan/tools/check_cadence.py
+execution-plan/tools/check_links.py
+execution-plan/tools/check_manifest.py
 execution-plan/tools/cve_intake/.gitkeep
 execution-plan/tools/cve_intake/cve_list.example.txt
 execution-plan/tools/cve_reference_builder.py
