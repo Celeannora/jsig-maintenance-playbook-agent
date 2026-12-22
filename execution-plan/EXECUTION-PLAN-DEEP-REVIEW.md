@@ -4,23 +4,25 @@ Comprehensive audit of `execution-plan/` (and its cross-references into `referen
 
 **Method.** (A) inventory / tracking cross-checks (counts, manifest, README matrices, index row counts, runbook↔role buckets); (B) a full relative-link scan over all 259 tracked markdown files; (C) a cadence-consistency diff of every card's §1 "Periodicity / Frequency" against its authoritative source; (D) a staleness scan of dated and analysis documents; (E) re-verification of baseline-selection claims against `reference/JSIG-source/appendix-c-sap-security-control-baselines.md`. Checks B and C were run with temporary one-shot scripts (not manifest-tracked); their results are folded into the findings below.
 
+> **Correction (2026-12-22 — plan Q5/WS-B3, with the Q3/WS-A3 fold-in):** Finding 1 and its glance-table row were updated to the current repo state: the dangling-target count is **12, not 14** — the two crosswalk citations (MRC-OPS-081→AU-6, MRC-OPS-084→AC-19) had already been re-pointed to `reference/JSIG/control-families/` anchors (recorded in [`IMPROVEMENT-PLAN.md`](IMPROVEMENT-PLAN.md) §3), and the AU-6 / AC-19 workbooks are **intentionally excluded** by the crosswalk's per-control inclusion rule — they must not be generated. The remaining 12 dangling `microsoft-learn-*.md` citations are queued as plan Q6 (WS-A2). Finding 5 is marked resolved (repaired in place by plan Q3 on 2026-12-22; the dead home-directory paths this file quoted were folded into this same update). Findings 2 and 4 were fixed in prior cycles (plan Q2 / Q4) but are intentionally left as 2026-12-21 snapshot text — refreshing them is outside Q5's scope, so read their glance-table rows as historical.
+
 ## Findings at a glance
 
 | # | Severity | Finding | State |
 |---|---|---|---|
-| 1 | **High** | 14 dangling citation targets (12 `microsoft-learn-*.md` offline copies + 2 crosswalk `.xlsx`) cited by 12 Wave-3 cards but **never created** | needs decision |
+| 1 | **High** | **12** dangling citation targets (12 `microsoft-learn-*.md` offline copies) cited by 12 Wave-3 cards but **never created** — originally 14; the 2 crosswalk `.xlsx` citations were re-pointed to `reference/JSIG/control-families/` anchors, and those workbooks are intentionally excluded by the crosswalk's inclusion rule | 12 remaining → queued as plan Q6 (WS-A2) |
 | 2 | Medium | 5 broken links from wrong relative depth (2 generated INDEX files → `AGENTS.md`; `MRC-014`; `MRC-OPS-072` ×2) — targets exist at the correct depth | fixable |
 | 3 | Medium | `STATUS-2026-07-17.md` backlog is now factually wrong (lists RACI / README / runbooks as "not started"; all exist) | stale |
 | 4 | Medium | `MRC-COVERAGE-REVIEW.md` carries 4 stale items (SI-17 / IA-9 are not baseline-selected; LAPS / PDCe now built as OPS-064 / OPS-065) | stale |
-| 5 | Low | `reference/external-sources/INDEX.md` header cites dead absolute paths from the original author's machine | stale |
+| 5 | Low | `reference/external-sources/INDEX.md` header cited dead absolute paths from the original author's machine | fixed 2026-12-22 (plan Q3) |
 | 6 | — | Cadence consistency: **0 drift** across all 210 cards | pass |
 | 7 | — | Tracking / counts: manifest, README matrices, index row counts, runbook↔role buckets, RACI all consistent | pass |
 
 ---
 
-## Finding 1 (High) — 14 dangling citation targets in Wave-3 cards
+## Finding 1 (High) — 12 dangling citation targets in Wave-3 cards
 
-Twelve hand-authored Wave-3 Guide cards (built 2026-12-20) cite local reference files that **do not exist and were never created** (0 `manifest.txt` entries for any of them). Each citation is a markdown link whose only target is the missing local file — there is no live-URL fallback in the card text.
+Twelve hand-authored Wave-3 Guide cards (built 2026-12-20) cite local reference files that **do not exist and were never created** (0 `manifest.txt` entries for any of them). Each citation is a markdown link whose only target is the missing local file — there is no live-URL fallback in the card text. This finding originally counted **14** missing targets; the two crosswalk `.xlsx` targets were subsequently re-pointed to `reference/JSIG/control-families/` anchors (see the correction note at the top of this file and `IMPROVEMENT-PLAN.md` §3), leaving the **12** Microsoft-Learn offline copies below — queued as [`IMPROVEMENT-PLAN.md`](IMPROVEMENT-PLAN.md) Q6 (WS-A2).
 
 | Card | Missing target(s) | Kind |
 |---|---|---|
@@ -32,17 +34,17 @@ Twelve hand-authored Wave-3 Guide cards (built 2026-12-20) cite local reference 
 | MRC-OPS-076 | `reference/external-sources/microsoft-learn-dns-zone-transfer-security.md` | offline copy |
 | MRC-OPS-077 | `reference/external-sources/microsoft-learn-dns-forwarders-root-hints.md` | offline copy |
 | MRC-OPS-079 | `reference/external-sources/microsoft-learn-windows-adk-winpe.md` | offline copy |
-| MRC-OPS-081 | `reference/crosswalk/controls/AU-6.xlsx` **and** `microsoft-learn-windows-event-forwarding.md` | crosswalk + offline copy |
+| MRC-OPS-081 | ~~`reference/crosswalk/controls/AU-6.xlsx`~~ (re-pointed to `reference/JSIG/control-families/AU.md#au-6` — see correction note) + `microsoft-learn-windows-event-forwarding.md` | offline copy |
 | MRC-OPS-082 | `reference/external-sources/microsoft-learn-sysmon-reference.md` | offline copy |
 | MRC-OPS-083 | `reference/external-sources/microsoft-learn-bugcheck-dump-analysis.md` | offline copy |
-| MRC-OPS-084 | `reference/crosswalk/controls/AC-19.xlsx` **and** `microsoft-learn-exchange-activesync.md` | crosswalk + offline copy |
+| MRC-OPS-084 | ~~`reference/crosswalk/controls/AC-19.xlsx`~~ (re-pointed to `reference/JSIG/control-families/AC.md#ac-19` — see correction note) + `microsoft-learn-exchange-activesync.md` | offline copy |
 
-**Root cause.** `reference/external-sources/INDEX.md` (built 2026-07-17) is explicitly scoped to "every external source cited in" the operational-maintenance-schedules research doc and `reference/JSIG/README.md` — the twelve Microsoft-Learn citations added by the Wave-3 cards in December were never in that registry's scope, so no offline copies were ever made. The crosswalk directory holds 47 control workbooks, but AU-6 and AC-19 are not among them. This is an isolated authoring oversight, **not** a systematic crosswalk failure: the other 14 crosswalk citations in the same Wave-3 cards (AC-2, AC-6, AC-17, AU-3, AU-4, AU-8, AU-12, CM-6, CM-7, IA-2, SC-8, SC-28, SI-2, SI-3) all resolve correctly, and the registry's 10 existing `microsoft-learn-*.md` files are a different set from these 12.
+**Root cause.** `reference/external-sources/INDEX.md` (built 2026-07-17) is explicitly scoped to "every external source cited in" the operational-maintenance-schedules research doc and `reference/JSIG/README.md` — the twelve Microsoft-Learn citations added by the Wave-3 cards in December were never in that registry's scope, so no offline copies were ever made. The crosswalk directory holds 47 control workbooks, but AU-6 and AC-19 are not among them — **by design, not oversight**: a per-control workbook is included only when one of its CCIs maps to a STIG rule that has a verified, applicable GPO in the October 2026 DISA STIG GPO Package (inclusion rule: [`reference/crosswalk/controls/README.md`](../reference/crosswalk/controls/README.md); `COMPLETION_REPORT.md` §8). Re-verified against the repo data on 2026-12-22: all 258 AU-6 rows in the control-matrix CSVs carry `GPO_Status = No GPO package for product (not evaluated)`, and AC-19 has zero matrix rows (its CCIs map to no STIG rule in the collected corpus — `reference/crosswalk/csv/control_inventory.csv`). Those two workbooks are **intentionally excluded and must not be generated** (`AUTONOMY-BRIEF.md` Never-list; `IMPROVEMENT-PLAN.md` §3). The 12 remaining Learn citations are an isolated authoring oversight, **not** a systematic failure: the other 14 crosswalk citations in the same Wave-3 cards (AC-2, AC-6, AC-17, AU-3, AU-4, AU-8, AU-12, CM-6, CM-7, IA-2, SC-8, SC-28, SI-2, SI-3) all resolve correctly, and the registry's 10 existing `microsoft-learn-*.md` files are a different set from these 12.
 
 **Why it matters.** It violates AGENTS.md rule 2 ("cite every factual claim with the actual source URL") and the source-of-truth hierarchy item 3 (`reference/external-sources/` is meant to hold "offline copies of every external cadence/guidance source cited elsewhere in the repo"). An offline reader following any of these links gets nothing, and the cited authority cannot be verified from the repo. The card *labels* name real Microsoft Learn pages, so the underlying sources exist — what is missing is the repo's offline copy and any in-card live URL.
 
 **Fix options (maintainer decision — none applied by this review):**
-- **(a) Create the missing artifacts** — fetch and save the 12 offline copies under `reference/external-sources/` (following the registry's header-block convention) and generate the 2 missing crosswalk workbooks (AU-6, AC-19) with the crosswalk builder. Aligns with the repo's offline-first principle; requires fetching / generating.
+- **(a) Create the missing artifacts** — fetch and save the 12 offline copies under `reference/external-sources/` (following the registry's header-block convention). Aligns with the repo's offline-first principle; requires fetching with every source URL verified (HTTP 200 or a named web archive) before saving, per plan Q6 (WS-A2). *(The original wording also included generating the 2 missing crosswalk workbooks (AU-6, AC-19) — withdrawn 2026-12-22: those workbooks are intentionally excluded by the crosswalk's inclusion rule and must not be generated; see the correction note.)*
 - **(b) Re-point the 12 citations to live Microsoft Learn URLs** — fastest, but breaks the offline-copy principle and requires identifying each exact live URL.
 - **(c) Downgrade to unlinked "see the live Microsoft Learn page" notes** — minimal change, but loses the offline reference entirely.
 
@@ -72,9 +74,9 @@ The snapshot's "What is explicitly NOT done yet" section still lists as **not st
 
 The Wave-2 build added built-status notes to Part B, but these Part-A / Part-E items were never annotated. **Note:** the review's headline "90 uncovered baseline controls" figure remains accurate (independently re-derived as 107 covered / 90 uncovered); only these four line-level items are stale.
 
-## Finding 5 (Low) — dead absolute paths in `reference/external-sources/INDEX.md`
+## Finding 5 (Low) — dead absolute paths in `reference/external-sources/INDEX.md` — **RESOLVED 2026-12-22**
 
-The header describes the directory's scope using `/home/user/workspace/jsig-reference-scaffold/reference/research/…` and `/home/user/workspace/jsig-reference-scaffold/reference/JSIG/README.md` — absolute paths from the original author's machine that resolve nowhere in this repo. They should be repo-relative.
+> **Resolution (plan Q3/WS-A3):** the two dead absolute scope bullets in the `reference/external-sources/INDEX.md` header — home-directory paths from the machine that originally built the scaffold, quoted verbatim in this finding when it was written — were replaced with repo-relative links to manifest-tracked targets, and a dated correction note was added to that file. Verified 2026-12-22: the INDEX contains zero dead home-directory paths and the link scan is clean for it. The dead strings are deliberately not reproduced in this updated text (plan Q4 run log flagged their last in-scope occurrence here for fold-in).
 
 ## Finding 6 (pass) — cadence consistency: 0 drift
 
