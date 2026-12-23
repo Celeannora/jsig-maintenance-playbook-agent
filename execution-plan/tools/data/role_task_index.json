@@ -2080,6 +2080,29 @@
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "120",
+        "task": "Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration",
+        "family": "SC",
+        "frequency": "Annual",
+        "controls": "SC-15, SC-18",
+        "control_titles": [
+          {
+            "id": "SC-15",
+            "title": "COLLABORATIVE COMPUTING DEVICES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-18",
+            "title": "MOBILE CODE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3958,6 +3981,29 @@
         "responsible_raw": "ISSO, ISSM",
         "accountable": "ISSO",
         "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "120",
+        "task": "Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration",
+        "family": "SC",
+        "frequency": "Annual",
+        "controls": "SC-15, SC-18",
+        "control_titles": [
+          {
+            "id": "SC-15",
+            "title": "COLLABORATIVE COMPUTING DEVICES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-18",
+            "title": "MOBILE CODE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ]
@@ -7076,6 +7122,29 @@
         "responsible_raw": "ISSO, ISSM",
         "accountable": "ISSO",
         "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "120",
+        "task": "Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration",
+        "family": "SC",
+        "frequency": "Annual",
+        "controls": "SC-15, SC-18",
+        "control_titles": [
+          {
+            "id": "SC-15",
+            "title": "COLLABORATIVE COMPUTING DEVICES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-18",
+            "title": "MOBILE CODE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
@@ -10299,6 +10368,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "120",
+        "task": "Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration",
+        "family": "SC",
+        "frequency": "Annual",
+        "controls": "SC-15, SC-18",
+        "control_titles": [
+          {
+            "id": "SC-15",
+            "title": "COLLABORATIVE COMPUTING DEVICES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-18",
+            "title": "MOBILE CODE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -12034,6 +12126,29 @@
           }
         ],
         "responsible_raw": "ISSM, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "120",
+        "task": "Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration",
+        "family": "SC",
+        "frequency": "Annual",
+        "controls": "SC-15, SC-18",
+        "control_titles": [
+          {
+            "id": "SC-15",
+            "title": "COLLABORATIVE COMPUTING DEVICES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-18",
+            "title": "MOBILE CODE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
