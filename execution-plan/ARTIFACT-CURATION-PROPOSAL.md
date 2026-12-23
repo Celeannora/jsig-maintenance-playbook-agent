@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **PROPOSAL — nothing has been deleted. Every action below requires explicit user approval first** (plan Q21/WS-U2; `AUTONOMY-BRIEF.md` step 3 + Never-list) |
+| **Status** | **APPROVED by user 2026-12-22 (~18:15)** — scope as recommended: A delete (7 large CSVs); B partial (3 uncited `_texts` dirs; cited jsonl kept); C delete (32 `error_*.txt`); D delete conmon duplicate + **promote** poam/sap into `reference/external-sources/`; E keep; F keep. **No history rewrite** (deferred; user-only operation). Execute per §5 checklist; queued as plan item Q21-exec. |
 | **Authored** | 2026-12-22, autonomous cycle (Q21) |
 | **Repo measured** | `Celeannora/jsig-maintenance-playbook-agent`, branch `agent/continuous-improvement` |
 | **Method** | All sizes measured on disk this cycle (`du`/`ls -la`/`sha256sum`); every citation claim verified by repo grep before writing. Where plan §6's estimates differ from measurement, the measured value is used and flagged. |
