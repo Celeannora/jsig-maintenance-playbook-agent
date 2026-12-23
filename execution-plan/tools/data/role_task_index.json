@@ -1985,6 +1985,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "116",
+        "task": "Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level",
+        "family": "MP",
+        "frequency": "Per-event, at end-of-life or reuse",
+        "controls": "MP-6",
+        "control_titles": [
+          {
+            "id": "MP-6",
+            "title": "MEDIA SANITIZATION",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3784,6 +3802,24 @@
           }
         ],
         "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "116",
+        "task": "Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level",
+        "family": "MP",
+        "frequency": "Per-event, at end-of-life or reuse",
+        "controls": "MP-6",
+        "control_titles": [
+          {
+            "id": "MP-6",
+            "title": "MEDIA SANITIZATION",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -6787,6 +6823,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "ISSO"
+      },
+      {
+        "num": "116",
+        "task": "Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level",
+        "family": "MP",
+        "frequency": "Per-event, at end-of-life or reuse",
+        "controls": "MP-6",
+        "control_titles": [
+          {
+            "id": "MP-6",
+            "title": "MEDIA SANITIZATION",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -9868,6 +9922,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "ISSO"
+      },
+      {
+        "num": "116",
+        "task": "Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level",
+        "family": "MP",
+        "frequency": "Per-event, at end-of-life or reuse",
+        "controls": "MP-6",
+        "control_titles": [
+          {
+            "id": "MP-6",
+            "title": "MEDIA SANITIZATION",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -11564,6 +11636,24 @@
             "id": "IA-7",
             "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
             "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "116",
+        "task": "Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level",
+        "family": "MP",
+        "frequency": "Per-event, at end-of-life or reuse",
+        "controls": "MP-6",
+        "control_titles": [
+          {
+            "id": "MP-6",
+            "title": "MEDIA SANITIZATION",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
           }
         ],
         "responsible_raw": "System Administrator",
