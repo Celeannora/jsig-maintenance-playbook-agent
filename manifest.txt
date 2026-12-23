@@ -7,6 +7,7 @@ PROGRESS.md
 README.md
 automation/run-autonomous-check.ps1
 automation/run-hidden.vbs
+execution-plan/ARTIFACT-CURATION-PROPOSAL.md
 execution-plan/CONTROL-LANGUAGE-CROSSWALK.md
 execution-plan/EXECUTION-PLAN-DEEP-REVIEW.md
 execution-plan/GAP-ANALYSIS.md
