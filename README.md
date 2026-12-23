@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/JSIG-Rev_4-blue" alt="JSIG Rev 4">
   <img src="https://img.shields.io/badge/NIST-80053_Rev_4-lightgrey" alt="NIST SP 800-53 Rev. 4">
-  <img src="https://img.shields.io/badge/MRC_cards-210-informational" alt="210 MRC cards">
+  <img src="https://img.shields.io/badge/maintenance_tasks-210-informational" alt="210 maintenance tasks">
   <img src="https://img.shields.io/badge/check_scripts-77-blue" alt="77 check scripts">
   <img src="https://img.shields.io/badge/offline--first-brightgreen" alt="Offline-first">
 </p>
@@ -27,6 +27,8 @@ PROGRESS.md         Implementation tracking checklist
 AGENTS.md           Guidance for AI coding and planning agents working in this repository
 manifest.txt        Flat file inventory
 ```
+
+Maintenance requirement cards (MRCs) under `execution-plan/mrc-cards/` are this repository's work instructions for the recurring tasks in the master calendar; the MRC identifier scheme (`MRC-###`, `MRC-OPS-###`, `MRC-NET-###`) is project-internal.
 
 ## Usage
 

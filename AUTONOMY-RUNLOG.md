@@ -10,6 +10,12 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-22 18:28 — Coordinator: badge relabeled to "maintenance tasks" + MRC terminology note (user request)
+- **Done:** User flagged "MRC cards" as non-standard labeling. Confirmed "MRC / maintenance requirement card" is a project coinage, not an industry-standard term (standard equivalents: work instruction / maintenance task / SOP; "runbook" and "playbook" collide with existing repo terms). Relabeled the public badge `MRC_cards-210` → `maintenance_tasks-210` (shields.io `_`→space, same informational color; URL verified HTTP 200) and added a one-line terminology note under the layout block defining MRCs as this repository's work instructions and noting the ID scheme is project-internal. MRC kept as the internal artifact name (repo-wide rename = high-risk/low-reward migration across 210 cards + IDs + cross-references; not advised).
+- **Verification:** badge URL HTTP 200; only remaining README MRC mentions are the layout line + the new note (both intentional); links gate PASS (0 broken); manifest unchanged (no new files; 757); cadence unaffected (no card changes).
+- **Committed:** `docs: relabel badge to maintenance tasks + MRC terminology note (user request 2026-12-22)` (pushed); this entry ships in the same commit.
+- **Next:** the 18:44 cycle executes Q21-exec.
+
 ## 2026-12-22 18:21 — Coordinator: landing-page rewrite shipped (user request — brevity/formality)
 - **Done:** Rewrote the root `README.md` body for brevity and formality. Removed: the "Why this repo exists" section (self-justifying framing); the marketing tagline ("Run a JSIG-governed maintenance program from a single offline clone."); the cute "0." step numbering (`start_here.py` demoted to optional step 6); process-narrative phrasing ("resolved", "now", "open, unscoped future phase"); second person ("your organization's" → "the operating organization's"); the arrow-chain workflow sentence (converted to full sentences); the Known-gaps bullet duplicating the scope note. Scope note is now a formal "Scope and disclaimer" paragraph. Kept: banner hero (title + 5 badges + dated comment) verbatim; all citations, both external URLs, both relative links; all operational facts (workflow sequence, variance generation, CAT-tier escalation, 127/127 control-ID verification, 963-row Appendix C).
 - **Verification:** links gate PASS (0 broken / 413 files). Manifest unchanged (no new files; 757 entries). Cadence gate unaffected (no card changes). Size 49 lines / 594 words including banner.
