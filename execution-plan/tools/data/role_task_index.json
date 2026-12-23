@@ -2103,6 +2103,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4002,6 +4020,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -7146,6 +7182,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -8753,6 +8807,24 @@
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -9118,6 +9190,24 @@
         "responsible_raw": "ISSO, ISSM",
         "accountable": "ISSO",
         "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
@@ -10388,6 +10478,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -12149,6 +12257,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "121",
+        "task": "Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages)",
+        "family": "AU",
+        "frequency": "Daily (automated check)",
+        "controls": "AU-12",
+        "control_titles": [
+          {
+            "id": "AU-12",
+            "title": "AUDIT GENERATION",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
