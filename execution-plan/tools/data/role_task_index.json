@@ -2193,6 +2193,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "127",
+        "task": "Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and \u2014 where the maintenance touched system configuration \u2014 a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference",
+        "family": "MA",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MA-2, MA-6",
+        "control_titles": [
+          {
+            "id": "MA-2",
+            "title": "CONTROLLED MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          },
+          {
+            "id": "MA-6",
+            "title": "TIMELY MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4182,6 +4205,29 @@
           }
         ],
         "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "127",
+        "task": "Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and \u2014 where the maintenance touched system configuration \u2014 a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference",
+        "family": "MA",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MA-2, MA-6",
+        "control_titles": [
+          {
+            "id": "MA-2",
+            "title": "CONTROLLED MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          },
+          {
+            "id": "MA-6",
+            "title": "TIMELY MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -7467,6 +7513,29 @@
           }
         ],
         "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "127",
+        "task": "Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and \u2014 where the maintenance touched system configuration \u2014 a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference",
+        "family": "MA",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MA-2, MA-6",
+        "control_titles": [
+          {
+            "id": "MA-2",
+            "title": "CONTROLLED MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          },
+          {
+            "id": "MA-6",
+            "title": "TIMELY MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -10985,6 +11054,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "127",
+        "task": "Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and \u2014 where the maintenance touched system configuration \u2014 a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference",
+        "family": "MA",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MA-2, MA-6",
+        "control_titles": [
+          {
+            "id": "MA-2",
+            "title": "CONTROLLED MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          },
+          {
+            "id": "MA-6",
+            "title": "TIMELY MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -12815,6 +12907,29 @@
           }
         ],
         "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "127",
+        "task": "Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and \u2014 where the maintenance touched system configuration \u2014 a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference",
+        "family": "MA",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MA-2, MA-6",
+        "control_titles": [
+          {
+            "id": "MA-2",
+            "title": "CONTROLLED MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          },
+          {
+            "id": "MA-6",
+            "title": "TIMELY MAINTENANCE",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
