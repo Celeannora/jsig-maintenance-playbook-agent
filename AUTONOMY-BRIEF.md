@@ -1,14 +1,15 @@
 # AUTONOMY-BRIEF — scheduled agent-worker instructions
 
 **Read this file first on every scheduled run.** You are the autonomous maintenance
-worker for this repository, running every 2 hours from Windows task
-`JSIG-Playbook-Autonomous-Check`. Console output of each run is captured to
+worker for this repository, running **every hour** from Windows task
+`JSIG-Playbook-Autonomous-Check` (indefinite mandate, user 2026-12-22). Console output of each run is captured to
 `C:\Projects\jsig-agent-logs\run-<timestamp>.log` (outside the repo — never commit logs).
 
 ## Mission
 
-Advance the ordered work queue in `execution-plan/IMPROVEMENT-PLAN.md` §6 by
-**exactly one item per run**, then verify, record, and ship.
+Advance the ordered work queue in `execution-plan/IMPROVEMENT-PLAN.md` §6 —
+**one item per commit, chaining to the next item in the same run** when the time
+budget allows (step 3 hard stops) — verifying, recording, and shipping each.
 
 ## Cycle (in order)
 
@@ -19,11 +20,15 @@ Advance the ordered work queue in `execution-plan/IMPROVEMENT-PLAN.md` §6 by
    `check_links.py`, `check_cadence.py` — landed with Q1, 2026-12-22). If a previous run
    left something broken, repairing it **is** this cycle's item.
 3. **Work.** Take the top unchecked `- [ ]` item in §6 (never the † escalation-only
-   items). Follow the plan's acceptance criteria and every AGENTS.md rule. One item
-   per cycle — resist bundling.
+   items). Follow the plan's acceptance criteria and every AGENTS.md rule. One item per
+   commit — never bundle two items into one commit. After shipping an item, if **less
+   than 40 minutes** have elapsed since cycle start and unchecked items remain, take the
+   next item. **Never start a new item after T+40 min** (T = cycle start); by **T+55 min**
+   be done — ship what you have, record, exit. The 1-hour ExecutionTimeLimit is a
+   backstop, not a target.
 4. **Verify.** Run every applicable gate from plan §5.4 on what you changed. A change
    that fails a gate is not done: fix it or revert it, and say so in the run log.
-5. **Record.** Append a run-log entry (template below) to `AUTONOMY-RUNLOG.md`
+5. **Record.** Append a run-log entry per item shipped (template below) to `AUTONOMY-RUNLOG.md`
    (newest on top). If you added/renamed/removed files, update `manifest.txt`
    (LC_ALL=C sorted, no duplicates — rule 3). Touch `PROGRESS.md` only for
    implementation-status changes (rule 4). Check off the queue item in §6 of the plan.

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | ACTIVE — drives the scheduled 2-hour autonomous cycles (see `AUTONOMY-BRIEF.md`) |
+| **Status** | ACTIVE — drives the scheduled **hourly** autonomous cycles under an **indefinite** user mandate (2026-12-22 17:25; see `AUTONOMY-BRIEF.md`) |
 | **Created** | 2026-12-22 |
 | **Product owner** | Celeannora |
-| **Worker** | Scheduled pi agent (Windows task `JSIG-Playbook-Autonomous-Check`, every 2 hours) |
+| **Worker** | Scheduled pi agent (Windows task `JSIG-Playbook-Autonomous-Check`, every hour) |
 | **Workspace** | `Celeannora/jsig-maintenance-playbook-agent`, branch `agent/continuous-improvement` |
 | **Companions** | `EXECUTION-PLAN-DEEP-REVIEW.md` (findings source), `MRC-COVERAGE-REVIEW.md`, `GAP-ANALYSIS.md`, `PROGRESS.md`, `AUTONOMY-RUNLOG.md` (cycle log) |
 
@@ -169,19 +169,30 @@ supply the source PDF/materials** — autonomous runs must not fabricate extract
 under `reference/JSIG-source/`, update `EXTRACTION-LOG.md` +
 `EXTRACTION-LIMITATIONS.md`, manifest-track everything.
 
-## 5. Autonomous operations protocol (the 2-hour cycle)
+### WS-U — User-directed quality pass (Priority 0 — user concerns, 2026-12-22)
+
+| ID | User concern | Queue item | Acceptance |
+|----|--------------|-----------|------------|
+| U1 | Landing page too convoluted; mermaid chart distracting | Q20 | Root `README.md`: mermaid removed, layout block condensed, ≤ half current length, links gate green, facts unchanged |
+| U2 | Too many artifacts/files irrelevant to the published repo | Q21 | `ARTIFACT-CURATION-PROPOSAL.md`: per-category disposition (size, rationale, citation re-anchor plan, git-history caveat); **no deletions before user approval** |
+| U3 | 77 generated scripts never verified to function | Q22 | Tracked `scripts/verify_scripts.ps1`: 77/77 parse PASS, PSScriptAnalyzer 0 Errors, per-script status table committed, honest runtime-verification caveat |
+| U4 | Report generation below corporate standards (fluff / LLM-isms) | Q23 | `REPORT-STANDARD.md` + generator/template-level fixes (handbooks, ISV report, SAMPLE) + worst-offenders card-prose audit list |
+
+## 5. Autonomous operations protocol (the hourly cycle)
 
 ### 5.1 Cycle steps
 
 1. **Orient** — `git status`, `git pull --ff-only`; read the newest `AUTONOMY-RUNLOG.md`
    entry and this plan's §6 queue.
-2. **Health-check** — run the tracked checkers (E1) or best-effort equivalents until
-   E1 lands. If a previous run left the tree broken, repairing it **is** this cycle's
-   item (top priority).
-3. **Work** — take the top un-checked §6 item. One item per cycle. Follow §2 ground
-   rules and the item's acceptance criteria.
+2. **Health-check** — run the tracked checkers (E1, landed as Q1). If a previous run
+   left the tree broken, repairing it **is** this cycle's item (top priority).
+3. **Work** — take the top un-checked §6 item. One item per commit; after shipping an
+   item, if <40 minutes have elapsed since cycle start and unchecked items remain, take
+   the next item. Never start a new item after T+40 min (T = cycle start); by T+55 min
+   be done — ship, record, exit. The 1-hour ExecutionTimeLimit is a backstop, not a
+   target. Follow §2 ground rules and each item's acceptance criteria.
 4. **Verify** — run every §5.4 gate that applies to the changes made.
-5. **Record** — append the run-log entry (template in `AUTONOMY-BRIEF.md`); update
+5. **Record** — append a run-log entry per item shipped (template in `AUTONOMY-BRIEF.md`); update
    `manifest.txt` for any file added/renamed/removed (rule 3); touch `PROGRESS.md`
    only for implementation-status changes (rule 4).
 6. **Ship** — `git add` the specific paths touched; commit `autonomy: <Q#> — <summary>`;
@@ -229,6 +240,10 @@ must never be auto-worked.
 - [x] **Q4** (WS-B1) Refresh the 4 stale `MRC-COVERAGE-REVIEW.md` items — **done 2026-12-22** (verified: SI-17 build recommendation withdrawn + IA-9 A3 row corrected — both confirmed all-blank in the Appendix C SAP baseline table; LAPS/PDCe "build only if confirmed" paragraph + Part E Tier-3 line updated to reflect Wave-3 builds MRC-OPS-064/OPS-065 (Guide, scripts exist); dated correction note added; links gate clean for the file — remaining 12 broken links are the documented Q6 backlog; manifest PASS 744; cadence PASS 210/0)
 - [x] **Q5** (WS-B3) Update deep-review Finding 1 (14→12 dangling; AU-6/AC-19 intentional-exclusion nuance) — **done 2026-12-22** (verified: Finding 1 + its glance row now read 12 targets with the re-pointed OPS-081/084 crosswalk cites struck through; intentional-exclusion nuance added citing `reference/crosswalk/controls/README.md` inclusion rule + `COMPLETION_REPORT.md` §8, with the 258/0 matrix-row counts re-verified against `control_cci_stig_matrix` CSVs; fix option (a)'s "generate the 2 workbooks" clause withdrawn; Finding 5 marked RESOLVED and the `/home/user/...` quotations folded out (0 remain in the file); dated correction note added; links gate clean for the file — remaining 12 broken links are the documented Q6 backlog; manifest PASS 744; cadence PASS 210/0)
 - [x] **Q6** (WS-A2) Resolve the 12 Learn citations (archive-verified offline copies, or plain-text downgrade + `PROGRESS.md` TODOs) — **done 2026-12-22** (verified: 12 offline copies written to `reference/external-sources/` under the exact filenames the 12 OPS cards cite — OPS-064/067/068/069/075/076/077/079/081/082/083/084 — cards untouched; every source URL discovered via Microsoft Learn's search API and HTTP-200-verified + live-fetched this session (Wayback CDX was offline); registry-standard headers + excerpt NOTEs + verbatim sections; 2 topics with no dedicated Learn page flagged as nearest-documented-analogue in-file (DFSR FAQ; DNS troubleshooting/logging) per AGENTS.md rule 1; no downgrades → no `PROGRESS.md` TODOs; links gate 12→0 broken — first fully green run; manifest PASS 756; cadence PASS 210/0)
+- [ ] **Q20** (WS-U1, user priority) Simplify the landing page: remove the mermaid flowchart from root `README.md`, condense the repository-layout block (top-level dirs only — detail lives in `execution-plan/README.md`), tighten prose to ≤ half current length; keep the scope note and all facts; links gate green
+- [ ] **Q21** (WS-U2, user priority) Published-repo artifact curation — **proposal only, no deletions yet**: write `execution-plan/ARTIFACT-CURATION-PROPOSAL.md` disposing every candidate category with size, rationale, citation re-anchor plan, and the git-history caveat (deleting from HEAD does not shrink existing history; rewrite is never-listed → user decision). Known targets: the 7 derived CSVs under `reference/crosswalk/csv/` (314MB — `control_cci_stig_matrix.part01–05` 224MB + `rules_all_instances.part01–02` 85MB; the crosswalk pipeline that regenerates them is NOT in this repo), `reference/research/` provenance clutter (`_intermediate/` 2.3MB, 32 `error_*.txt`, `source_notes/downloads/` duplicating external-sources copies), JSIG raw fulltext/layout txt, regenerable DOCX handbooks. Stop after the proposal for user approval.
+- [ ] **Q22** (WS-U3, user priority) Script verification harness: tracked `execution-plan/mrc-cards/scripts/verify_scripts.ps1` — parser syntax check on all 77 `.ps1`, PSScriptAnalyzer (install from PSGallery if absent) at Error level, fix all Errors, per-script status table (Syntax / Analyzer / Runtime-verification caveat) committed into `scripts/README.md`; manifest-track the harness
+- [ ] **Q23** (WS-U4, user priority) Report quality: author `execution-plan/REPORT-STANDARD.md` (BLUF, imperative, tables over prose, banned-fluff blacklist, length caps, evidence-first); audit + fix fluff at the generator/template level in `render_mrc_handbook.py`, `New-ISVReport.ps1`, SAMPLE HTML; produce a worst-offenders card-prose audit list (batch tightening follows in later cycles)
 - [ ] **Q7** (WS-B2) Refresh `STATUS-2026-07-17.md` backlog list
 - [ ] **Q8** (WS-E2) Cross-check control-family index vs the 90-control gap list
 - [ ] **Q9+** (WS-C) New MRCs for A1-triage uncovered controls — one card per cycle (next free IDs: master-111, ops-085, net-017)
@@ -262,10 +277,10 @@ The parallelization map:
 
 | Risk | Guardrail |
 |------|-----------|
-| Autonomous drift / repeated bad work | One item per cycle; §5.4 gates; run log reviewed by human |
+| Autonomous drift / repeated bad work | One item per commit + T+40/T+55 hard stops; §5.4 gates; run log reviewed by human |
 | Fabricated citations or cadences | §2 rules 1–2; link + manifest gates; Q6's verify-before-save requirement |
 | Scope creep into live systems | §5.2 never-list; rule 6; workspace is a separate repo, `main` untouched |
 | Public-repo exposure | No host-specific/CUI data (§5.2); ISV evidence excluded; E3 escalation |
 | Conflicts with human edits | `pull --ff-only` aborts on divergence; specific-path `git add` only |
 | Repo bloat from cycles | Logs live outside the repo (`C:\Projects\jsig-agent-logs`, rotated); binaries never rewritten by tooling |
-| Queue exhaustion | When §6 empties, worker logs completion and idles; new items require human/interactive planning |
+| Queue exhaustion | When §6's explicit items empty, worker advances standing scopes in priority order (WS-C A2 tier → WS-D upgrades → Q23 card-prose tightening); never invents scope outside this plan |
