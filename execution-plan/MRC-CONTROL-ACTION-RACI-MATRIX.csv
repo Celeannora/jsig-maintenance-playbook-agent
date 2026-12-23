@@ -1032,3 +1032,11 @@ MRC-111,MRC-111 — Verify user/service authenticator refresh against policy; re
 Accountable: ISSM
 Consulted: ISSO
 Informed: AO/DAO"
+MRC-112,MRC-112 — Review separation-of-duties matrix and conflicting privileged-role assignments,AC-5 — SEPARATION OF DUTIES,,,,"1. Retrieve the current approved separation-of-duties (SoD) matrix from the organization's GRC/documentation repository, recording its version, approval date, and the role pairs/duties it covers — the documented matrix is itself the AC-5b deliverable, so a missing or unapproved matrix is a finding regardless of the conflict-check results.
+2. Export the current privileged-role membership snapshot from Active Directory/Windows Server — e.g., Get-ADGroupMember for the domain's privileged groups (Domain Admins, Enterprise Admins, Account Operators, Server Operators, Backup Operators, plus any organization-defined application/administrator groups) with Get-ADUser -Properties MemberOf — and save it as the cycle's entitlements evidence.
+3. Apply the SoD matrix's conflict rules to the entitlements export: identify individuals or groups holding conflicting privileged combinations (e.g., the same person holding both change-approval and change-execution duties, or both request-approval and account-creation duties), distinguishing genuine conflicts from documented, accepted exceptions (dual-control/compensating-control entries recorded in the matrix or in variance/risk-acceptance records per execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md).
+4. Cross-check the matrix's role definitions against the most recent quarterly privileged-access reassessment records (Master Calendar tasks #47/#49) and account-review sign-offs: roles present in AD but absent from the matrix, and matrix roles no longer present in AD, are both drift findings.
+5. File the matrix version, entitlements export, conflict-rule results, and exception cross-references in the evidence-package location named in the card, and route each unexcepted conflict finding and each matrix-drift finding through the card's escalation path (CAT I → AO/DAO, CAT II → ISSM, CAT III → ISSO, with ISSM consulted at every tier).","Responsible: ISSM
+Accountable: ISSM
+Consulted: ISSO
+Informed: AO/DAO"

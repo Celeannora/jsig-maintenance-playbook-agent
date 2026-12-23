@@ -15,8 +15,9 @@ mapping is this project's own analytical judgment, cross-referenced to
 ROLE-CROSSWALK.md for the Accountable/Responsible half. The Consulted/
 Informed defaults are assigned per NIST SP 800-53 control family (the
 "Family" column) rather than per individual task, since JSIG does not
-specify a family-level RACI either -- this keeps 110 rows internally
-consistent instead of 110 independent judgment calls. If your
+specify a family-level RACI either -- this keeps every calendar row
+internally consistent instead of making an independent judgment call per
+row. If your
 organization's actual SAP program staffs these differently, edit
 FAMILY_RACI_DEFAULTS and/or ROLE_MAP below and re-run; do not hand-edit
 the generated RACI-MATRIX.md, or the file will silently drift from this
@@ -216,7 +217,7 @@ def main():
     lines.append("# Master RACI Matrix\n")
     lines.append(
         "Auto-generated from [MAINTENANCE-PLAN.md Section 4](../MAINTENANCE-PLAN.md#4-master-consolidated-calendar) "
-        "(the 110-task Master Consolidated Calendar) and [ROLE-CROSSWALK.md](ROLE-CROSSWALK.md) "
+        "(the Master Consolidated Calendar) and [ROLE-CROSSWALK.md](ROLE-CROSSWALK.md) "
         "(operational title -> JSIG-formal role mapping). Regenerate any time with:\n"
     )
     lines.append("```\npython3 execution-plan/tools/build_raci_matrix.py\n```\n")

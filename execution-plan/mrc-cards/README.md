@@ -1,6 +1,6 @@
 # MRC Card Status — Stub / Guide Tracking Matrix
 
-Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (111, JSIG Master Calendar), **ops** (84, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **211** cards.
+Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (112, JSIG Master Calendar), **ops** (84, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **212** cards.
 
 Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_OVERRIDES` or `DRAFT_STATUS_OVERRIDES` dict in `/home/user/workspace/build_mrc_status_readme.py` and re-run `python3 build_mrc_status_readme.py`.
 
@@ -12,11 +12,11 @@ Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_O
 | **Draft** | Card has been hand-authored as a first-pass, sourced rough draft -- real, control-specific action steps grounded in cited reference documentation (see [`reference/external-sources/INDEX.md`](../../reference/external-sources/INDEX.md)), including named tools/commands where applicable. Not yet certified to full Guide quality (no companion automation script or exhaustive failure-triage table, and not yet verified against a live environment). **Substantially more specific than Stub, but review before treating as a final, ready-to-sign-off procedure.** |
 | **Guide** | Card has been hand-authored with exact, tool-specific steps an employee can follow literally -- naming the actual product, screen, command, or menu path in the assumed baseline environment (see [`AGENTS.md`](../../AGENTS.md) rule 8: Windows Server/Active Directory, Splunk, Tenable Nessus, Trellix/McAfee ePO). **Usable as-is by an employee performing the task.** |
 
-**Current progress: 84 / 211 cards upgraded to Guide status, 110 / 211 at Draft status (1 remaining as Stub: MRC-111, added 2026-12-22 as a generator-built card per improvement-plan Q9+).**
+**Current progress: 84 / 212 cards upgraded to Guide status, 110 / 212 at Draft status (2 remaining as Stub: MRC-111 and MRC-112, added 2026-12-22 as generator-built cards per improvement-plan Q9+).**
 
 **Script** column: `Yes` = a runnable PowerShell automation script exists under [`scripts/`](scripts/README.md) for this card; `No` = scriptable in principle but not yet built; `N/A` = inherently manual/judgment task, cannot be scripted (see [`AGENTS.md`](../../AGENTS.md) rule 9).
 
-## Master Calendar (111 cards)
+## Master Calendar (112 cards)
 
 One card per [`MAINTENANCE-PLAN.md`](../../MAINTENANCE-PLAN.md) Sec 4 Master Calendar task. Full index with assignment-source detail: [`master/INDEX.md`](master/INDEX.md).
 
@@ -133,6 +133,7 @@ One card per [`MAINTENANCE-PLAN.md`](../../MAINTENANCE-PLAN.md) Sec 4 Master Cal
 | [MRC-109](master/MRC-109.md) | Track and initiate personnel reinvestigations | PS | Periodic (DoD/IC cycle) | Draft (hand-authored) | Draft | No |
 | [MRC-110](master/MRC-110.md) | Conduct Technical Surveillance Countermeasures Survey | RA | Periodic (facility policy) | Draft (hand-authored) | Draft | No |
 | [MRC-111](master/MRC-111.md) | Verify user/service authenticator refresh against policy; report overdue rotations | IA | Quarterly | Pattern C | Stub | No |
+| [MRC-112](master/MRC-112.md) | Review separation-of-duties matrix and conflicting privileged-role assignments | AC | Annual | Pattern B | Stub | No |
 
 ## Operational Tasking (84 cards)
 

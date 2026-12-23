@@ -1931,6 +1931,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "112",
+        "task": "Review separation-of-duties matrix and conflicting privileged-role assignments",
+        "family": "AC",
+        "frequency": "Annual",
+        "controls": "AC-5",
+        "control_titles": [
+          {
+            "id": "AC-5",
+            "title": "SEPARATION OF DUTIES",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3679,6 +3697,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "112",
+        "task": "Review separation-of-duties matrix and conflicting privileged-role assignments",
+        "family": "AC",
+        "frequency": "Annual",
+        "controls": "AC-5",
+        "control_titles": [
+          {
+            "id": "AC-5",
+            "title": "SEPARATION OF DUTIES",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4987,6 +5023,24 @@
         "responsible_raw": "Facility Security Officer, ISSM",
         "accountable": "PSO",
         "consulted": "SCA",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "112",
+        "task": "Review separation-of-duties matrix and conflicting privileged-role assignments",
+        "family": "AC",
+        "frequency": "Annual",
+        "controls": "AC-5",
+        "control_titles": [
+          {
+            "id": "AC-5",
+            "title": "SEPARATION OF DUTIES",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
@@ -6550,6 +6604,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "112",
+        "task": "Review separation-of-duties matrix and conflicting privileged-role assignments",
+        "family": "AC",
+        "frequency": "Annual",
+        "controls": "AC-5",
+        "control_titles": [
+          {
+            "id": "AC-5",
+            "title": "SEPARATION OF DUTIES",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -9559,6 +9631,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "112",
+        "task": "Review separation-of-duties matrix and conflicting privileged-role assignments",
+        "family": "AC",
+        "frequency": "Annual",
+        "controls": "AC-5",
+        "control_titles": [
+          {
+            "id": "AC-5",
+            "title": "SEPARATION OF DUTIES",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
