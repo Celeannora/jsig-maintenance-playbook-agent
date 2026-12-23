@@ -1,6 +1,6 @@
 # Program Security Officer (PSO) — Actionable Task Runbook
 
-The PSO is defined in [JSIG §1.5.9](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) by reference only — to DoDM 5205.07, SAP Security Manual, all volumes — with the substantive PSO duty list established outside JSIG's own text; per [playbooks/roles/PSO.md](../../playbooks/roles/PSO.md), the PSO is the program-security authority the AO coordinates all assessments with, and the facility/personnel-security counterpart to the ISSM/ISSO's technical-security chain. Executes 17 Master Calendar tasks directly, is Accountable for 17, Consulted on 0, Informed on 1 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup.
+The PSO is defined in [JSIG §1.5.9](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) by reference only — to DoDM 5205.07, SAP Security Manual, all volumes — with the substantive PSO duty list established outside JSIG's own text; per [playbooks/roles/PSO.md](../../playbooks/roles/PSO.md), the PSO is the program-security authority the AO coordinates all assessments with, and the facility/personnel-security counterpart to the ISSM/ISSO's technical-security chain. Executes 18 Master Calendar tasks directly, is Accountable for 18, Consulted on 0, Informed on 1 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup.
 
 For the real verbatim JSIG title behind any Control ID cited in this runbook, see [CONTROL-LANGUAGE-CROSSWALK.md](../CONTROL-LANGUAGE-CROSSWALK.md), which reconciles every Control ID in the Master Calendar against the full verbatim JSIG family extractions.
 
@@ -10,7 +10,7 @@ The PSO owns program-level physical security, facility security (SAPF access, en
 
 ## 2. Task Index
 
-Per [role_task_index.json](../tools/data/role_task_index.json), the PSO's executing-task set and Accountable-task set are identical (17 tasks each) — the PSO both performs and signs off on all 17 of its own tasks, with one exception noted below.
+Per [role_task_index.json](../tools/data/role_task_index.json), the PSO's executing-task set and Accountable-task set are identical (18 tasks each) — the PSO both performs and signs off on all 18 of its own tasks, with one exception noted below.
 
 | # | Task | Family | Frequency | Control ID(s) | Pattern |
 |---|---|---|---|---|---|
@@ -31,8 +31,9 @@ Per [role_task_index.json](../tools/data/role_task_index.json), the PSO's execut
 | 107 | Retain visitor access records (1–5 years per source) | PE | Multi-year / retention | PE-8 | G |
 | 109 | Track and initiate personnel reinvestigations | PS | Periodic (DoD/IC cycle) | PS-3 | B |
 | 110 | Conduct Technical Surveillance Countermeasures Survey | RA | Periodic (facility policy) | RA-6 | D |
+| 123 | Review the prior day's physical equipment delivery/removal records; confirm no undocumented equipment movement | PE | Daily (per-event) | PE-16 | B |
 
-**Accountable-only tasks: none in the strict sense** — the Accountable list contains the same 17 task numbers as the Executing list above. **Important exception:** Task #18's `accountable` field in [role_task_index.json](../tools/data/role_task_index.json) is **ISSM**, not PSO, even though PSO appears in both of Task #18's list memberships (its `responsible_raw` names "System Administrator, Personnel Security," which is why it surfaces under this role). Do not treat Task #18 as PSO self-sign-off — see Section 4.
+**Accountable-only tasks: none in the strict sense** — the Accountable list contains the same 18 task numbers as the Executing list above. **Important exception:** Task #18's `accountable` field in [role_task_index.json](../tools/data/role_task_index.json) is **ISSM**, not PSO, even though PSO appears in both of Task #18's list memberships (its `responsible_raw` names "System Administrator, Personnel Security," which is why it surfaces under this role). Do not treat Task #18 as PSO self-sign-off — see Section 4.
 
 ## 3. Preconditions
 
@@ -44,7 +45,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), the PSO's execut
 
 ## 4. RACI Position Summary
 
-The PSO both executes and is Accountable for 16 of its 17 Master Calendar tasks, meaning it is its own sign-off authority on nearly all of its work rather than routing to a separate approver — a pattern comparable to the SCA's self-executed-and-signed independent-assessment tasks (see [SCA.md](SCA.md) Section 4). The one exception is **Task #18** (notify account manager on termination/transfer/need-to-know change), where the JSON's `accountable` field names **ISSM**, not PSO, even though the task surfaces in PSO's executing list because its `responsible_raw` field jointly names "System Administrator, Personnel Security" — PSO executes the personnel-security half of this notification but does not hold final sign-off on it. On all 17 tasks, **ISSM is Consulted** and **AO/DAO is Informed**, per [role_task_index.json](../tools/data/role_task_index.json), reflecting the PSO's coordination duties with the ISSM on facility/personnel security matters cited in [JSIG §1.5.14(c)](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md). The PSO is also the sole Informed party on **Task #62** (review of transmission medium/output device access controls), a Privileged-Users-executed, ISSM-accountable task — PSO is kept aware of that control's status without holding any decision role in it. Per [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md), where an organization has no dedicated Facility Security Officer or Personnel Security Officer billet, the ISSM inherits the PE-family duties above by default; this runbook assumes the standard dedicated-PSO staffing model.
+The PSO both executes and is Accountable for 17 of its 18 Master Calendar tasks, meaning it is its own sign-off authority on nearly all of its work rather than routing to a separate approver — a pattern comparable to the SCA's self-executed-and-signed independent-assessment tasks (see [SCA.md](SCA.md) Section 4). The one exception is **Task #18** (notify account manager on termination/transfer/need-to-know change), where the JSON's `accountable` field names **ISSM**, not PSO, even though the task surfaces in PSO's executing list because its `responsible_raw` field jointly names "System Administrator, Personnel Security" — PSO executes the personnel-security half of this notification but does not hold final sign-off on it. On all 18 tasks, **ISSM is Consulted** and **AO/DAO is Informed**, per [role_task_index.json](../tools/data/role_task_index.json), reflecting the PSO's coordination duties with the ISSM on facility/personnel security matters cited in [JSIG §1.5.14(c)](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md). The PSO is also the sole Informed party on **Task #62** (review of transmission medium/output device access controls), a Privileged-Users-executed, ISSM-accountable task — PSO is kept aware of that control's status without holding any decision role in it. Per [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md), where an organization has no dedicated Facility Security Officer or Personnel Security Officer billet, the ISSM inherits the PE-family duties above by default; this runbook assumes the standard dedicated-PSO staffing model.
 
 ## 5. Execution Procedures
 
@@ -111,9 +112,12 @@ The PSO both executes and is Accountable for 16 of its 17 Master Calendar tasks,
 ### Task #110: Conduct Technical Surveillance Countermeasures Survey
 - Pattern D — test plan is the facility's approved TSCM survey procedure; periodic per facility policy, with the SCA Consulted on results.
 
+### Task #123: Review the prior day's physical equipment delivery/removal records
+- Pattern B — baseline is the facility's equipment delivery/removal authorization records; reconcile the prior day's physical equipment movements against them per §1A.2 D-PE3 (success criterion: all equipment movement logged with authorization; failure mode: equipment movement without a matching authorization record), and document or resolve any undocumented movement same-day.
+
 ## 6. Standard Validation, Evidence, Findings, Escalation, and Closure
 
-This role follows the Standard Sections 6–10 (Validation, Evidence Package, Findings and Exceptions, Remediation and Escalation, Closure) defined in [_EXECUTION-PATTERNS.md](_EXECUTION-PATTERNS.md) for every task above. Role-specific delta: on 16 of its 17 tasks the PSO is its own Reviewed By/Approver (Section 6/9 fields) rather than routing to a separate role, consistent with Section 4 above; the sole exception is Task #18, where ISSM holds final Accountable sign-off despite PSO's execution role, so that task's Section 9 Approver is ISSM, not PSO.
+This role follows the Standard Sections 6–10 (Validation, Evidence Package, Findings and Exceptions, Remediation and Escalation, Closure) defined in [_EXECUTION-PATTERNS.md](_EXECUTION-PATTERNS.md) for every task above. Role-specific delta: on 17 of its 18 tasks the PSO is its own Reviewed By/Approver (Section 6/9 fields) rather than routing to a separate role, consistent with Section 4 above; the sole exception is Task #18, where ISSM holds final Accountable sign-off despite PSO's execution role, so that task's Section 9 Approver is ISSM, not PSO.
 
 ## Sources
 

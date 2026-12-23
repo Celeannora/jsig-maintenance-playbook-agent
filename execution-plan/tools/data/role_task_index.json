@@ -2139,6 +2139,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "123",
+        "task": "Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day",
+        "family": "PE",
+        "frequency": "Daily (per-event)",
+        "controls": "PE-16",
+        "control_titles": [
+          {
+            "id": "PE-16",
+            "title": "DELIVERY AND REMOVAL",
+            "source": "reference/JSIG-source/chapter-3-PE-family.md"
+          }
+        ],
+        "responsible_raw": "Facility Security Officer",
+        "accountable": "PSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4077,6 +4095,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "123",
+        "task": "Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day",
+        "family": "PE",
+        "frequency": "Daily (per-event)",
+        "controls": "PE-16",
+        "control_titles": [
+          {
+            "id": "PE-16",
+            "title": "DELIVERY AND REMOVAL",
+            "source": "reference/JSIG-source/chapter-3-PE-family.md"
+          }
+        ],
+        "responsible_raw": "Facility Security Officer",
+        "accountable": "PSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4397,6 +4433,24 @@
         "accountable": "PSO",
         "consulted": "SCA",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "123",
+        "task": "Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day",
+        "family": "PE",
+        "frequency": "Daily (per-event)",
+        "controls": "PE-16",
+        "control_titles": [
+          {
+            "id": "PE-16",
+            "title": "DELIVERY AND REMOVAL",
+            "source": "reference/JSIG-source/chapter-3-PE-family.md"
+          }
+        ],
+        "responsible_raw": "Facility Security Officer",
+        "accountable": "PSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -4714,6 +4768,24 @@
         "responsible_raw": "Facility Security Officer, ISSM",
         "accountable": "PSO",
         "consulted": "SCA",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "123",
+        "task": "Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day",
+        "family": "PE",
+        "frequency": "Daily (per-event)",
+        "controls": "PE-16",
+        "control_titles": [
+          {
+            "id": "PE-16",
+            "title": "DELIVERY AND REMOVAL",
+            "source": "reference/JSIG-source/chapter-3-PE-family.md"
+          }
+        ],
+        "responsible_raw": "Facility Security Officer",
+        "accountable": "PSO",
+        "consulted": "ISSM",
         "informed": "AO/DAO"
       }
     ],
@@ -8019,6 +8091,24 @@
         ],
         "responsible_raw": "ISSO, ISSM",
         "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "123",
+        "task": "Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day",
+        "family": "PE",
+        "frequency": "Daily (per-event)",
+        "controls": "PE-16",
+        "control_titles": [
+          {
+            "id": "PE-16",
+            "title": "DELIVERY AND REMOVAL",
+            "source": "reference/JSIG-source/chapter-3-PE-family.md"
+          }
+        ],
+        "responsible_raw": "Facility Security Officer",
+        "accountable": "PSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
       }
