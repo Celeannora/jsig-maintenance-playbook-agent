@@ -58,7 +58,7 @@ Measured 2026-12-22: the classic hedge/filler set above is already rare in card 
 | Template | Status vs this standard (2026-12-22 audit) | Follow-up |
 |---|---|---|
 | `execution-plan/tools/render_mrc_handbook.py` | Structurally sound (renders card markdown → docx; tables preserved). Fluff in handbooks = fluff in cards. | No template change planned; card-prose tightening (§6.2) propagates automatically on regeneration |
-| `execution-plan/initial-system-validation/New-ISVReport.ps1` + SAMPLE HTML | **Already close to compliant**: evidence-first (command + captured evidence per item), result badges, summary cards, minimal prose. The one prose block worth tightening is the `<footer>` note (self-referential pipeline narration — rule 2/banned self-narration). | Tighten footer text in a later cycle; regenerate SAMPLE; ISV artifacts remain escalation-adjacent (Q†1) — do not alter collection logic, prose only |
+| `execution-plan/initial-system-validation/New-ISVReport.ps1` + SAMPLE HTML | **Already close to compliant**: evidence-first (command + captured evidence per item), result badges, summary cards, minimal prose. The one prose block worth tightening was the `<footer>` self-referential pipeline narration — **fixed 2026-12-22** (footer now states sources + points here; SAMPLE regenerated from `evidence-SAMPLE.json`, digest-verified; diff = footer text only). | Done. Q†1 boundary respected: collection/rendering logic untouched — prose only |
 | `execution-plan/tools/generate_variance.py` | Schema-bound output; compliant by construction | None |
 
 ## 6. Current-state audit (measured 2026-12-22)
@@ -92,6 +92,6 @@ Scan: every non-code, non-table, non-heading line in `mrc-cards/{ops,master,netw
 
 ### 6.3 Not done yet (deferred by design)
 
-- Footer-prose tightening in `New-ISVReport.ps1` + SAMPLE regeneration (§5).
+- ~~Footer-prose tightening in `New-ISVReport.ps1` + SAMPLE regeneration (§5).~~ **Done 2026-12-22.**
 - Batch tightening of the §6.2 offenders.
 - Optional future gate: a prose-lint script (sentence-length + blacklist scan) under `execution-plan/tools/`, modeled on `check_cadence.py`. Not built — the manual scan above is reproducible and sufficient until drift appears.

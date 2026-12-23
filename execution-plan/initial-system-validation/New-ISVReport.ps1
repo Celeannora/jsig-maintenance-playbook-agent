@@ -500,10 +500,9 @@ $($sectionsSb.ToString())
 $(Format-Appendix)
 
 <footer>
-Sources referenced by the verification methods above cite the authoritative documentation already collected in
-<code>reference/external-sources/</code> for this repo, including Microsoft Learn PowerShell module references,
-NIST SP 800-88, and the Sysinternals Suite docs. This report's rendering pipeline itself follows this repo's own
-established report-generation convention (<code>execution-plan/tools/generate_variance.py</code>).
+Sources referenced by the verification methods above are the authoritative offline copies collected in
+<code>reference/external-sources/</code>: Microsoft Learn PowerShell module references, NIST SP 800-88,
+and the Sysinternals Suite documentation. Report format per <code>execution-plan/REPORT-STANDARD.md</code>.
 </footer>
 
 </div>
