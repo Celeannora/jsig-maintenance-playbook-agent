@@ -2003,6 +2003,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3823,6 +3841,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -5186,6 +5222,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "ISSO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -6838,6 +6892,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -9940,6 +10012,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -11657,6 +11747,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "117",
+        "task": "Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration",
+        "family": "PL",
+        "frequency": "Annual, or upon major system change",
+        "controls": "PL-8",
+        "control_titles": [
+          {
+            "id": "PL-8",
+            "title": "INFORMATION SECURITY ARCHITECTURE",
+            "source": "reference/JSIG-source/chapter-3-PL-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM, Network Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
