@@ -158,6 +158,7 @@ execution-plan/mrc-cards/master/MRC-114.md
 execution-plan/mrc-cards/master/MRC-115.md
 execution-plan/mrc-cards/master/MRC-116.md
 execution-plan/mrc-cards/master/MRC-117.md
+execution-plan/mrc-cards/master/MRC-118.md
 execution-plan/mrc-cards/master/MRC-HANDBOOK-MASTER.docx
 execution-plan/mrc-cards/network-infra/INDEX.md
 execution-plan/mrc-cards/network-infra/MRC-HANDBOOK-NETWORK-INFRA.docx

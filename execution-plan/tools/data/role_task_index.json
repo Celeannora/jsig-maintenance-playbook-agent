@@ -183,6 +183,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ]
   },
@@ -2021,6 +2039,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ]
   },
@@ -3859,6 +3895,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ]
   },
@@ -6913,6 +6967,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ],
     "consulted": [
@@ -8456,6 +8528,24 @@
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ],
     "accountable": [
@@ -10030,6 +10120,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "118",
+        "task": "Exercise information spillage response procedures",
+        "family": "IR",
+        "frequency": "Annual",
+        "controls": "IR-9",
+        "control_titles": [
+          {
+            "id": "IR-9",
+            "title": "INFORMATION SPILLAGE RESPONSE",
+            "source": "reference/JSIG-source/chapter-3-IR-family.md"
+          }
+        ],
+        "responsible_raw": "IR Team Lead",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO, CISO"
       }
     ],
     "informed": [
