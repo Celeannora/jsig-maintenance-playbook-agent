@@ -20,6 +20,7 @@ execution-plan/OPERATIONAL-MAINTENANCE-REVIEW.md
 execution-plan/OPERATIONAL-TASKING.md
 execution-plan/RACI-MATRIX.md
 execution-plan/README.md
+execution-plan/REPORT-STANDARD.md
 execution-plan/ROLE-CROSSWALK.md
 execution-plan/SERVER-ADMIN-MAINTENANCE-PROPOSALS.md
 execution-plan/STATUS-2026-07-17.md
