@@ -1,6 +1,6 @@
 # MRC Card Status — Stub / Guide Tracking Matrix
 
-Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (123, JSIG Master Calendar), **ops** (84, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **223** cards.
+Tracks the build-out status of every Maintenance Requirement Card (MRC) across all three families in this repository -- **master** (124, JSIG Master Calendar), **ops** (84, Operational Tasking), and **network-infra** (16, Network Infrastructure Tasking), for a combined **224** cards.
 
 Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_OVERRIDES` or `DRAFT_STATUS_OVERRIDES` dict in `/home/user/workspace/build_mrc_status_readme.py` and re-run `python3 build_mrc_status_readme.py`.
 
@@ -12,11 +12,11 @@ Regenerate this file after upgrading any card's status: edit the `GUIDE_STATUS_O
 | **Draft** | Card has been hand-authored as a first-pass, sourced rough draft -- real, control-specific action steps grounded in cited reference documentation (see [`reference/external-sources/INDEX.md`](../../reference/external-sources/INDEX.md)), including named tools/commands where applicable. Not yet certified to full Guide quality (no companion automation script or exhaustive failure-triage table, and not yet verified against a live environment). **Substantially more specific than Stub, but review before treating as a final, ready-to-sign-off procedure.** |
 | **Guide** | Card has been hand-authored with exact, tool-specific steps an employee can follow literally -- naming the actual product, screen, command, or menu path in the assumed baseline environment (see [`AGENTS.md`](../../AGENTS.md) rule 8: Windows Server/Active Directory, Splunk, Tenable Nessus, Trellix/McAfee ePO). **Usable as-is by an employee performing the task.** |
 
-**Current progress: 84 / 223 cards upgraded to Guide status, 110 / 223 at Draft status, 29 / 223 at Stub status** (the 16 network-infra cards are Stub by design until their Q19+ Stub→Guide upgrades, plus MRC-111, MRC-112, MRC-113, MRC-114, MRC-115, MRC-116, MRC-117, MRC-118, MRC-119, MRC-120, MRC-121, MRC-122, and MRC-123 — added 2026-12-22/2026-12-23 as generator-built cards per improvement-plan Q9+).
+**Current progress: 84 / 224 cards upgraded to Guide status, 110 / 224 at Draft status, 30 / 224 at Stub status** (the 16 network-infra cards are Stub by design until their Q19+ Stub→Guide upgrades, plus MRC-111, MRC-112, MRC-113, MRC-114, MRC-115, MRC-116, MRC-117, MRC-118, MRC-119, MRC-120, MRC-121, MRC-122, MRC-123, and MRC-124 — added 2026-12-22/2026-12-23 as generator-built cards per improvement-plan Q9+).
 
 **Script** column: `Yes` = a runnable PowerShell automation script exists under [`scripts/`](scripts/README.md) for this card; `No` = scriptable in principle but not yet built; `N/A` = inherently manual/judgment task, cannot be scripted (see [`AGENTS.md`](../../AGENTS.md) rule 9).
 
-## Master Calendar (123 cards)
+## Master Calendar (124 cards)
 
 One card per [`MAINTENANCE-PLAN.md`](../../MAINTENANCE-PLAN.md) Sec 4 Master Calendar task. Full index with assignment-source detail: [`master/INDEX.md`](master/INDEX.md).
 
@@ -145,6 +145,7 @@ One card per [`MAINTENANCE-PLAN.md`](../../MAINTENANCE-PLAN.md) Sec 4 Master Cal
 | [MRC-121](master/MRC-121.md) | Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages) | AU | Daily (automated check) | Pattern A | Stub | No |
 | [MRC-122](master/MRC-122.md) | Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization | SI | Daily (per-event) | Pattern B | Stub | No |
 | [MRC-123](master/MRC-123.md) | Review the prior day's physical equipment delivery/removal records; confirm no undocumented equipment movement | PE | Daily (per-event) | Pattern B | Stub | No |
+| [MRC-124](master/MRC-124.md) | Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service | SC | Monthly | Pattern B | Stub | No |
 
 ## Operational Tasking (84 cards)
 

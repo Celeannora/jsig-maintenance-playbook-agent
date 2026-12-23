@@ -2157,6 +2157,24 @@
         "accountable": "PSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4112,6 +4130,24 @@
         "responsible_raw": "Facility Security Officer",
         "accountable": "PSO",
         "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ]
@@ -7326,6 +7362,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -8987,6 +9041,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -9383,6 +9455,24 @@
             "id": "SI-5",
             "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
             "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
@@ -10691,6 +10781,24 @@
             "id": "SI-5",
             "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
             "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
@@ -12488,6 +12596,24 @@
             "id": "SI-5",
             "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
             "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "124",
+        "task": "Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service",
+        "family": "SC",
+        "frequency": "Monthly",
+        "controls": "SC-17",
+        "control_titles": [
+          {
+            "id": "SC-17",
+            "title": "PUBLIC KEY INFRASTRUCTURE CERTIFICATES",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",

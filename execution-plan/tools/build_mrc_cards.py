@@ -80,6 +80,12 @@ TOOL_KEYWORD_RULES = [
     (r"\bmedia\b|removable|sanitiz", "Windows Server / BitLocker (media protection controls)"),
     (r"physical|visitor|badge|tempest", "Physical security system (non-IT; organization-specific)"),
     (r"software list|asset inventory|configuration item|baseline", "Trellix/McAfee ePO (software/asset inventory); Active Directory Group Policy (baseline config)"),
+    # Certificate/PKI lifecycle tokens (row 124, SC-17) -- added 2026-12-23 per Q9+;
+    # zero-collateral verified: no other master-calendar task text contains these
+    # tokens (grep count 0 across rows 1-123 before the insert; \b-anchored on the
+    # short tokens per the MRC-122 lesson).
+    (r"certificat|\bpki\b|\bcrl\b|\bocsp\b|trust store|trust anchor",
+     "Active Directory Certificate Services (Enterprise CA); certutil.exe / Windows certificate store enumeration (PowerShell)"),
 ]
 # Family-level fallback when no keyword rule matches.
 FAMILY_TOOL_DEFAULTS = {
