@@ -26,6 +26,102 @@ Every script in this folder must follow this shape so an admin unfamiliar with a
 
 > Provided as a starting point for the stated baseline environment. Not validated against a live production system in this repository. A human must review this script's logic and test it in a non-production environment before operational use, per the organization's own change-control process.
 
+## Verification
+
+[`verify_scripts.ps1`](./verify_scripts.ps1) is the tracked verification harness for this folder. It **parses and statically analyzes every `.ps1` here — it never executes them** — in two layers:
+
+1. **Syntax** — the PowerShell language parser (`[System.Management.Automation.Language.Parser]::ParseFile`) for parse/token errors.
+2. **Analyzer** — [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) at `-Severity Error` by default (configurable to `Warning`/`Information`; `-InstallAnalyzer` auto-installs the module from PSGallery for the current user if absent — a missing analyzer is reported as `NotRun` with exit code 2, never a silent pass).
+
+Run it from this folder: `powershell -NoProfile -ExecutionPolicy Bypass -File .\verify_scripts.ps1` (writes a timestamped report under `.\reports\` and exits 0 = all pass, 1 = failures, 2 = could not run). It follows the folder standard: `-OutputPath` parameter, structured pipeline objects (`Timestamp`/`CheckName`/`Target`/`Result`/`Detail`), and the safety disclaimer above.
+
+> **Static ≠ runtime.** A clean result means "parses cleanly and has no analyzer findings at the chosen severity." It does **not** mean the script produces correct checks against a live system — none of the scripts in this folder has been runtime-verified against production (see the caveat column below and each script's `.NOTES`).
+
+### Per-script status — verified 2026-12-22
+
+Method: `verify_scripts.ps1 -Severity Error`, PSScriptAnalyzer 1.25.0, Windows PowerShell 5.1; 78 files (77 card scripts + the harness itself); result: 156/156 Pass, 0 Fail. The table below is generated from that run's report — re-run the harness to refresh it.
+
+| Script | Syntax | Analyzer (Error) | Runtime verification |
+|---|---|---|---|
+| `MRC-OPS-001.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-002.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-003.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-004.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-005.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-006.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-007.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-008.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-009.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-010.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-011.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-012.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-013.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-014.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-015.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-016.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-017.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-018.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-019.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-020.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-021.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-023.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-024.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-025.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-026.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-027.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-029.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-031.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-032.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-033.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-034.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-035.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-036.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-038.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-039.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-040.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-041.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-042.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-043.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-044.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-045.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-046.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-047.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-048.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-049.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-050.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-051.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-052.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-053.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-054.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-055.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-056.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-057.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-058.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-059.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-060.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-061.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-062.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-063.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-064.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-065.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-066.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-067.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-068.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-069.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-070.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-071.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-072.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-073.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-074.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-075.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-076.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-077.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-081.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-082.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-083.ps1` | Pass | Pass | not runtime-verified |
+| `MRC-OPS-084.ps1` | Pass | Pass | not runtime-verified |
+| `verify_scripts.ps1` | Pass | Pass | not runtime-verified |
+
 ## Index
 
 | MRC | Script | Card |

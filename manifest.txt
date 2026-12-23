@@ -333,6 +333,7 @@ execution-plan/mrc-cards/scripts/MRC-OPS-082.ps1
 execution-plan/mrc-cards/scripts/MRC-OPS-083.ps1
 execution-plan/mrc-cards/scripts/MRC-OPS-084.ps1
 execution-plan/mrc-cards/scripts/README.md
+execution-plan/mrc-cards/scripts/verify_scripts.ps1
 execution-plan/runbooks/.gitkeep
 execution-plan/runbooks/AO.md
 execution-plan/runbooks/Agency-Component-Head.md
