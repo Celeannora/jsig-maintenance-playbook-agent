@@ -1,4 +1,20 @@
-# JSIG Operational Maintenance & Sustainment Playbook
+<h1 align="center">🛡️ JSIG Operational Maintenance &amp; Sustainment Playbook</h1>
+
+<p align="center">
+  <b>Run a JSIG-governed maintenance program from a single offline clone.</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/JSIG-Rev_4-blue" alt="JSIG Rev 4">
+  <img src="https://img.shields.io/badge/NIST-80053_Rev_4-lightgrey" alt="NIST 800-53 Rev 4">
+  <img src="https://img.shields.io/badge/MRC_cards-210-informational" alt="210 MRC cards">
+  <img src="https://img.shields.io/badge/check_scripts-77-blue" alt="77 check scripts">
+  <img src="https://img.shields.io/badge/offline--first-brightgreen" alt="Offline-first">
+</p>
+
+<!-- badge counts verified 2026-12-22 — refresh when card/script totals change -->
+
+---
 
 A network-agnostic, offline-usable reference and maintenance-planning repository for systems governed by the **DoD/IC Joint Special Access Program (SAP) Implementation Guide (JSIG)**, 2016-04-11, Rev. 4 — the RMF overlay on [NIST SP 800-53 Rev. 4](https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r4/800-53-rev4-controls.xml). Primary source: [JSIG PDF, DCSA](https://www.dcsa.mil/portals/91/documents/ctp/nao/JSIG_2016April11_Final_(53Rev4).pdf).
 
