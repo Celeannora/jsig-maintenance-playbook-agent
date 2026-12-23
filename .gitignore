@@ -55,3 +55,12 @@ execution-plan/mrc-cards/*/MRC-HANDBOOK-*.pdf
 # Session handoff notes -- local-only status snapshots written between agent sessions to
 # resume work quickly. Never committed; purely a scratch file for continuity.
 status.md
+
+# DISA Scap Compliance Checker (SCC) 5.16 for Windows -- operator-downloaded third-party
+# scanning tool (~107 MB: Setup.exe installer + zip + user manual). Operator directive:
+# never commit / push. Kept out for three reasons: (1) that directive, (2) the ISV toolchain
+# must stay free of third-party scanner dependencies (see
+# execution-plan/initial-system-validation/README.md), and (3) it is a large binary package
+# that does not belong in a planning/reference repo. Local-only, like the CVE/Nessus
+# mirrors above.
+scc-5.16_Windows/
