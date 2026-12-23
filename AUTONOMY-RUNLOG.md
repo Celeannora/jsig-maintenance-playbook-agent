@@ -10,6 +10,12 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-22 18:21 — Coordinator: landing-page rewrite shipped (user request — brevity/formality)
+- **Done:** Rewrote the root `README.md` body for brevity and formality. Removed: the "Why this repo exists" section (self-justifying framing); the marketing tagline ("Run a JSIG-governed maintenance program from a single offline clone."); the cute "0." step numbering (`start_here.py` demoted to optional step 6); process-narrative phrasing ("resolved", "now", "open, unscoped future phase"); second person ("your organization's" → "the operating organization's"); the arrow-chain workflow sentence (converted to full sentences); the Known-gaps bullet duplicating the scope note. Scope note is now a formal "Scope and disclaimer" paragraph. Kept: banner hero (title + 5 badges + dated comment) verbatim; all citations, both external URLs, both relative links; all operational facts (workflow sequence, variance generation, CAT-tier escalation, 127/127 control-ID verification, 963-row Appendix C).
+- **Verification:** links gate PASS (0 broken / 413 files). Manifest unchanged (no new files; 757 entries). Cadence gate unaffected (no card changes). Size 49 lines / 594 words including banner.
+- **Committed:** `docs: rewrite landing page — brevity and formality (user request 2026-12-22)` on `agent/continuous-improvement` (pushed); this entry ships in the same commit.
+- **Next:** nothing coordinator-pending; the 18:44 cycle executes Q21-exec (approved curation).
+
 ## 2026-12-22 18:16 — Coordinator: Q21 curation APPROVED; Q21-exec queued for the 18:44 cycle
 - **User decision (~18:15):** approved the proposal's recommended set — A delete the 7 large CSVs; B partial (uncited `_texts` dirs, cited jsonl kept); C delete 32 `error_*.txt`; D delete conmon duplicate + PROMOTE poam/sap into `reference/external-sources/`; E keep; F keep. **History rewrite deferred** (not requested; remains a user-only operation). §6 Q5 (external consumers): none raised.
 - **Action:** proposal status header updated to APPROVED; `Q21-exec` inserted into plan §6 ahead of Q22 carrying the approved scope + §5 execution reference; the 18:44 cycle will execute it (targeted manifest edits, dated re-anchors, all 3 gates, one commit). Deletions are HEAD-only and recoverable from history.

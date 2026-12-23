@@ -1,12 +1,8 @@
 <h1 align="center">🛡️ JSIG Operational Maintenance &amp; Sustainment Playbook</h1>
 
 <p align="center">
-  <b>Run a JSIG-governed maintenance program from a single offline clone.</b>
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/JSIG-Rev_4-blue" alt="JSIG Rev 4">
-  <img src="https://img.shields.io/badge/NIST-80053_Rev_4-lightgrey" alt="NIST 800-53 Rev 4">
+  <img src="https://img.shields.io/badge/NIST-80053_Rev_4-lightgrey" alt="NIST SP 800-53 Rev. 4">
   <img src="https://img.shields.io/badge/MRC_cards-210-informational" alt="210 MRC cards">
   <img src="https://img.shields.io/badge/check_scripts-77-blue" alt="77 check scripts">
   <img src="https://img.shields.io/badge/offline--first-brightgreen" alt="Offline-first">
@@ -16,46 +12,39 @@
 
 ---
 
-A network-agnostic, offline-usable reference and maintenance-planning repository for systems governed by the **DoD/IC Joint Special Access Program (SAP) Implementation Guide (JSIG)**, 2016-04-11, Rev. 4 — the RMF overlay on [NIST SP 800-53 Rev. 4](https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r4/800-53-rev4-controls.xml). Primary source: [JSIG PDF, DCSA](https://www.dcsa.mil/portals/91/documents/ctp/nao/JSIG_2016April11_Final_(53Rev4).pdf).
+This repository is an offline, network-agnostic reference and maintenance-planning package for systems governed by the Department of Defense / Intelligence Community **Joint Special Access Program (SAP) Implementation Guide (JSIG)**, 11 April 2016, Revision 4 — the Risk Management Framework (RMF) overlay for [NIST SP 800-53 Revision 4](https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r4/800-53-rev4-controls.xml). The authoritative source document is the [JSIG PDF published by DCSA](https://www.dcsa.mil/portals/91/documents/ctp/nao/JSIG_2016April11_Final_(53Rev4).pdf).
 
-> **Scope note:** This repository contains only unclassified, general-framework reference material — the public JSIG document structure, publicly available NIST/FedRAMP/DoD/IRS/GSA cadence guidance, and derived planning artifacts. It contains no program-specific, classified, or controlled system data. It is a **planning and reference resource**, not an authorization package or a substitute for organization-specific JSIG tailoring, ODP (organization-defined parameter) determination, or AO/ISSM sign-off.
-
-## Why this repo exists
-
-Sustaining a JSIG-governed system requires (a) knowing which of the 26 control families and ~282 controls apply, (b) knowing who owns what per JSIG §1.5, and (c) running a recurring maintenance cadence, not a one-time authorization event. This repo assembles all three into one clone-and-use offline package.
+**Scope and disclaimer.** The repository contains unclassified, general-framework material only: the public JSIG structure, publicly available cadence guidance from NIST, FedRAMP, DoD, IRS, and GSA, and derived planning artifacts. It contains no classified, program-specific, or controlled system data. It is a planning and reference resource. It is not an authorization package, and it does not replace organization-specific JSIG tailoring, organization-defined parameter (ODP) determination, or AO/ISSM approval.
 
 ## Repository layout
 
 ```
-reference/          Offline reference & research: control-family index, verbatim JSIG-source extractions, offline copies of all cited external sources, cadence research
-playbooks/roles/    Operational playbook per JSIG §1.5 role (17): duties, recurring ops mapped to controls
-MAINTENANCE-PLAN.md The actionable plan: daily ops, per-family cadence tables, 110-task master calendar, roles matrix, sequencing
-execution-plan/     Tooling: RACI matrix, role runbooks, 210 MRC cards, variance-record generation, STIG/CVE/Nessus tooling — see execution-plan/README.md
+reference/          Control-family index, verbatim JSIG-source extractions, offline copies of all cited external sources, cadence research
+playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
+MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 110-task master calendar, roles matrix
+execution-plan/     RACI matrix, role runbooks, 210 maintenance requirement cards (MRC), supporting tooling
 PROGRESS.md         Implementation tracking checklist
-AGENTS.md           How AI coding/planning agents should work in this repo
+AGENTS.md           Guidance for AI coding and planning agents working in this repository
 manifest.txt        Flat file inventory
 ```
 
-## How to use this offline
+## Usage
 
-0. First time? Run `python3 start_here.py` — optional wizard (safe to re-run): environment check, local-only role registry (never committed), STIG/CVE/Nessus import with a practice record. See `execution-plan/tools/README.md`.
-1. Clone — no internet needed after; every source cited in `MAINTENANCE-PLAN.md` and the research file has a local copy under `reference/external-sources/`.
-2. Start with `MAINTENANCE-PLAN.md` §1 (Executive Summary) and §1A (Daily Operations & Sustainment Focus).
-3. Find your role in `playbooks/roles/INDEX.md`, then your runbook in `execution-plan/runbooks/`.
-4. Control inventory: `reference/JSIG/control-families/INDEX.md`; its NIST-boilerplate placeholders are superseded by the verbatim family text in `reference/JSIG-source/chapter-3-*-family.md` (real ODP values, SAP guidance; see `reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md`). `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md` maps every calendar Control ID to its real title.
-5. Track progress in `PROGRESS.md`.
+1. Clone the repository. Every source cited in `MAINTENANCE-PLAN.md` and the research files has an offline copy under `reference/external-sources/`; no network access is required after cloning.
+2. Begin with `MAINTENANCE-PLAN.md` §1 (Executive Summary) and §1A (Daily Operations & Sustainment Focus).
+3. Identify the applicable role in `playbooks/roles/INDEX.md`, then the corresponding runbook in `execution-plan/runbooks/`.
+4. Consult the control inventory at `reference/JSIG/control-families/INDEX.md`. The NIST boilerplate in that index is superseded by the verbatim family text in `reference/JSIG-source/chapter-3-*-family.md`, which contains the actual ODP values and SAP guidance (see `reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md`). `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md` maps each calendar Control ID to its authoritative title.
+5. Record task completion and status in `PROGRESS.md`.
+6. Optional: run `python3 start_here.py` for an environment check and a local-only role registry. The wizard is safe to re-run and commits nothing. See `execution-plan/tools/README.md`.
 
 ## Operational workflow
 
-Per task: calendar (`MAINTENANCE-PLAN.md` §4) → your runbook (separates executing from accountable-only tasks) → `execution-plan/RACI-MATRIX.md` Part A → real control title via `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md` → execute per its Execution Procedure → record evidence, mark complete in `PROGRESS.md`, repeat at the task's cadence.
+Each calendar task follows the same sequence: locate the task in `MAINTENANCE-PLAN.md` §4; consult the applicable runbook in `execution-plan/runbooks/`, which distinguishes execution tasks from accountability-only tasks; confirm responsibility in Part A of `execution-plan/RACI-MATRIX.md`; resolve the control's authoritative title through `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md`; execute per the runbook's Execution Procedure; and record evidence and completion in `PROGRESS.md`.
 
-For a finding/deviation with a STIG, CVE, or Nessus Plugin ID: run `execution-plan/tools/generate_variance.py --id <ID>` to write a Variance/Risk-Acceptance record under `execution-plan/variance-records/<STIG|CVE|Nessus>/`, then escalate by CAT tier (CAT I → AO/DAO, CAT II → ISSM, CAT III → ISSO; ISSM consulted at every tier) per [execution-plan/templates/ESCALATION-MATRIX.md](execution-plan/templates/ESCALATION-MATRIX.md) and record sign-off. Commands: [execution-plan/README.md](execution-plan/README.md).
+For findings associated with a STIG, CVE, or Nessus Plugin ID, generate a Variance/Risk-Acceptance record with `execution-plan/tools/generate_variance.py --id <ID>`; output is written under `execution-plan/variance-records/`. Escalate according to the CAT tier defined in [execution-plan/templates/ESCALATION-MATRIX.md](execution-plan/templates/ESCALATION-MATRIX.md): CAT I to the AO/DAO, CAT II to the ISSM, and CAT III to the ISSO, with the ISSM consulted at every tier. Record approval. Command reference: [execution-plan/README.md](execution-plan/README.md).
 
-## Known gaps
+## Known limitations
 
-See also `reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md`, `reference/JSIG-source/EXTRACTION-LOG.md`.
-
-- Full verbatim JSIG family text and the complete 963-row Appendix C SAP baseline table are now in `reference/JSIG-source/` — partial-extraction limitation resolved.
-- The Master Calendar's *cadences* are not yet reconciled against those ODP values (cited Control IDs verified 127/127 via `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md`); open, unscoped future phase — see `PROGRESS.md` Open questions.
-- Cadences are drawn from **documented Federal analogues** (FedRAMP, IRS, DoD, GSA, NIST) where JSIG publishes no universal numeric schedule — each flagged inline as sourced or a reasoned interim default pending your organization's JSIG tailoring.
-- Planning-only: no classified, program-specific, or ATO-package content belongs here.
+- The master calendar's cadences have not yet been reconciled against the JSIG ODP values recorded in `reference/JSIG-source/`. Cited Control IDs have been verified against `execution-plan/CONTROL-LANGUAGE-CROSSWALK.md` (127/127). See Open questions in `PROGRESS.md`.
+- Where JSIG publishes no numeric schedule, cadences are drawn from documented Federal analogues (FedRAMP, IRS, DoD, GSA, NIST). Each is flagged in the plan as either sourced or an interim default, pending the operating organization's JSIG tailoring.
+- The full verbatim JSIG family text and the 963-row Appendix C SAP baseline table are present in `reference/JSIG-source/`. See `reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md` and `reference/JSIG-source/EXTRACTION-LOG.md` for extraction coverage and history.
