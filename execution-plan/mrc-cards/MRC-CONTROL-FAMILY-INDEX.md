@@ -1,8 +1,8 @@
-# MRC Control-Family Index — all 218 cards
+# MRC Control-Family Index — all 219 cards
 
-> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…118) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
+> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…119) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
 
-**Totals:** 118 master + 84 ops + 16 network = 218 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
+**Totals:** 119 master + 84 ops + 16 network = 219 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
 
 ## Master MRCs by control family (summary)
 
@@ -12,7 +12,7 @@
 | AR | 3 | MRC-015, MRC-040, MRC-093 |
 | AT | 4 | MRC-053, MRC-079, MRC-080, MRC-115 |
 | AU | 6 | MRC-006, MRC-021, MRC-022, MRC-059, MRC-084, MRC-103 |
-| CA | 5 | MRC-025, MRC-026, MRC-074, MRC-075, MRC-105 |
+| CA | 6 | MRC-025, MRC-026, MRC-074, MRC-075, MRC-105, MRC-119 |
 | CM | 10 | MRC-001, MRC-034, MRC-035, MRC-048, MRC-049, MRC-058, MRC-069, MRC-070, MRC-085, MRC-097 |
 | CP | 7 | MRC-024, MRC-030, MRC-072, MRC-073, MRC-082, MRC-098, MRC-099 |
 | DI | 1 | MRC-063 |
@@ -35,7 +35,7 @@
 | UL | 1 | MRC-096 |
 | All 26 | 1 | MRC-071 |
 
-## Master MRC detail (MRC-001…118)
+## Master MRC detail (MRC-001…119)
 
 | MRC | Title | Family | Control ID(s) | Frequency |
 |---|---|---|---|---|
@@ -157,6 +157,7 @@
 | MRC-116 | Verify media sanitization/destruction performed per approved procedures at each disposal/reuse event; confirm the approved procedure matches the media's classification level | MP | MP-6 | Per-event, at end-of-life or reuse |
 | MRC-117 | Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration | PL | PL-8 | Annual, or upon major system change |
 | MRC-118 | Exercise information spillage response procedures | IR | IR-9 | Annual |
+| MRC-119 | Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration | CA | CA-9, CA-3 | Annual |
 
 ## Ops MRC detail (MRC-OPS-001…084) — operational, no formal JSIG control
 

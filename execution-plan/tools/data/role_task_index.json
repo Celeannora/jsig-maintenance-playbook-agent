@@ -2057,6 +2057,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3913,6 +3936,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -5293,6 +5339,29 @@
         "responsible_raw": "ISSM, Network Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
         "informed": "AO/DAO"
       }
     ],
@@ -6985,6 +7054,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -7727,6 +7819,29 @@
         ],
         "responsible_raw": "Personnel Security Officer",
         "accountable": "PSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
       }
@@ -8546,6 +8661,29 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -8886,6 +9024,29 @@
           }
         ],
         "responsible_raw": "ISSO, Training Manager",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "119",
+        "task": "Review internal system connections and system interconnection agreements; reconcile the authorized connections and interconnection agreements (ISAs/MOUs) against the current system configuration",
+        "family": "CA",
+        "frequency": "Annual",
+        "controls": "CA-9, CA-3",
+        "control_titles": [
+          {
+            "id": "CA-9",
+            "title": "INTERNAL SYSTEM CONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          },
+          {
+            "id": "CA-3",
+            "title": "SYSTEM INTERCONNECTIONS",
+            "source": "reference/JSIG-source/chapter-3-CA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO, ISSM",
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
