@@ -1,4 +1,0 @@
-URL: {'urls': ['https://dodcio.defense.gov/Portals/0/Documents/Library/DoDCIO-ContinuousAuthorizationImplementationGuide.pdf'], 'prompt': 'Extract only information relevant to operational runbook/SOP structure, recurring security/compliance task execution, audit evidence/artifacts, POA&M or remediation records, RACI/role responsibilities, task/ticket/playbook templates, escalation/exception handling, cadence, and fields captured. Use concise bullets. Preserve named fields, phases, roles, tables, frequencies, severity/SLA values, and template headings when present. Include no unsupported commentary.', 'max_concurrency': 8}
-TITLE: None
-ERROR: AsyncContentResource.fetch() got an unexpected keyword argument 'max_concurrency'
-

@@ -71,6 +71,8 @@ Snapshot: 2026-12-15 (America/Los_Angeles). STIG content cutoff: 2026-09-30, tak
 
 **Core matrix:** 108,125 rows, at the grain of benchmark instance × rule × CCI × Rev 4/Rev 5 reference.
 
+> **Dated note (2026-12-22):** the flat CSV exports of the core matrix (`control_cci_stig_matrix.part01-05.csv`) and of all rule instances (`rules_all_instances.part01-02.csv`) that this report verified against were removed from the public repo on 2026-12-22 per the user-approved `execution-plan/ARTIFACT-CURATION-PROPOSAL.md` (category A). The authoritative SQLite database and the crosswalk processing package (see `PIPELINE-README.md`) remain the system of record; every count and acceptance result in this report was verified while the CSVs were present, and the removals do not change any figure below.
+
 | Measure | Rev 4 | Rev 5 |
 |---|---|---|
 | Matrix rows | 54,288 | 53,756 |
@@ -180,7 +182,7 @@ Detailed breakdowns by family, by benchmark release and by GPO checklist are in 
 | 9 | Published vs derived distinguishable | PASS | `Relationship_Basis` and `mapping_method` populated on all rows |
 | 10 | Package association not shown as setting-level | PASS | 0 setting-level rows without a setting; 0 verified rows without checklist evidence |
 | 11 | Workbook/CSV row counts reconcile | PASS | DB = CSV = sheet for all 10 mirrored tables |
-| 12 | No silent truncation | PASS | Longest rule text 23,904 characters preserved. The matrix sheet omits CCI_Definition/Check_Text/Fix_Text by documented design; they are present in full in the CSV and SQLite. |
+| 12 | No silent truncation | PASS | Longest rule text 23,904 characters preserved. The matrix sheet omits CCI_Definition/Check_Text/Fix_Text by documented design; they are present in full in the CSV and SQLite. (CSV export removed from the public repo 2026-12-22 per `ARTIFACT-CURATION-PROPOSAL.md`; verified while present — see §4 dated note.) |
 | 13 | Files open and populated | PASS | 14 CSVs, 12 sheets, SQLite integrity ok |
 | J | JSIG completeness vs Appendix C | PASS | 963 Appendix C rows; 0 non-withdrawn IDs without a Chapter 3 row; 0 rows without a printed page |
 | 14 | Formula-injection handling | PASS | 0 unguarded cells; leading = + - @ TAB CR are prefixed with an apostrophe |
