@@ -1074,8 +1074,9 @@ The table below merges every recurring/operational task identified across all 26
 | 108 | Multi-year / retention | Execute PII retention/disposal per records schedule | DM | DM-2 | Data Owner, System Administrator |
 | 109 | Periodic (DoD/IC cycle) | Track and initiate personnel reinvestigations | PS | PS-3 | Personnel Security Officer |
 | 110 | Periodic (facility policy) | Conduct Technical Surveillance Countermeasures Survey | RA | RA-6 | Facility Security Officer, ISSM |
+| 111 | Quarterly | Verify user/service authenticator refresh against policy; report overdue rotations | IA | IA-5 | System Administrator |
 
-**Total recurring tasks in master calendar: 110.** (Row 71 consolidates the 17 NIST-mapped family -1 policy-review controls into a single annual line item to avoid 17 near-duplicate rows; if tracked individually in a GRC tool, the effective annual policy-review task count is 17 separate entries, one per family, bringing the total trackable line items to 126.)
+**Total recurring tasks in master calendar: 111.** (Row 111 is append-only — added 2026-12-22 per improvement-plan Q9+ to cover the A1-tier gap control IA-5, whose cadences are cited in the §3.7 IA ongoing-controls table above (90-day user / 366-day service, IRS Pub 1075 + FedRAMP Moderate SSP Appendix A); the Quarterly tier matches the 90-day user-rotation window, so a single quarterly check covers both the user and the longer-lived service-account rotations. It sits after the Periodic rows rather than in tier-sorted position because MRC IDs are append-only and never renumbered.) (Row 71 consolidates the 17 NIST-mapped family -1 policy-review controls into a single annual line item to avoid 17 near-duplicate rows; if tracked individually in a GRC tool, the effective annual policy-review task count is 17 separate entries, one per family, bringing the total trackable line items to 126.)
 
 ---
 

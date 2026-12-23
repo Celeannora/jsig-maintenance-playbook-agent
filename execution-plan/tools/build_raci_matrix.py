@@ -237,7 +237,7 @@ def main():
         "IDs cited resolve cleanly, with zero mismatches found.\n"
     )
     lines.append("---\n")
-    lines.append("## Part A \u2014 Task-Level RACI (all 110 Master Calendar tasks)\n")
+    lines.append(f"## Part A \u2014 Task-Level RACI (Master Calendar tasks)\n")
     lines.append("| # | Task | Family | Responsible (executes) | Accountable | Consulted | Informed |")
     lines.append("|---|---|---|---|---|---|---|")
     for row, mapped in rows_mapped:
@@ -249,7 +249,7 @@ def main():
     lines.append("\n---\n")
     lines.append("## Part B \u2014 Role Rollup (task counts per JSIG \u00a71.5 role)\n")
     lines.append(
-        "Reverse index of Part A: for each of the 17 JSIG-formal roles, how many of the 110 Master Calendar "
+        f"Reverse index of Part A: for each of the 17 JSIG-formal roles, how many of the {len(rows_mapped)} Master Calendar "
         "tasks name that role as Accountable, Responsible/Executing, Consulted, or Informed. Roles with all "
         "zeros are not tied to a specific recurring operational task in the Master Calendar but still hold "
         "their JSIG \u00a71.5 duties (governance, oversight, authorization) described in "

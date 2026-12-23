@@ -1024,3 +1024,11 @@ MRC-110,MRC-110 — Conduct Technical Surveillance Countermeasures Survey,RA-6 �
 Accountable: PSO
 Consulted: SCA
 Informed: AO/DAO"
+MRC-111,MRC-111 — Verify user/service authenticator refresh against policy; report overdue rotations,IA-5 — AUTHENTICATOR MANAGEMENT,,,,"1. Export the effective domain password policy and every Fine-Grained Password Policy (FGPP) — e.g., Get-ADDefaultDomainPasswordPolicy and Get-ADFineGrainedPasswordPolicy -Filter * -ApplicableTo in PowerShell/Active Directory module (or review in Group Policy Management) — recording Maximum/Minimum password age and password-history length for each applied policy set.
+2. Query the domain for user accounts whose PasswordLastSet is older than the documented user rotation window (90-day SAP default per MAINTENANCE-PLAN.md §3.7, citing IRS Pub 1075; the organization's approved ODP value supersedes where stricter) and for service/computer accounts older than the 366-day service window — export the overdue lists (SamAccountName, PasswordLastSet, account type, policy set applied) as the cycle's evidence record.
+3. Cross-reference each overdue account against change-control/ticketing records to confirm an open rotation task, a documented variance/risk acceptance per execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md, or an unresolved POA&M entry — accounts with none of the three are findings.
+4. Compare the exported policy values against the organization's approved security-configuration baseline and flag drift (e.g., MaximumPasswordAge silently reset to a vendor default after an upgrade), which is itself a finding regardless of account age.
+5. File the policy export, overdue-account lists, and exception references in the evidence-package location named in the card, and route each unexcepted overdue credential and each policy-drift finding through the card's escalation path (CAT I → AO/DAO, CAT II → ISSM, CAT III → ISSO, with ISSM consulted at every tier).","Responsible: System Administrator
+Accountable: ISSM
+Consulted: ISSO
+Informed: AO/DAO"

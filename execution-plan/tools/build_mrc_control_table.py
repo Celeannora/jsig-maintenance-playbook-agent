@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build the MRC control-family cross-reference index (all 210 cards).
+"""Build the MRC control-family cross-reference index (all cards).
 
 Regenerates ``execution-plan/mrc-cards/MRC-CONTROL-FAMILY-INDEX.md``: a table of
-every MRC and its associated JSIG control family.
+every MRC and its associated JSIG control family. Card counts are derived at
+runtime (never hard-coded) so the index regenerates cleanly as cards are added.
 
 Sources (no fabrication — everything is read from existing tracked artifacts):
-  * Master MRC-001..110: ``tools/data/role_task_index.json`` (the authoritative
+  * Master MRC rows: ``tools/data/role_task_index.json`` (the authoritative
     calendar mapping built by ``build_role_task_index.py`` — family + cited control
     ID(s) + frequency + title).
   * Ops MRC-OPS-001..084 and network MRC-NET-001..016: parsed from the cards
@@ -58,8 +59,8 @@ def load_master():
         for _bucket, entries in buckets.items():
             for t in entries:
                 tasks[int(t["num"])] = t
-    if len(tasks) != 110:
-        raise SystemExit(f"expected 110 master tasks in role_task_index.json, got {len(tasks)}")
+    if not tasks:
+        raise SystemExit("no master tasks found in role_task_index.json — regenerate it with build_role_task_index.py")
     rows = []
     for num in sorted(tasks):
         t = tasks[num]
@@ -106,8 +107,8 @@ def main():
     master = load_master()
     ops = build_rows("ops", "MRC-OPS-")
     net = build_rows("network-infra", "MRC-NET-")
-    if len(ops) != 84 or len(net) != 16:
-        raise SystemExit(f"expected 84 ops + 16 net cards, got {len(ops)} + {len(net)}")
+    if not ops or not net:
+        raise SystemExit(f"expected non-empty ops + net card sets, got {len(ops)} + {len(net)}")
 
     fam_count = Counter(r["family"] for r in master)
     fam_members = defaultdict(list)
@@ -115,10 +116,10 @@ def main():
         fam_members[r["family"]].append(r["id"])
 
     L = []
-    L.append("# MRC Control-Family Index — all 210 cards")
+    L.append(f"# MRC Control-Family Index — all {len(master) + len(ops) + len(net)} cards")
     L.append("")
     L.append("> Generated cross-reference of every MRC and its associated JSIG control family. "
-             "Master rows (MRC-001…110) are sourced from "
+             f"Master rows (MRC-001…{len(master):03d}) are sourced from "
              "[`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the "
              "authoritative calendar mapping: family + cited control ID(s) + frequency). Ops "
              "(MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards "
@@ -144,7 +145,7 @@ def main():
         L.append(f"| {fam} | {fam_count[fam]} | {', '.join(fam_members[fam])} |")
     L.append("")
 
-    L.append("## Master MRC detail (MRC-001…110)")
+    L.append(f"## Master MRC detail (MRC-001…{len(master):03d})")
     L.append("")
     L.append("| MRC | Title | Family | Control ID(s) | Frequency |")
     L.append("|---|---|---|---|---|")

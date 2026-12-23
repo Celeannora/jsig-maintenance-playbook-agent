@@ -1913,6 +1913,24 @@
         "accountable": "PSO",
         "consulted": "SCA",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "111",
+        "task": "Verify user/service authenticator refresh against policy; report overdue rotations",
+        "family": "IA",
+        "frequency": "Quarterly",
+        "controls": "IA-5",
+        "control_titles": [
+          {
+            "id": "IA-5",
+            "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3642,6 +3660,24 @@
         "responsible_raw": "Facility Security Officer, ISSM",
         "accountable": "PSO",
         "consulted": "SCA",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "111",
+        "task": "Verify user/service authenticator refresh against policy; report overdue rotations",
+        "family": "IA",
+        "frequency": "Quarterly",
+        "controls": "IA-5",
+        "control_titles": [
+          {
+            "id": "IA-5",
+            "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ]
@@ -6498,6 +6534,24 @@
         "responsible_raw": "Facility Security Officer, ISSM",
         "accountable": "PSO",
         "consulted": "SCA",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "111",
+        "task": "Verify user/service authenticator refresh against policy; report overdue rotations",
+        "family": "IA",
+        "frequency": "Quarterly",
+        "controls": "IA-5",
+        "control_titles": [
+          {
+            "id": "IA-5",
+            "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
@@ -9490,6 +9544,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO, CISO"
+      },
+      {
+        "num": "111",
+        "task": "Verify user/service authenticator refresh against policy; report overdue rotations",
+        "family": "IA",
+        "frequency": "Quarterly",
+        "controls": "IA-5",
+        "control_titles": [
+          {
+            "id": "IA-5",
+            "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -11138,6 +11210,24 @@
         "accountable": "Information Owner/Steward",
         "consulted": "ISSM",
         "informed": "ISSM"
+      },
+      {
+        "num": "111",
+        "task": "Verify user/service authenticator refresh against policy; report overdue rotations",
+        "family": "IA",
+        "frequency": "Quarterly",
+        "controls": "IA-5",
+        "control_titles": [
+          {
+            "id": "IA-5",
+            "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [],

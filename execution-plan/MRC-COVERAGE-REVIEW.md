@@ -39,7 +39,7 @@ Cadence discipline per AGENTS.md rule 1: every cadence below is either cited fro
 
 | # | Control | Proposed check | Cadence (source) | Pattern | Owner | Scriptable |
 |---|---|---|---|---|---|---|
-| 1 | **IA-5** Authenticator Management | Verify user/service authenticator refresh against policy; report overdue password/token rotations | User: every 90 days; service: 366 days — [IRS Pub 1075](https://www.irs.gov/pub/irs-pdf/p1075.pdf) via §3-IA table; 90-day SAP default "pending JSIG ODP verification" per same table | C | System Administrator | Yes — GPO/FGPP review + AD query (crosswalk: `reference/crosswalk/controls/IA-5.xlsx`) |
+| 1 | **IA-5** Authenticator Management | Verify user/service authenticator refresh against policy; report overdue password/token rotations | User: every 90 days; service: 366 days — [IRS Pub 1075](https://www.irs.gov/pub/irs-pdf/p1075.pdf) via §3-IA table; 90-day SAP default "pending JSIG ODP verification" per same table | C | System Administrator | Yes — GPO/FGPP review + AD query (crosswalk: `reference/crosswalk/controls/IA-5.xlsx`) — **built 2026-12-22 as [MRC-111](mrc-cards/master/MRC-111.md)** (plan Q9+) |
 | 2 | **AC-5** Separation of Duties | Review SoD matrix / conflicting privileged-role assignments | Suggested default: annual, aligned with account recertification — §3-AC table (flagged "no documented cadence; ODP required") | B | ISSM | Partially — entitlement export + conflict rule check |
 | 3 | **IA-7** Cryptographic Module Authentication | Verify cryptographic modules in use are FIPS-validated | Suggested default: annual, aligned with SC-13/SC-28 crypto review — §3-IA table (flagged ODP) | B | System Administrator | Yes — FIPS registry/policy check (crosswalk: `IA-7.xlsx`) |
 | 4 | **MA-5** Maintenance Personnel | Reconcile maintenance-personnel authorization list against current vendor contract staffing | Suggested default: annual, aligned with MA-3 tool review — §3-MA table (flagged ODP) | B | ISSM | No — roster comparison |
@@ -152,7 +152,7 @@ The 16 NET cards cover device health/config-backup/firmware/HA, but the JSIG cal
 
 **Tier 1 — highest value, JSIG-grounded, scriptable:**
 1. B1 enterprise backup job/catalog verification (rule-8 mandated stack; zero current coverage at the solution layer)
-2. A1-#1 IA-5 authenticator refresh (§3 calls it "the core recurring credential-refresh task"; IRS-cited cadence)
+2. A1-#1 IA-5 authenticator refresh (§3 calls it "the core recurring credential-refresh task"; IRS-cited cadence) — **built 2026-12-22 as MRC-111** (plan Q9+; generator-built, Pattern C heuristic assignment, Stub status pending Draft/Guide upgrade)
 3. A1-#12 + B10 audit-generation/audit-policy verification (materializes existing §1A D-AU1; AU is the evidence layer for everything else)
 4. B3 Trellix DAT currency + B4 Splunk efficacy + B5 Nessus credentialed success (closes all three prongs of GAP-ANALYSIS weakness #3)
 5. A1-#11 + B11 SC-17 PKI certificate lifecycle (the only control selected in baselines yet absent from both §3 and §4) — *(corrected 2026-12-22 — Q8: "the only" was inaccurate; AC-19/AU-10 also match — see §3 correction and A2-#30/#31, which sit in Tier 3 pending scope confirmation)*

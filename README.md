@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/JSIG-Rev_4-blue" alt="JSIG Rev 4">
   <img src="https://img.shields.io/badge/NIST-80053_Rev_4-lightgrey" alt="NIST SP 800-53 Rev. 4">
-  <img src="https://img.shields.io/badge/maintenance_tasks-210-informational" alt="210 maintenance tasks">
+  <img src="https://img.shields.io/badge/maintenance_tasks-211-informational" alt="211 maintenance tasks">
   <img src="https://img.shields.io/badge/check_scripts-77-blue" alt="77 check scripts">
   <img src="https://img.shields.io/badge/offline--first-brightgreen" alt="Offline-first">
 </p>
@@ -21,8 +21,8 @@ This repository is an offline, network-agnostic reference and maintenance-planni
 ```
 reference/          Control-family index, verbatim JSIG-source extractions, offline copies of all cited external sources, cadence research
 playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
-MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 110-task master calendar, roles matrix
-execution-plan/     RACI matrix, role runbooks, 210 maintenance requirement cards (MRC), supporting tooling
+MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 111-task master calendar, roles matrix
+execution-plan/     RACI matrix, role runbooks, 211 maintenance requirement cards (MRC), supporting tooling
 PROGRESS.md         Implementation tracking checklist
 AGENTS.md           Guidance for AI coding and planning agents working in this repository
 manifest.txt        Flat file inventory
