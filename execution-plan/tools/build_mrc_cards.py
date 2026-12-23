@@ -73,7 +73,11 @@ TOOL_KEYWORD_RULES = [
     (r"backup|contingency|recovery|reconstitution", "Enterprise backup solution (e.g. Veritas NetBackup or Veeam Backup & Replication -- organization-specific, see AGENTS.md rule 8)"),
     (r"training|awareness", "Organization LMS / training-tracking system (organization-specific; no dedicated tool identified)"),
     (r"network|boundary|firewall|communication", "Windows Server network configuration; Trellix/McAfee network security modules (if deployed)"),
-    (r"media|removable|sanitiz", "Windows Server / BitLocker (media protection controls)"),
+    # \b on "media" so words like "remediation" (D-SI2/SI-5 task wording, row 122)
+    # don't collide with the media-protection keyword -- added 2026-12-23 per Q9+;
+    # verified no other card's assignment changes (only in-word "media" was affected,
+    # and every other "media" occurrence in the calendar is a word boundary).
+    (r"\bmedia\b|removable|sanitiz", "Windows Server / BitLocker (media protection controls)"),
     (r"physical|visitor|badge|tempest", "Physical security system (non-IT; organization-specific)"),
     (r"software list|asset inventory|configuration item|baseline", "Trellix/McAfee ePO (software/asset inventory); Active Directory Group Policy (baseline config)"),
 ]

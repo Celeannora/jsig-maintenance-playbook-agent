@@ -2121,6 +2121,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4035,6 +4053,24 @@
             "id": "AU-12",
             "title": "AUDIT GENERATION",
             "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
@@ -7200,6 +7236,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -8825,6 +8879,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -9203,6 +9275,24 @@
             "id": "AU-12",
             "title": "AUDIT GENERATION",
             "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
@@ -10493,6 +10583,24 @@
             "id": "AU-12",
             "title": "AUDIT GENERATION",
             "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
@@ -12272,6 +12380,24 @@
             "id": "AU-12",
             "title": "AUDIT GENERATION",
             "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "122",
+        "task": "Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization",
+        "family": "SI",
+        "frequency": "Daily (per-event)",
+        "controls": "SI-5",
+        "control_titles": [
+          {
+            "id": "SI-5",
+            "title": "SECURITY ALERTS, ADVISORIES, AND DIRECTIVES",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
           }
         ],
         "responsible_raw": "System Administrator, ISSO",

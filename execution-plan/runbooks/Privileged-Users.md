@@ -1,6 +1,6 @@
 # Privileged Users — Actionable Task Runbook
 
-Privileged Users are defined in [JSIG §1.5.16](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) by reference only — to Account Management [AC-2], Separation of Duties [AC-5], and Rules of Behavior [PL-4] — rather than by an enumerated duty list; per [playbooks/roles/Privileged-Users.md](../../playbooks/roles/Privileged-Users.md), day-to-day technical responsibilities are synthesized from those controls plus the System Administrator monitoring duties JSIG assigns under the ISSM. Executes 55 Master Calendar tasks directly (deduplicated), is Accountable for 0, Consulted on 0, Informed on 0 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup.
+Privileged Users are defined in [JSIG §1.5.16](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) by reference only — to Account Management [AC-2], Separation of Duties [AC-5], and Rules of Behavior [PL-4] — rather than by an enumerated duty list; per [playbooks/roles/Privileged-Users.md](../../playbooks/roles/Privileged-Users.md), day-to-day technical responsibilities are synthesized from those controls plus the System Administrator monitoring duties JSIG assigns under the ISSM. Executes 56 Master Calendar tasks directly (deduplicated), is Accountable for 0, Consulted on 0, Informed on 0 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup.
 
 For the real verbatim JSIG title behind any Control ID cited in this runbook, see [CONTROL-LANGUAGE-CROSSWALK.md](../CONTROL-LANGUAGE-CROSSWALK.md), which reconciles every Control ID in the Master Calendar against the full verbatim JSIG family extractions.
 
@@ -10,7 +10,7 @@ Privileged Users hold elevated access (system, network, security, or database ad
 
 ## 2. Task Index
 
-Per [role_task_index.json](../tools/data/role_task_index.json), all 55 tasks below are executed by this role; none are Accountable-only (Privileged Users hold zero Accountable tasks — see Section 4).
+Per [role_task_index.json](../tools/data/role_task_index.json), all 56 tasks below are executed by this role; none are Accountable-only (Privileged Users hold zero Accountable tasks — see Section 4).
 
 | # | Task | Family | Frequency | Control ID(s) | Pattern |
 |---|---|---|---|---|---|
@@ -69,6 +69,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), all 55 tasks bel
 | 117 | Review the information security architecture against the actual network topology; reconcile the documented architecture with the current system configuration | PL | Annual, or upon major system change | PL-8 | B |
 | 120 | Review collaborative computing device and mobile code policies/configurations; reconcile the authorized device configurations and mobile-code usage restrictions against the current system configuration | SC | Annual | SC-15, SC-18 | B |
 | 121 | Verify audit logging is actively generating records on all critical systems; confirm log volume/heartbeat is consistent with baseline on all monitored systems (no silent logging outages) | AU | Daily (automated check) | AU-12 | A |
+| 122 | Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization | SI | Daily (per-event) | SI-5 | B |
 
 **Accountable-only tasks: none.** Privileged Users hold zero Accountable-list entries per [role_task_index.json](../tools/data/role_task_index.json).
 
@@ -82,7 +83,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), all 55 tasks bel
 
 ## 4. RACI Position Summary
 
-Privileged Users execute more Master Calendar tasks directly than any other role in this scaffold (55) but are the Accountable party on none of them — every executing task above routes to another role for sign-off. Per [role_task_index.json](../tools/data/role_task_index.json), 53 of the 55 tasks name the **ISSM** as Accountable, consistent with [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md)'s mapping of the System Administrator/Network Administrator operational titles to ISSM accountability with ISSO technical oversight; the remaining 2 tasks (#41, #108 — the PII/system-holdings inventory and PII retention/disposal) name the **Information Owner/Steward** as Accountable instead, since those tasks fall under data-lifecycle policy rather than technical control enforcement. Privileged Users are Consulted on 0 and Informed on 0 tasks they do not execute. Per [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B, no other role's Accountable count is satisfied by Privileged Users' work without a separate sign-off step — this role never closes its own task; see Section 6 for the routing pattern that applies uniformly across the table above.
+Privileged Users execute more Master Calendar tasks directly than any other role in this scaffold (56) but are the Accountable party on none of them — every executing task above routes to another role for sign-off. Per [role_task_index.json](../tools/data/role_task_index.json), 54 of the 56 tasks name the **ISSM** as Accountable, consistent with [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md)'s mapping of the System Administrator/Network Administrator operational titles to ISSM accountability with ISSO technical oversight; the remaining 2 tasks (#41, #108 — the PII/system-holdings inventory and PII retention/disposal) name the **Information Owner/Steward** as Accountable instead, since those tasks fall under data-lifecycle policy rather than technical control enforcement. Privileged Users are Consulted on 0 and Informed on 0 tasks they do not execute. Per [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B, no other role's Accountable count is satisfied by Privileged Users' work without a separate sign-off step — this role never closes its own task; see Section 6 for the routing pattern that applies uniformly across the table above.
 
 ## 5. Execution Procedures
 
@@ -241,7 +242,7 @@ Each subsection names its Pattern and only the task-specific delta per [_EXECUTI
 
 ## 6. Standard Validation, Evidence, Findings, Escalation, and Closure
 
-This role follows the Standard Sections 6–10 (Validation, Evidence Package, Findings and Exceptions, Remediation and Escalation, Closure) defined in [_EXECUTION-PATTERNS.md](_EXECUTION-PATTERNS.md) for every task above. Role-specific delta: Privileged Users are never the Reviewed By/Approver party (Section 6/9 fields) for their own work — 53 of 55 tasks route to the ISSM and 2 (#41, #108) route to the Information Owner/Steward, per Section 4 above; a Privileged User closing out their own executing task without that sign-off has not completed the cycle.
+This role follows the Standard Sections 6–10 (Validation, Evidence Package, Findings and Exceptions, Remediation and Escalation, Closure) defined in [_EXECUTION-PATTERNS.md](_EXECUTION-PATTERNS.md) for every task above. Role-specific delta: Privileged Users are never the Reviewed By/Approver party (Section 6/9 fields) for their own work — 54 of 56 tasks route to the ISSM and 2 (#41, #108) route to the Information Owner/Steward, per Section 4 above; a Privileged User closing out their own executing task without that sign-off has not completed the cycle.
 
 ## Sources
 
