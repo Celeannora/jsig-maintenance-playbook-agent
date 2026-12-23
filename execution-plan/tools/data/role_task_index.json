@@ -2175,6 +2175,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4149,6 +4167,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4487,6 +4523,24 @@
         "accountable": "PSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "accountable": [
@@ -4822,6 +4876,24 @@
         "responsible_raw": "Facility Security Officer",
         "accountable": "PSO",
         "consulted": "ISSM",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
@@ -7377,6 +7449,24 @@
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -10877,6 +10967,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -12689,6 +12797,24 @@
           }
         ],
         "responsible_raw": "System Administrator, ISSO",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "126",
+        "task": "Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk",
+        "family": "MP",
+        "frequency": "Per-event (continuous operational cadence)",
+        "controls": "MP-5",
+        "control_titles": [
+          {
+            "id": "MP-5",
+            "title": "MEDIA TRANSPORT",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Personnel Security",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
