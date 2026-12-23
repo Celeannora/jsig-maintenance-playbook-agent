@@ -8165,6 +8165,24 @@
         "accountable": "PSO",
         "consulted": "ISSM",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "125",
+        "task": "Review approved media-use restrictions and the approved media device list; reconcile the documented restrict/prohibit selections (media types, target systems, safeguards) against the endpoint media controls actually enforced (AC-6(1) endpoint implementation); flag any restriction not enforced and any media use outside the approved device list",
+        "family": "MP",
+        "frequency": "Annual",
+        "controls": "MP-7",
+        "control_titles": [
+          {
+            "id": "MP-7",
+            "title": "MEDIA USE",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
       }
     ],
     "informed": [
@@ -8540,6 +8558,24 @@
         ],
         "responsible_raw": "Data Owner, System Administrator",
         "accountable": "Information Owner/Steward",
+        "consulted": "ISSM",
+        "informed": "ISSM"
+      },
+      {
+        "num": "125",
+        "task": "Review approved media-use restrictions and the approved media device list; reconcile the documented restrict/prohibit selections (media types, target systems, safeguards) against the endpoint media controls actually enforced (AC-6(1) endpoint implementation); flag any restriction not enforced and any media use outside the approved device list",
+        "family": "MP",
+        "frequency": "Annual",
+        "controls": "MP-7",
+        "control_titles": [
+          {
+            "id": "MP-7",
+            "title": "MEDIA USE",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO",
+        "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "ISSM"
       }
@@ -9059,6 +9095,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "125",
+        "task": "Review approved media-use restrictions and the approved media device list; reconcile the documented restrict/prohibit selections (media types, target systems, safeguards) against the endpoint media controls actually enforced (AC-6(1) endpoint implementation); flag any restriction not enforced and any media use outside the approved device list",
+        "family": "MP",
+        "frequency": "Annual",
+        "controls": "MP-7",
+        "control_titles": [
+          {
+            "id": "MP-7",
+            "title": "MEDIA USE",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
       }
     ],
     "accountable": [
@@ -9479,6 +9533,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "125",
+        "task": "Review approved media-use restrictions and the approved media device list; reconcile the documented restrict/prohibit selections (media types, target systems, safeguards) against the endpoint media controls actually enforced (AC-6(1) endpoint implementation); flag any restriction not enforced and any media use outside the approved device list",
+        "family": "MP",
+        "frequency": "Annual",
+        "controls": "MP-7",
+        "control_titles": [
+          {
+            "id": "MP-7",
+            "title": "MEDIA USE",
+            "source": "reference/JSIG-source/chapter-3-MP-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
       }
     ],
     "consulted": [

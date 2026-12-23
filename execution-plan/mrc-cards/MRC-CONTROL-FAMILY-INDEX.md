@@ -1,8 +1,8 @@
-# MRC Control-Family Index — all 224 cards
+# MRC Control-Family Index — all 225 cards
 
-> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…124) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
+> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…125) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
 
-**Totals:** 124 master + 84 ops + 16 network = 224 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
+**Totals:** 125 master + 84 ops + 16 network = 225 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
 
 ## Master MRCs by control family (summary)
 
@@ -21,7 +21,7 @@
 | IP | 1 | MRC-064 |
 | IR | 7 | MRC-014, MRC-017, MRC-068, MRC-081, MRC-083, MRC-106, MRC-118 |
 | MA | 3 | MRC-038, MRC-076, MRC-114 |
-| MP | 4 | MRC-039, MRC-060, MRC-061, MRC-116 |
+| MP | 5 | MRC-039, MRC-060, MRC-061, MRC-116, MRC-125 |
 | PE | 10 | MRC-012, MRC-031, MRC-032, MRC-033, MRC-062, MRC-086, MRC-100, MRC-101, MRC-107, MRC-123 |
 | PL | 3 | MRC-087, MRC-088, MRC-117 |
 | PM | 3 | MRC-036, MRC-037, MRC-045 |
@@ -35,7 +35,7 @@
 | UL | 1 | MRC-096 |
 | All 26 | 1 | MRC-071 |
 
-## Master MRC detail (MRC-001…124)
+## Master MRC detail (MRC-001…125)
 
 | MRC | Title | Family | Control ID(s) | Frequency |
 |---|---|---|---|---|
@@ -163,6 +163,7 @@
 | MRC-122 | Review/act on newly released security alerts, advisories, and directives (IAVA/IAVB notices, CERT bulletins, CISA KEV catalog additions); log each new item against its 21/30-day (DoD/FedRAMP) or 2-week (KEV/BOD 22-01) remediation clock with a remediation ticket opened; confirm security directives are implemented within established time frames or noncompliance is notified to the issuing organization | SI | SI-5 | Daily (per-event) |
 | MRC-123 | Review the prior day's physical equipment delivery/removal records (components entering or exiting the facility) and confirm no delivery or removal event remains undocumented or without a matching authorization record; reconcile each movement against the authorization log and document or resolve any undocumented movement same-day | PE | PE-16 | Daily (per-event) |
 | MRC-124 | Review/verify the enterprise PKI certificate lifecycle: certificate expiry horizon, revocation status, and CRL/OCSP distribution-point availability; confirm trust stores contain only approved trust anchors and that no expired or revoked certificate remains in service | SC | SC-17 | Monthly |
+| MRC-125 | Review approved media-use restrictions and the approved media device list; reconcile the documented restrict/prohibit selections (media types, target systems, safeguards) against the endpoint media controls actually enforced (AC-6(1) endpoint implementation); flag any restriction not enforced and any media use outside the approved device list | MP | MP-7 | Annual |
 
 ## Ops MRC detail (MRC-OPS-001…084) — operational, no formal JSIG control
 
