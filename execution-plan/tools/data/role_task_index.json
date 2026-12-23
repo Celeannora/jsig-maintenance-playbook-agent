@@ -5132,6 +5132,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "115",
+        "task": "Reconcile security training completion records against the current personnel roster; flag lapsed required training",
+        "family": "AT",
+        "frequency": "Monthly",
+        "controls": "AT-4",
+        "control_titles": [
+          {
+            "id": "AT-4",
+            "title": "SECURITY TRAINING RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AT-family.md"
+          }
+        ],
+        "responsible_raw": "Training Manager",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "ISSO"
       }
     ],
     "accountable": [
@@ -6751,6 +6769,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "115",
+        "task": "Reconcile security training completion records against the current personnel roster; flag lapsed required training",
+        "family": "AT",
+        "frequency": "Monthly",
+        "controls": "AT-4",
+        "control_titles": [
+          {
+            "id": "AT-4",
+            "title": "SECURITY TRAINING RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AT-family.md"
+          }
+        ],
+        "responsible_raw": "Training Manager",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "ISSO"
       }
     ],
     "consulted": [
@@ -9814,6 +9850,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "115",
+        "task": "Reconcile security training completion records against the current personnel roster; flag lapsed required training",
+        "family": "AT",
+        "frequency": "Monthly",
+        "controls": "AT-4",
+        "control_titles": [
+          {
+            "id": "AT-4",
+            "title": "SECURITY TRAINING RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AT-family.md"
+          }
+        ],
+        "responsible_raw": "Training Manager",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "ISSO"
       }
     ],
     "informed": [
@@ -9863,6 +9917,24 @@
           {
             "id": "AT-3",
             "title": "ROLE-BASED SECURITY TRAINING",
+            "source": "reference/JSIG-source/chapter-3-AT-family.md"
+          }
+        ],
+        "responsible_raw": "Training Manager",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "ISSO"
+      },
+      {
+        "num": "115",
+        "task": "Reconcile security training completion records against the current personnel roster; flag lapsed required training",
+        "family": "AT",
+        "frequency": "Monthly",
+        "controls": "AT-4",
+        "control_titles": [
+          {
+            "id": "AT-4",
+            "title": "SECURITY TRAINING RECORDS",
             "source": "reference/JSIG-source/chapter-3-AT-family.md"
           }
         ],
