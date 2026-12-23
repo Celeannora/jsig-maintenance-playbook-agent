@@ -1967,6 +1967,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "114",
+        "task": "Review maintenance-personnel authorization list against current vendor contract staffing rosters",
+        "family": "MA",
+        "frequency": "Annual",
+        "controls": "MA-5",
+        "control_titles": [
+          {
+            "id": "MA-5",
+            "title": "MAINTENANCE PERSONNEL",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3751,6 +3769,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "114",
+        "task": "Review maintenance-personnel authorization list against current vendor contract staffing rosters",
+        "family": "MA",
+        "frequency": "Annual",
+        "controls": "MA-5",
+        "control_titles": [
+          {
+            "id": "MA-5",
+            "title": "MAINTENANCE PERSONNEL",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -5072,6 +5108,24 @@
             "id": "AC-5",
             "title": "SEPARATION OF DUTIES",
             "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "114",
+        "task": "Review maintenance-personnel authorization list against current vendor contract staffing rosters",
+        "family": "MA",
+        "frequency": "Annual",
+        "controls": "MA-5",
+        "control_titles": [
+          {
+            "id": "MA-5",
+            "title": "MAINTENANCE PERSONNEL",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
           }
         ],
         "responsible_raw": "ISSM",
@@ -6676,6 +6730,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "114",
+        "task": "Review maintenance-personnel authorization list against current vendor contract staffing rosters",
+        "family": "MA",
+        "frequency": "Annual",
+        "controls": "MA-5",
+        "control_titles": [
+          {
+            "id": "MA-5",
+            "title": "MAINTENANCE PERSONNEL",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -9721,6 +9793,24 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "114",
+        "task": "Review maintenance-personnel authorization list against current vendor contract staffing rosters",
+        "family": "MA",
+        "frequency": "Annual",
+        "controls": "MA-5",
+        "control_titles": [
+          {
+            "id": "MA-5",
+            "title": "MAINTENANCE PERSONNEL",
+            "source": "reference/JSIG-source/chapter-3-MA-family.md"
+          }
+        ],
+        "responsible_raw": "ISSM",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
