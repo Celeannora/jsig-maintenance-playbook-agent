@@ -1,6 +1,6 @@
 # Information System Security Manager (ISSM) — Actionable Task Runbook
 
-The ISSM is the principal advisor on all matters, technical and otherwise, involving the security of information systems under their purview, per [JSIG §1.5.14](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md), sitting between the AO/DAO governance tier and the ISSO's day-to-day execution tier per [playbooks/roles/ISSM.md](../../playbooks/roles/ISSM.md). Executes 31 Master Calendar tasks directly, is Accountable for 79, Consulted on 39, Informed on 20 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup. This is the heaviest role in the Master Calendar by combined executing + accountable volume.
+The ISSM is the principal advisor on all matters, technical and otherwise, involving the security of information systems under their purview, per [JSIG §1.5.14](../../reference/JSIG-source/section-1.5-roles-and-responsibilities.md), sitting between the AO/DAO governance tier and the ISSO's day-to-day execution tier per [playbooks/roles/ISSM.md](../../playbooks/roles/ISSM.md). Executes 31 Master Calendar tasks directly, is Accountable for 80, Consulted on 39, Informed on 20 — see [execution-plan/RACI-MATRIX.md](../RACI-MATRIX.md) Part B for the full rollup. This is the heaviest role in the Master Calendar by combined executing + accountable volume.
 
 For the real verbatim JSIG title behind any Control ID cited in this runbook, see [CONTROL-LANGUAGE-CROSSWALK.md](../CONTROL-LANGUAGE-CROSSWALK.md), which reconciles every Control ID in the Master Calendar against the full verbatim JSIG family extractions.
 
@@ -10,7 +10,7 @@ The ISSM is appointed in writing by the respective chain of command and must ret
 
 ## 2. Task Index
 
-Per [role_task_index.json](../tools/data/role_task_index.json), the ISSM executes 31 Master Calendar tasks directly and is Accountable-only (reviews/signs off without performing hands-on) on a further 48 — all 31 executing tasks are also tasks the ISSM is Accountable for, so the two tables below are non-overlapping (31 + 48 = 79 total Accountable tasks).
+Per [role_task_index.json](../tools/data/role_task_index.json), the ISSM executes 31 Master Calendar tasks directly and is Accountable-only (reviews/signs off without performing hands-on) on a further 49 — all 31 executing tasks are also tasks the ISSM is Accountable for, so the two tables below are non-overlapping (31 + 49 = 80 total Accountable tasks).
 
 ### 2.1 Executing tasks (31)
 
@@ -48,7 +48,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), the ISSM execute
 | 110 | Conduct Technical Surveillance Countermeasures Survey | RA | Periodic (facility policy) | RA-6 | A |
 | 112 | Review separation-of-duties matrix and conflicting privileged-role assignments | AC | Annual | AC-5 | B |
 
-### 2.2 Accountable-only tasks (48) — ISSM reviews/signs off; another role executes
+### 2.2 Accountable-only tasks (49) — ISSM reviews/signs off; another role executes
 
 | # | Task | Family | Frequency | Control ID(s) | Pattern | Oversight Action |
 |---|---|---|---|---|---|---|
@@ -100,6 +100,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), the ISSM execute
 | 104 | Prevent identifier reuse for ≥2 years | IA | Multi-year / retention | IA-4 | G | Confirm identifier-reuse control is enforced |
 | 108 | Execute PII retention/disposal per records schedule | DM | Multi-year / retention | DM-2 | G | Approve disposal candidate list before execution |
 | 111 | Verify user/service authenticator refresh against policy; report overdue rotations | IA | Quarterly | IA-5 | C | Review the overdue-rotation report and sign off credential-refresh status each cycle |
+| 113 | Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated | IA | Annual | IA-7 | B | Approve the FIPS-validation review results and disposition any non-validated-module findings |
 
 ## 3. Preconditions
 
@@ -111,7 +112,7 @@ Per [role_task_index.json](../tools/data/role_task_index.json), the ISSM execute
 
 ## 4. RACI Position Summary
 
-The ISSM's RACI footprint — 31 executing, 79 accountable, 39 consulted, 20 informed — is the largest of any role in the Master Calendar, reflecting the JSIG-defined position as principal security advisor across every control family rather than a single technical or physical domain. Every one of the 31 executing tasks is also one of the 79 tasks the ISSM is Accountable for (self-executed-and-signed); the remaining 48 Accountable-only tasks are hands-on work performed by System/Network Administrators, ISSOs, or other operational titles that the ISSM reviews and signs off on rather than performs personally, per [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md) (which routes System Administrator and Network Administrator output to ISSM accountability, and CCB-chair, Training Manager, and IR-escalation-authority operational titles into the ISSM role directly). Per the [ESCALATION-MATRIX.md](../templates/ESCALATION-MATRIX.md), the ISSM is the **standing consulted/reviewing party at every CAT tier (I, II, and III)**, and is additionally the named **Accountable (final accept/reject) authority specifically for CAT II findings**, with a 90-day SLA, per [VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md §4](../templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md) — CAT I Accountable authority sits with the AO/DAO and CAT III with the ISSO, with the ISSM consulted (not Accountable) on both of those tiers. The ISSM is also the default Escalation Owner across all tiers per [ESCALATION-MATRIX.md §4](../templates/ESCALATION-MATRIX.md), meaning a missed SLA on any tier's finding routes through the ISSM even when the ISSM is not that tier's final signer.
+The ISSM's RACI footprint — 31 executing, 80 accountable, 39 consulted, 20 informed — is the largest of any role in the Master Calendar, reflecting the JSIG-defined position as principal security advisor across every control family rather than a single technical or physical domain. Every one of the 31 executing tasks is also one of the 80 tasks the ISSM is Accountable for (self-executed-and-signed); the remaining 49 Accountable-only tasks are hands-on work performed by System/Network Administrators, ISSOs, or other operational titles that the ISSM reviews and signs off on rather than performs personally, per [execution-plan/ROLE-CROSSWALK.md](../ROLE-CROSSWALK.md) (which routes System Administrator and Network Administrator output to ISSM accountability, and CCB-chair, Training Manager, and IR-escalation-authority operational titles into the ISSM role directly). Per the [ESCALATION-MATRIX.md](../templates/ESCALATION-MATRIX.md), the ISSM is the **standing consulted/reviewing party at every CAT tier (I, II, and III)**, and is additionally the named **Accountable (final accept/reject) authority specifically for CAT II findings**, with a 90-day SLA, per [VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md §4](../templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md) — CAT I Accountable authority sits with the AO/DAO and CAT III with the ISSO, with the ISSM consulted (not Accountable) on both of those tiers. The ISSM is also the default Escalation Owner across all tiers per [ESCALATION-MATRIX.md §4](../templates/ESCALATION-MATRIX.md), meaning a missed SLA on any tier's finding routes through the ISSM even when the ISSM is not that tier's final signer.
 
 ## 5. Execution Procedures
 

@@ -1949,6 +1949,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "113",
+        "task": "Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated",
+        "family": "IA",
+        "frequency": "Annual",
+        "controls": "IA-7",
+        "control_titles": [
+          {
+            "id": "IA-7",
+            "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -3712,6 +3730,24 @@
           }
         ],
         "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "113",
+        "task": "Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated",
+        "family": "IA",
+        "frequency": "Annual",
+        "controls": "IA-7",
+        "control_titles": [
+          {
+            "id": "IA-7",
+            "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -6622,6 +6658,24 @@
           }
         ],
         "responsible_raw": "ISSM",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "113",
+        "task": "Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated",
+        "family": "IA",
+        "frequency": "Annual",
+        "controls": "IA-7",
+        "control_titles": [
+          {
+            "id": "IA-7",
+            "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -9652,6 +9706,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "113",
+        "task": "Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated",
+        "family": "IA",
+        "frequency": "Annual",
+        "controls": "IA-7",
+        "control_titles": [
+          {
+            "id": "IA-7",
+            "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "informed": [
@@ -11311,6 +11383,24 @@
           {
             "id": "IA-5",
             "title": "AUTHENTICATOR MANAGEMENT",
+            "source": "reference/JSIG-source/chapter-3-IA-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "113",
+        "task": "Review cryptographic module authentication configuration; verify in-use cryptographic modules are FIPS-validated",
+        "family": "IA",
+        "frequency": "Annual",
+        "controls": "IA-7",
+        "control_titles": [
+          {
+            "id": "IA-7",
+            "title": "CRYPTOGRAPHIC MODULE AUTHENTICATION",
             "source": "reference/JSIG-source/chapter-3-IA-family.md"
           }
         ],
