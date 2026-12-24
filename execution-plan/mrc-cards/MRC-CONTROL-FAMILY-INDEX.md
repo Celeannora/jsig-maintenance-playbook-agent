@@ -1,17 +1,17 @@
-# MRC Control-Family Index — all 228 cards
+# MRC Control-Family Index — all 232 cards
 
-> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…128) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
+> Generated cross-reference of every MRC and its associated JSIG control family. Master rows (MRC-001…132) are sourced from [`tools/data/role_task_index.json`](../tools/data/role_task_index.json) (the authoritative calendar mapping: family + cited control ID(s) + frequency). Ops (MRC-OPS-001…084) and network (MRC-NET-001…016) rows are parsed from the cards themselves: per AGENTS.md these are **operational / functional-health tasks with no formal JSIG control requirement** — the "Operationally supports" column lists only the nearby control(s) each card's §2 names as operationally supported (informational only, **not** a control obligation). Hand-maintained companion to [`README.md`](README.md) and the per-family `INDEX.md` files. Regenerate with `execution-plan/tools/build_mrc_control_table.py`.
 
-**Totals:** 128 master + 84 ops + 16 network = 228 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
+**Totals:** 132 master + 84 ops + 16 network = 232 cards. All 84 ops and 16 network cards are operational (no formal JSIG control); 48 ops cards name a nearby control they operationally support.
 
 ## Master MRCs by control family (summary)
 
 | Family | Cards | MRC IDs |
 |---|---:|---|
-| AC | 9 | MRC-005, MRC-018, MRC-046, MRC-047, MRC-054, MRC-055, MRC-056, MRC-067, MRC-112 |
+| AC | 10 | MRC-005, MRC-018, MRC-046, MRC-047, MRC-054, MRC-055, MRC-056, MRC-067, MRC-112, MRC-129 |
 | AR | 3 | MRC-015, MRC-040, MRC-093 |
 | AT | 4 | MRC-053, MRC-079, MRC-080, MRC-115 |
-| AU | 7 | MRC-006, MRC-021, MRC-022, MRC-059, MRC-084, MRC-103, MRC-121 |
+| AU | 8 | MRC-006, MRC-021, MRC-022, MRC-059, MRC-084, MRC-103, MRC-121, MRC-130 |
 | CA | 6 | MRC-025, MRC-026, MRC-074, MRC-075, MRC-105, MRC-119 |
 | CM | 11 | MRC-001, MRC-034, MRC-035, MRC-048, MRC-049, MRC-058, MRC-069, MRC-070, MRC-085, MRC-097, MRC-128 |
 | CP | 7 | MRC-024, MRC-030, MRC-072, MRC-073, MRC-082, MRC-098, MRC-099 |
@@ -28,14 +28,14 @@
 | PS | 6 | MRC-019, MRC-020, MRC-078, MRC-092, MRC-102, MRC-109 |
 | RA | 5 | MRC-027, MRC-028, MRC-077, MRC-091, MRC-110 |
 | SA | 2 | MRC-050, MRC-089 |
-| SC | 10 | MRC-007, MRC-008, MRC-009, MRC-011, MRC-051, MRC-052, MRC-065, MRC-090, MRC-120, MRC-124 |
+| SC | 11 | MRC-007, MRC-008, MRC-009, MRC-011, MRC-051, MRC-052, MRC-065, MRC-090, MRC-120, MRC-124, MRC-132 |
 | SE | 2 | MRC-013, MRC-041 |
-| SI | 11 | MRC-002, MRC-003, MRC-004, MRC-016, MRC-023, MRC-029, MRC-042, MRC-043, MRC-044, MRC-066, MRC-122 |
+| SI | 12 | MRC-002, MRC-003, MRC-004, MRC-016, MRC-023, MRC-029, MRC-042, MRC-043, MRC-044, MRC-066, MRC-122, MRC-131 |
 | TR | 1 | MRC-095 |
 | UL | 1 | MRC-096 |
 | All 26 | 1 | MRC-071 |
 
-## Master MRC detail (MRC-001…128)
+## Master MRC detail (MRC-001…132)
 
 | MRC | Title | Family | Control ID(s) | Frequency |
 |---|---|---|---|---|
@@ -167,6 +167,10 @@
 | MRC-126 | Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk | MP | MP-5 | Per-event (continuous operational cadence) |
 | MRC-127 | Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and — where the maintenance touched system configuration — a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference | MA | MA-2, MA-6 | Per-event (continuous operational cadence) |
 | MRC-128 | Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations — confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope | CM | CM-10 | Annual |
+| MRC-129 | Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard | AC | AC-7 | Quarterly |
+| MRC-130 | Sample audit records and review whether the required content elements are present — the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires — comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements | AU | AU-3 | Weekly |
+| MRC-131 | Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened | SI | SI-16 | Quarterly |
+| MRC-132 | Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk | SC | SC-20, SC-21, SC-22 | Quarterly |
 
 ## Ops MRC detail (MRC-OPS-001…084) — operational, no formal JSIG control
 

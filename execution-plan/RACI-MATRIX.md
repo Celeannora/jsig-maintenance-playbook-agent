@@ -144,12 +144,16 @@ For the real verbatim JSIG control title behind every Control ID implied by each
 | 126 | Spot-check the custody records of information-system transport events since the last review period: for every transport event outside a controlled area, confirm the release authorization and hand-off documentation are complete, that custody remained unbroken via explicit transport records tracking the item through the transportation system, that transport activities were restricted to authorized personnel, and that the PSO-approved procedures were followed for any destination the organization deems to be of significant risk | MP | System Administrator, Personnel Security | **ISSM** | ISSO | AO/DAO |
 | 127 | Audit a sample of controlled-maintenance tickets/work orders since the last review period: for each ticket confirm the maintenance start/end timeframes are documented, the MA-2(f) record content is complete (date and time of maintenance, individual performing it, escort if applicable, description of the maintenance type, and equipment removed or replaced with identification numbers), the maintenance activity was approved and tracked per MA-2(b) whether performed on site or remotely, and — where the maintenance touched system configuration — a corresponding CM-3 change ticket exists cross-referencing the maintenance event; flag any ticket closed outside its documented timeframe (MA-6 timeliness) and any configuration-affecting maintenance missing its CM-3 cross-reference | MA | System Administrator | **ISSM** | ISSO | AO/DAO |
 | 128 | Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations — confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope | CM | System Administrator | **ISSM** | CCB | AO/DAO |
+| 129 | Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard | AC | System Administrator | **ISSM** | ISSO | AO/DAO |
+| 130 | Sample audit records and review whether the required content elements are present — the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires — comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements | AU | ISSO / SOC analyst | **ISSO** | ISSM | ISSM |
+| 131 | Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened | SI | System Administrator | **ISSM** | ISSO | AO/DAO |
+| 132 | Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk | SC | System Administrator, Network Administrator | **ISSM** | ISSO | AO/DAO |
 
 ---
 
 ## Part B — Role Rollup (task counts per JSIG §1.5 role)
 
-Reverse index of Part A: for each of the 17 JSIG-formal roles, how many of the 128 Master Calendar tasks name that role as Accountable, Responsible/Executing, Consulted, or Informed. Roles with all zeros are not tied to a specific recurring operational task in the Master Calendar but still hold their JSIG §1.5 duties (governance, oversight, authorization) described in [reference/JSIG-source/section-1.5-roles-and-responsibilities.md](../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) and their role playbook.
+Reverse index of Part A: for each of the 17 JSIG-formal roles, how many of the 132 Master Calendar tasks name that role as Accountable, Responsible/Executing, Consulted, or Informed. Roles with all zeros are not tied to a specific recurring operational task in the Master Calendar but still hold their JSIG §1.5 duties (governance, oversight, authorization) described in [reference/JSIG-source/section-1.5-roles-and-responsibilities.md](../reference/JSIG-source/section-1.5-roles-and-responsibilities.md) and their role playbook.
 
 | JSIG §1.5 Role | Accountable (# tasks) | Responsible/Executing (# tasks) | Consulted (# tasks) | Informed (# tasks) |
 |---|---|---|---|---|
@@ -157,21 +161,21 @@ Reverse index of Part A: for each of the 17 JSIG-formal roles, how many of the 1
 | Risk Executive Function | 0 | 0 | 0 | 3 |
 | CIO | 0 | 0 | 0 | 0 |
 | CISO | 0 | 0 | 0 | 7 |
-| AO | 0 | 0 | 3 | 99 |
-| DAO | 0 | 0 | 3 | 99 |
+| AO | 0 | 0 | 3 | 102 |
+| DAO | 0 | 0 | 3 | 102 |
 | PSO | 19 | 19 | 0 | 1 |
 | CCP | 0 | 0 | 0 | 0 |
 | ISO | 0 | 0 | 0 | 0 |
-| ISSM | 93 | 35 | 42 | 21 |
-| ISSO | 22 | 27 | 67 | 4 |
+| ISSM | 96 | 35 | 43 | 22 |
+| ISSO | 23 | 28 | 70 | 4 |
 | ISSE | 0 | 0 | 0 | 0 |
 | SCA | 3 | 3 | 5 | 0 |
 | Information Owner/Steward | 11 | 11 | 0 | 0 |
-| Privileged Users | 0 | 60 | 0 | 0 |
+| Privileged Users | 0 | 63 | 0 | 0 |
 | General Users | 0 | 0 | 0 | 0 |
 | MBO | 0 | 0 | 0 | 0 |
 
 ---
 
-*Generated by `execution-plan/tools/build_raci_matrix.py` from 128 Master Calendar rows and the ROLE-CROSSWALK.md mapping. See also the finding-level (not task-level) severity-tiered RACI in [ESCALATION-MATRIX.md](templates/ESCALATION-MATRIX.md) and [VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md](templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md), which govern individual STIG/CVE findings rather than recurring operational tasks.*
+*Generated by `execution-plan/tools/build_raci_matrix.py` from 132 Master Calendar rows and the ROLE-CROSSWALK.md mapping. See also the finding-level (not task-level) severity-tiered RACI in [ESCALATION-MATRIX.md](templates/ESCALATION-MATRIX.md) and [VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md](templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md), which govern individual STIG/CVE findings rather than recurring operational tasks.*
 

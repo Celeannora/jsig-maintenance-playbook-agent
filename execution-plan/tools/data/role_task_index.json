@@ -2234,6 +2234,70 @@
         "accountable": "ISSM",
         "consulted": "CCB",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "129",
+        "task": "Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard",
+        "family": "AC",
+        "frequency": "Quarterly",
+        "controls": "AC-7",
+        "control_titles": [
+          {
+            "id": "AC-7",
+            "title": "UNSUCCESSFUL LOGON ATTEMPTS",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "131",
+        "task": "Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened",
+        "family": "SI",
+        "frequency": "Quarterly",
+        "controls": "SI-16",
+        "control_titles": [
+          {
+            "id": "SI-16",
+            "title": "MEMORY PROTECTION",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "132",
+        "task": "Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk",
+        "family": "SC",
+        "frequency": "Quarterly",
+        "controls": "SC-20, SC-21, SC-22",
+        "control_titles": [
+          {
+            "id": "SC-20",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-21",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-22",
+            "title": "ARCHITECTURE AND PROVISIONING FOR NAME/ADDRESS RESOLUTION SERVICE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4266,6 +4330,70 @@
         "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "CCB",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "129",
+        "task": "Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard",
+        "family": "AC",
+        "frequency": "Quarterly",
+        "controls": "AC-7",
+        "control_titles": [
+          {
+            "id": "AC-7",
+            "title": "UNSUCCESSFUL LOGON ATTEMPTS",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "131",
+        "task": "Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened",
+        "family": "SI",
+        "frequency": "Quarterly",
+        "controls": "SI-16",
+        "control_titles": [
+          {
+            "id": "SI-16",
+            "title": "MEMORY PROTECTION",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "132",
+        "task": "Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk",
+        "family": "SC",
+        "frequency": "Quarterly",
+        "controls": "SC-20, SC-21, SC-22",
+        "control_titles": [
+          {
+            "id": "SC-20",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-21",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-22",
+            "title": "ARCHITECTURE AND PROVISIONING FOR NAME/ADDRESS RESOLUTION SERVICE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ]
@@ -7593,6 +7721,70 @@
         "accountable": "ISSM",
         "consulted": "CCB",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "129",
+        "task": "Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard",
+        "family": "AC",
+        "frequency": "Quarterly",
+        "controls": "AC-7",
+        "control_titles": [
+          {
+            "id": "AC-7",
+            "title": "UNSUCCESSFUL LOGON ATTEMPTS",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "131",
+        "task": "Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened",
+        "family": "SI",
+        "frequency": "Quarterly",
+        "controls": "SI-16",
+        "control_titles": [
+          {
+            "id": "SI-16",
+            "title": "MEMORY PROTECTION",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "132",
+        "task": "Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk",
+        "family": "SC",
+        "frequency": "Quarterly",
+        "controls": "SC-20, SC-21, SC-22",
+        "control_titles": [
+          {
+            "id": "SC-20",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-21",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-22",
+            "title": "ARCHITECTURE AND PROVISIONING FOR NAME/ADDRESS RESOLUTION SERVICE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
       }
     ],
     "consulted": [
@@ -8396,6 +8588,24 @@
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "ISSM"
+      },
+      {
+        "num": "130",
+        "task": "Sample audit records and review whether the required content elements are present \u2014 the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires \u2014 comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements",
+        "family": "AU",
+        "frequency": "Weekly",
+        "controls": "AU-3",
+        "control_titles": [
+          {
+            "id": "AU-3",
+            "title": "CONTENT OF AUDIT RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO / SOC analyst",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
       }
     ],
     "informed": [
@@ -8788,6 +8998,24 @@
           }
         ],
         "responsible_raw": "ISSO",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
+      },
+      {
+        "num": "130",
+        "task": "Sample audit records and review whether the required content elements are present \u2014 the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires \u2014 comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements",
+        "family": "AU",
+        "frequency": "Weekly",
+        "controls": "AU-3",
+        "control_titles": [
+          {
+            "id": "AU-3",
+            "title": "CONTENT OF AUDIT RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO / SOC analyst",
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "ISSM"
@@ -9326,6 +9554,24 @@
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "ISSM"
+      },
+      {
+        "num": "130",
+        "task": "Sample audit records and review whether the required content elements are present \u2014 the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires \u2014 comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements",
+        "family": "AU",
+        "frequency": "Weekly",
+        "controls": "AU-3",
+        "control_titles": [
+          {
+            "id": "AU-3",
+            "title": "CONTENT OF AUDIT RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO / SOC analyst",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
       }
     ],
     "accountable": [
@@ -9761,6 +10007,24 @@
           }
         ],
         "responsible_raw": "ISSO",
+        "accountable": "ISSO",
+        "consulted": "ISSM",
+        "informed": "ISSM"
+      },
+      {
+        "num": "130",
+        "task": "Sample audit records and review whether the required content elements are present \u2014 the identity of the actor/event source, the timestamp, the success/failure indication, and the object/resource affected, plus any additional elements the auditable-event list requires \u2014 comparing sampled records against the AU-2 auditable-event list and content requirements; flag records missing required elements",
+        "family": "AU",
+        "frequency": "Weekly",
+        "controls": "AU-3",
+        "control_titles": [
+          {
+            "id": "AU-3",
+            "title": "CONTENT OF AUDIT RECORDS",
+            "source": "reference/JSIG-source/chapter-3-AU-family.md"
+          }
+        ],
+        "responsible_raw": "ISSO / SOC analyst",
         "accountable": "ISSO",
         "consulted": "ISSM",
         "informed": "ISSM"
@@ -11128,6 +11392,70 @@
           }
         ],
         "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "129",
+        "task": "Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard",
+        "family": "AC",
+        "frequency": "Quarterly",
+        "controls": "AC-7",
+        "control_titles": [
+          {
+            "id": "AC-7",
+            "title": "UNSUCCESSFUL LOGON ATTEMPTS",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "131",
+        "task": "Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened",
+        "family": "SI",
+        "frequency": "Quarterly",
+        "controls": "SI-16",
+        "control_titles": [
+          {
+            "id": "SI-16",
+            "title": "MEMORY PROTECTION",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "132",
+        "task": "Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk",
+        "family": "SC",
+        "frequency": "Quarterly",
+        "controls": "SC-20, SC-21, SC-22",
+        "control_titles": [
+          {
+            "id": "SC-20",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-21",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-22",
+            "title": "ARCHITECTURE AND PROVISIONING FOR NAME/ADDRESS RESOLUTION SERVICE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Network Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
@@ -13004,6 +13332,70 @@
         "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "CCB",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "129",
+        "task": "Review account lockout (unsuccessful logon attempt) threshold settings across the fleet: confirm that lockout thresholds, lockout observation windows, and lockout durations are configured consistently and meet the organization-defined values; flag any system where lockout settings are absent, weakened, or non-standard",
+        "family": "AC",
+        "frequency": "Quarterly",
+        "controls": "AC-7",
+        "control_titles": [
+          {
+            "id": "AC-7",
+            "title": "UNSUCCESSFUL LOGON ATTEMPTS",
+            "source": "reference/JSIG-source/chapter-3-AC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "131",
+        "task": "Review memory-protection settings (DEP/NX, heap/code-integrity mitigations, address-space-layout randomization) across the fleet: confirm that mitigations are enabled and consistently enforced; flag any system with mitigations disabled or weakened",
+        "family": "SI",
+        "frequency": "Quarterly",
+        "controls": "SI-16",
+        "control_titles": [
+          {
+            "id": "SI-16",
+            "title": "MEMORY PROTECTION",
+            "source": "reference/JSIG-source/chapter-3-SI-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "132",
+        "task": "Review DNS/name-resolution security settings across authoritative-source and network-resolver infrastructure: for authoritative sources (SC-20), confirm internal/external DNS separation and protection of authoritative zones; for recursive/caching resolvers (SC-21), confirm resolver hardening and DNSSEC validation where applicable; for name-resolution architecture (SC-22), confirm prescribed provisioning and separation; flag resolver configurations permitting unauthorized zone transfers or exposing cache-poisoning risk",
+        "family": "SC",
+        "frequency": "Quarterly",
+        "controls": "SC-20, SC-21, SC-22",
+        "control_titles": [
+          {
+            "id": "SC-20",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (AUTHORITATIVE SOURCE)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-21",
+            "title": "SECURE NAME / ADDRESS RESOLUTION SERVICE (RECURSIVE OR CACHING RESOLVER)",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          },
+          {
+            "id": "SC-22",
+            "title": "ARCHITECTURE AND PROVISIONING FOR NAME/ADDRESS RESOLUTION SERVICE",
+            "source": "reference/JSIG-source/chapter-3-SC-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator, Network Administrator",
+        "accountable": "ISSM",
+        "consulted": "ISSO",
         "informed": "AO/DAO"
       }
     ],
