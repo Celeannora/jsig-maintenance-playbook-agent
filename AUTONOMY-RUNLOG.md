@@ -10,6 +10,22 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-23 17:00 — Coordinator: Q19+ (WS-D) APPROVED — Approach A, vendor = Cisco; NET cards re-prioritized ahead of the A2 tier (task paused to record, then re-enabled)
+
+- **Context:** the user instructed (~16:38): "if the entire thing is waiting for section 9 to finish, just pause the task, run through it and then enable it." The scheduled task `JSIG-Playbook-Autonomous-Check` was **disabled** (paused); the in-flight 16:30 cycle was allowed to **run through** to its commit rather than be killed mid-build — **MRC-128 (CM-10, the 4th A2 card) shipped as `4f80310`, tree clean, `LastResult 0`**. This decision was recorded in that clean window, and the task was then **re-enabled**.
+- **Decision recorded (had been stuck since ~08:40):** the user's Q19+ answer — **"a, cisco"** — means **Approach A (grounded, no-fabrication), vendor = Cisco**, under the hard constraint **"use actual documentation for references."** It was never recorded because the prior turn ended while *describing* the plan instead of executing it, and the worker continued the A2 queue with no knowledge of it (its own 16:30 *Next* section still reads "Q19+ … start decision remains reserved for human confirmation").
+- **Done — `execution-plan/IMPROVEMENT-PLAN.md` (text-only edits):**
+  - **WS-D D1 row:** marked **APPROVED 2026-12-23 (Approach A, vendor = Cisco)**; target status corrected from "Upgrade … to Guide" to **grounded Draft** (not full Guide), with the no-fabrication constraint and the path to true Guides (add Cisco docs to `reference/external-sources/`).
+  - **§6 Q19+ row:** full decision record appended — (1) Approach A grounded + Cisco-specific gap flags; (2) vendor = Cisco but **no Cisco CLI written from model memory** (IOS/IOS-XE/NX-OS/ASA syntax differs; a wrong literal command in a card an employee follows is real network risk); (3) per-card target status — NET-011 (AAA) = grounded Draft via `microsoft-learn-nps-radius.md`; #5–7/#12/#14 = grounded Draft via `tenable-nessus-offline-updates.md`/`tenable-nessus-user-guide.md`, `splunk-enterprise-admin-manual.md`, `microsoft-learn-pki-certificate-management.md`; the rest = Draft + Cisco gap flags; (4) path to true command-level Guides.
+  - **§6 Q9+ row:** A2/Tier-3 scope marked **PAUSED 2026-12-23** — the 16 NET cards run first; resume the A2 tier after NET is complete.
+- **Re-prioritization:** per the user's "do not let this wait" directive, **Q19+ (NET) now runs ahead of the remaining WS-C A2/Tier-3 scope.** The next worker cycle should process **NET cards (NET-001 first)** under the Approach A constraint, not another A2 gap card. Trade-off stated for the user: this pauses gap-closing (A2 cards) in favor of the approved NET usability upgrades; the user may revert to A2-first if preferred.
+- **Grounding facts re-verified this window:** `reference/external-sources/` contains `microsoft-learn-nps-radius.md`, `microsoft-learn-pki-certificate-management.md`, `splunk-enterprise-admin-manual.md`, `tenable-nessus-offline-updates.md`, `tenable-nessus-user-guide.md`. **No Cisco/Juniper/Palo Alto/Arista/Fortinet/Checkpoint material exists** in `reference/`, so no true command-level NET Guide is possible until Cisco docs are added.
+- **Verification:** plan edits are text-only (no generator/card/manifest impact); the three gates are unaffected by this entry. Task state before re-enable: `Disabled`, tree clean.
+- **Next:** on task re-enable the worker should **process NET-001 (first of the 16 network cards) under Approach A** — grounded Draft + Cisco gap flags, no fabricated CLI. The A2 tier resumes after the 16 NET cards.
+- **Notes/Blockers:** true command-level NET Guides remain **blocked on Cisco documentation** (user-supplied, or coordinator fetch + HTTP-200 verification of specific public Cisco pages — a separate approval). This entry records the grounded-Draft approach + the re-prioritization only; it does not unblock the Cisco-documentation dependency.
+
+---
+
 ## 2026-12-23 16:30 — Q9+ (WS-C) A2 tier continues — gap control CM-10 → MRC-128 (18th card; fourth A2-tier card; annual software-usage/license-compliance review)
 
 - **Done:**
