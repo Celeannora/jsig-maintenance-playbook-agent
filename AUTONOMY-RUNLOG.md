@@ -10,6 +10,16 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-24 08:59 — Coordinator: scheduled task re-enabled (Ready, fires 09:30); corrected the Q9+ scope note — Q9+ remaining scope is blocked on user decisions, the actionable item is Q19+ (NET grounded-Draft)
+
+- **Context:** user directive "once the big push is done, enable the scheduled task and keep working." Task `JSIG-Playbook-Autonomous-Check` re-enabled — `State: Ready`, next fire 2026-12-24 09:30, `LastTaskResult: 0`; the 16 missed runs (the disable window) are expected and clear on the first arm. Tree clean at `b9a3819`; no worker process running.
+- **Correction (supersedes the 18:10 entry's Q19+ characterization):** the 18:10 entry read "Q19+ (NET) remains blocked on Cisco device-side documentation." That is true only for the **true command-level Guide** half. The user-approved **2026-12-23 17:00** decision set Q19+'s target status to **grounded Draft under Approach A** — NET-011 / #5–7 / #12 / #14 are grounded in `reference/external-sources/` (nps-radius, pki, splunk, nessus — all present, re-verified this cycle) and the rest take Cisco-specific gap flags. That half is **actionable**; only the command-level-Guide conversion needs Cisco docs not in the repo.
+- **Why a queue-note edit was needed:** the worker takes the **top unchecked §6 item (Q9+)**, whose remaining scope (A2-#29 IA-2 held + Tier-3 A2-#22…#25/#30/#31) is genuinely **blocked on user decisions** (building either would fabricate a cadence or a design decision — rule 1). Left as-is, the worker would log a blocker and stop every hour, never reaching the actionable Q19+. The §6 Q9+ scope-status note is corrected to state the remaining scope is blocked and to direct the worker to **Q19+ NET cards (NET-001 first) under Approach A**.
+- **Verification:** text-only edits to `IMPROVEMENT-PLAN.md` (§6 Q9+ note) + this runlog entry; no generator/card/manifest impact. Three gates re-run before commit (all PASS).
+- **Next:** worker cycle 09:30 → Q19+ NET-001 (grounded Draft, Approach A). User decisions still pending to unblock more: IA-2 materialization; Tier-3 scope applicability; Cisco docs for true command-level Guides.
+
+---
+
 ## 2026-12-23 18:10 — Coordinator: A2 Tier-2 grounded subset completed — MRC-129…132 (AC-7, AU-3, SI-16, SC-20/21/22); IA-2 held pending materialization decision
 
 - **Context:** user directive "full send, hurry up" — the coordinator built the remaining grounded A2 Tier-2 coverage-gap cards **directly** in one pass (not one per hourly worker cycle), because the remaining scope was four closely-related controls with a single coherent ripple. The scheduled task `JSIG-Playbook-Autonomous-Check` was **left Disabled** during the build (single-writer discipline — no worker/coordinator race). This **supersedes the earlier "process NET cards ahead of A2" pause for the A2 portion** (recorded in the 17:00 entry); Q19+ (NET) remains blocked on Cisco device-side documentation.
