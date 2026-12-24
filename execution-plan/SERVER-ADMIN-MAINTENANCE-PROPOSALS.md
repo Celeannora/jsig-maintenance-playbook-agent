@@ -90,7 +90,7 @@ Each candidate below was checked against: the 34 existing ops cards, the 22 prop
 
 ## 2. Applicability verification list — CONFIRMED APPLICABLE (2026-12-20)
 
-User instruction 2026-12-20: "assume applicable" for all nine items below. **No candidate was dropped on applicability grounds; all 29 (OPS-057…085) remain in scope.** The *[conditional]* tags in §1 are retained as a record of the underlying dependency; if any assumption proves wrong at build time (e.g., the SAN check finds no MPIO), that single card is deferred, not the set.
+User direction 2026-12-20: all nine items below are confirmed applicable. **No candidate was dropped on applicability grounds; all 29 (OPS-057…085) remain in scope.** The *[conditional]* tags in §1 are retained as a record of the underlying dependency; if any assumption proves wrong at build time (e.g., the SAN check finds no MPIO), that single card is deferred, not the set.
 
 | Candidate | Depends on | Status |
 |---|---|---|
@@ -146,7 +146,7 @@ Tier 1 rationale: each closes a gap with an existing in-repo anchor (MRC-021/046
 | OPS-084 | Approve — BUILT 2026-12-20 | Yes | Built 2026-12-20 (Guide card + script) |
 | OPS-085 | Approve — BUILT 2026-12-20 | Yes | Folded into MRC-OPS-014 as a DAG extension; no standalone card |
 
-Also needed: the **OPS-085 build-vs-fold decision** (standalone card vs. OPS-014 extension). ~~Confirmation of the §2 applicability items~~ — **resolved 2026-12-20: user instructed "assume applicable"; all nine confirmed, see §2.** ~~The OPS-085 build-vs-fold decision~~ — **resolved 2026-12-20: FOLDED into [MRC-OPS-014](mrc-cards/ops/MRC-OPS-014.md) as a DAG extension (database-copy content-index state, copy-queue-length trend, and parameterized reseed-event detection added to the card and its companion script); no standalone MRC-OPS-085 card was created.**
+Also needed: the **OPS-085 build-vs-fold decision** (standalone card vs. OPS-014 extension). ~~Confirmation of the §2 applicability items~~ — **resolved 2026-12-20: all nine confirmed applicable, see §2.** ~~The OPS-085 build-vs-fold decision~~ — **resolved 2026-12-20: FOLDED into [MRC-OPS-014](mrc-cards/ops/MRC-OPS-014.md) as a DAG extension (database-copy content-index state, copy-queue-length trend, and parameterized reseed-event detection added to the card and its companion script); no standalone MRC-OPS-085 card was created.**
 
 ## 5. If approved — build order notes
 

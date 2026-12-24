@@ -71,6 +71,7 @@ next cycle; never leave dispatched work unreviewed.
 - Touch live systems, ticketing tools, or external services beyond pushing this
   workspace branch (rule 6).
 - Add host-specific, CUI, or program-identifying data anywhere.
+- Quote or transcribe the user's conversation messages (verbatim or near-verbatim) in any committed file — run-log entries, plan notes, cards, or reports. Record decisions as impersonal facts (what was decided, and when); never as quotes of the user's words or as "the user prefers/wants/asked" phrasing.
 - Generate the AU-6 / AC-19 crosswalk workbooks (intentionally excluded by the
   crosswalk's inclusion rule — see plan §3).
 - Work the † escalation-only items (ISV artifacts decision; reference extraction).
