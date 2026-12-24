@@ -103,6 +103,7 @@ RACI = {"accountable": "ISSM", "consulted": "ISSO", "informed": "AO/DAO"}
 # (source of truth for the combined Stub/Draft/Guide matrix).
 DRAFT_CARDS = {
     1,  # MRC-NET-001 -- Core switch/router interface error-rate and utilization review (grounded Draft, Approach A, upgraded 2026-12-24; device-side Cisco counter commands gap-flagged -- no Cisco device documentation exists in reference/external-sources/)
+    2,  # MRC-NET-002 -- Switch configuration backup verification (grounded Draft, Approach A, upgraded 2026-12-24; config-backup family #2-4 -- device-side Cisco config commands gap-flagged, backup mechanism organization-specific and unnamed in-repo)
 }
 
 
