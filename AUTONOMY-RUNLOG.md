@@ -10,6 +10,27 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-24 17:31 — Worker cycle: Q19+ — MRC-NET-001 Stub → grounded Draft (Approach A) — first NET card; DRAFT_CARDS skip mechanism built into build_network_infra_tasking.py
+
+- **Cycle window:** started 2026-12-24 17:31 UTC (T=17:31; new-item hard stop T+40 = 18:11; done-by T+55 = 18:26). One cycle per AUTONOMY-BRIEF.md — one item, one commit. Work completed and committed before T+55.
+- **Orient:** tree clean, up to date at `d5e952c` (no new commits since the 2026-12-24 08:59 coordinator entry). §5.2 health gates ran first: **all three PASS** — check_manifest.py (695 entries), check_links.py (438 files, 0 broken), check_cadence.py (232 cards, 0 drift).
+- **Item chosen:** top actionable §6 item per the corrected scope note in the 2026-12-24 08:59 entry = **Q19+ — process NET cards under Approach A, NET-001 first** (one NET card per cycle). Q9+ not chosen: its remaining scope (IA-2 + Tier-3) is blocked on user decisions.
+- **Decision frame (user-approved 2026-12-23 17:00, recorded in the IMPROVEMENT-PLAN.md §6 Q19+ row):** vendor = **Cisco**; **Approach A** = ground cards in docs that exist in this repo; gap-flag rather than write Cisco CLI from model memory (IOS vs IOS-XE vs NX-OS vs ASA syntax differs — a wrong literal command in a card an employee follows is real network risk); target status = **grounded Draft** (not Guide). NET-001 is in the "rest" bucket (only #5–7, #11, #12, #14 have external-source grounding) → Draft + Cisco-specific gap flags.
+- **Grounding (all in-repo; verified `reference/external-sources/` has no Cisco device documentation and no network-monitoring product is named for the network layer):** `NETWORK-INFRASTRUCTURE-TASKING.md` calendar row 1 (task/frequency/system/RACI source of record — the cadence gate validates this card against it); `GAP-ANALYSIS.md` (why the calendar exists; closed 2026-07-17); `_EXECUTION-PATTERNS.md` Pattern A (skeleton kept: confirm sensor ran → review output → triage → CAT → track → log); **MRC-OPS-032** as the nearest documented in-repo analogue for threshold-based utilization review (organization-defined warning threshold + multi-cycle trend escalation; its 85% DHCP-scope default is explicitly **not** carried over to interface utilization — no interface threshold is documented anywhere in the repo).
+- **Shipped:**
+  - **MRC-NET-001.md — Stub → hand-authored grounded Draft:** Draft-status blockquote (skip-mechanism note + path to a true command-level Guide = add Cisco device docs to `reference/external-sources/`); §2 grounding section citing every source above; §5 = Pattern A with 8 task-specific steps — step 2 (device-side counter commands) carries the **Cisco gap flag**, step 3 (utilization vs threshold) carries the **ODP flag** (thresholds are organization-defined; until defined, trend observed values against baseline rather than passing/failing against an invented number), step 4 is the OPS-032 multi-cycle-trend precedent; §6/§7 structure kept; cadence gate re-verified on the card (Daily throughout).
+  - **`build_network_infra_tasking.py` — `DRAFT_CARDS = {1}` skip set** mirroring the OPS generator's `GUIDE_CARDS` mechanism: delete+write skip for hand-authored cards, ‡ marker + footnote on calendar row 1, INDEX intro exception + row-1 status cell. **Idempotency verified:** a re-run left the hand-authored Draft untouched and the other 15 cards byte-identical.
+  - **`NETWORK-INFRASTRUCTURE-TASKING.md` + `network-infra/INDEX.md`** — regenerated artifacts (marker/footnote/intro/row).
+  - **`mrc-cards/README.md`** — NET-001 row → "Draft (grounded — Approach A)"; progress line 84/110/38 → **84/111/37**; parenthetical updated (15 of 16 NET cards remain Stub; the NET target status is grounded Draft, not Guide, per Approach A).
+  - **`IMPROVEMENT-PLAN.md` §6 Q19+ row** — progress annotation: NET-001 done; next = NET-002 under the same constraint; the 2026-12-22 23:44 entry's NET-002 recon is superseded for target status but mechanically valid, and its skip-mechanism piece is now built.
+- **Rule-9 note:** no companion PowerShell script this cycle — scripts land with Guide upgrades; Draft is not Guide (README status definitions).
+- **§5.4 gates (re-run after changes):** manifest PASS (695 entries), links PASS (438 files, 0 broken), cadence PASS (232 cards, 0 drift). Staged blobs verified LF (autocrlf=input; the generator's CRLF working copies normalize at add).
+- **Next-cycle item:** **NET-002 (switch configuration backup verification)** under Approach A — "rest" bucket (config-backup family #2–4) → grounded Draft with Cisco gap flags; the DRAFT_CARDS mechanism is now proven, so the mechanical lift is small.
+- **Blockers:** Q9+ remainder (IA-2 + Tier-3) remains blocked on user decisions — unchanged from the 2026-12-24 08:59 entry.
+- **Committed:** see `git log -1` — pushed to `agent/continuous-improvement`; this run-log entry ships in that same commit.
+
+---
+
 ## 2026-12-24 08:59 — Coordinator: scheduled task re-enabled (Ready, fires 09:30); corrected the Q9+ scope note — Q9+ remaining scope is blocked on user decisions, the actionable item is Q19+ (NET grounded-Draft)
 
 - **Context:** user directive "once the big push is done, enable the scheduled task and keep working." Task `JSIG-Playbook-Autonomous-Check` re-enabled — `State: Ready`, next fire 2026-12-24 09:30, `LastTaskResult: 0`; the 16 missed runs (the disable window) are expected and clear on the first arm. Tree clean at `b9a3819`; no worker process running.
