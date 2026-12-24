@@ -2216,6 +2216,24 @@
         "accountable": "ISSM",
         "consulted": "ISSO",
         "informed": "AO/DAO"
+      },
+      {
+        "num": "128",
+        "task": "Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations \u2014 confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope",
+        "family": "CM",
+        "frequency": "Annual",
+        "controls": "CM-10",
+        "control_titles": [
+          {
+            "id": "CM-10",
+            "title": "SOFTWARE USAGE RESTRICTIONS",
+            "source": "reference/JSIG-source/chapter-3-CM-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "CCB",
+        "informed": "AO/DAO"
       }
     ]
   },
@@ -4230,6 +4248,24 @@
         "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "128",
+        "task": "Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations \u2014 confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope",
+        "family": "CM",
+        "frequency": "Annual",
+        "controls": "CM-10",
+        "control_titles": [
+          {
+            "id": "CM-10",
+            "title": "SOFTWARE USAGE RESTRICTIONS",
+            "source": "reference/JSIG-source/chapter-3-CM-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "CCB",
         "informed": "AO/DAO"
       }
     ]
@@ -7538,6 +7574,24 @@
         "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "128",
+        "task": "Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations \u2014 confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope",
+        "family": "CM",
+        "frequency": "Annual",
+        "controls": "CM-10",
+        "control_titles": [
+          {
+            "id": "CM-10",
+            "title": "SOFTWARE USAGE RESTRICTIONS",
+            "source": "reference/JSIG-source/chapter-3-CM-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "CCB",
         "informed": "AO/DAO"
       }
     ],
@@ -12932,6 +12986,24 @@
         "responsible_raw": "System Administrator",
         "accountable": "ISSM",
         "consulted": "ISSO",
+        "informed": "AO/DAO"
+      },
+      {
+        "num": "128",
+        "task": "Review software usage and license compliance since the last review period: reconcile the enterprise installed-software picture against the organization's license agreements and copyright obligations \u2014 confirm that software and associated documentation are used in accordance with contract agreements and copyright laws (CM-10(a)), that software protected by quantity licenses is tracked to control copying and distribution (CM-10(b)), and that peer-to-peer file sharing technology is controlled and documented so that it is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work (CM-10(c)); flag any deployment outside licensed scope",
+        "family": "CM",
+        "frequency": "Annual",
+        "controls": "CM-10",
+        "control_titles": [
+          {
+            "id": "CM-10",
+            "title": "SOFTWARE USAGE RESTRICTIONS",
+            "source": "reference/JSIG-source/chapter-3-CM-family.md"
+          }
+        ],
+        "responsible_raw": "System Administrator",
+        "accountable": "ISSM",
+        "consulted": "CCB",
         "informed": "AO/DAO"
       }
     ],
