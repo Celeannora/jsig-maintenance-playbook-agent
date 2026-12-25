@@ -231,7 +231,10 @@ def cycle(root, logs, dry, log):
     require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
     log("selected", task=item, base=base)
     if dry:
-        log("dry_run_complete")
+        prompt = worker.build_prompt(root, task)
+        require(prompt.strip(), "empty prompt")
+        require(clean(root) == base, "prompt construction changed checkout")
+        log("dry_run_complete", task=item, prompt_chars=len(prompt))
         return
     feedback = ""
     for attempt in (1, 2):
@@ -267,7 +270,7 @@ def main():
     require(not logs.is_relative_to(ROOT), "logs must be outside checkout")
     logs.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
-    with (logs / f"run-{stamp}-{os.getpid()}.log").open("x", encoding="utf-8") as out:
+    with (logs / f"run-{stamp}-{os.getpid()}.log").open("x", encoding="utf-8", newline="\n") as out:
         def log(event, **fields):
             line = json.dumps(dict(time=now(), event=event, **fields))
             print(line, file=out, flush=True)

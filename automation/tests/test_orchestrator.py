@@ -110,8 +110,17 @@ class TestCycle(unittest.TestCase):
     def test_offline_and_no_work(self):
         with patch.object(runner, "sync", side_effect=AssertionError):
             self.cycle(dry=True)
+        self.worker.build_prompt.assert_called_once_with(self.root, {"id": "MRC-NET-003"})
+        self.log.assert_called_with("dry_run_complete", task="MRC-NET-003", prompt_chars=4)
         self.worker.select_task.return_value = None
         self.cycle()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_dry_run_detects_source_drift(self):
+        self.worker.build_prompt.side_effect = ValueError("missing source")
+        with self.assertRaisesRegex(ValueError, "missing source"):
+            self.cycle(dry=True)
         self.model.assert_not_called()
         self.unchanged()
 
