@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-25T18:30:11.919537+00:00 — JOB-ca3d963c72c08399 verified repair
+
+- Applied the allowlisted recipe to `execution-plan/tools/generate_variance.py`. See external run evidence for delivery.
+
 ## 2026-12-25 11:58 UTC: Manual batch, remaining network Drafts
 
 - This was a user-requested batch outside Pi, not a scheduled run. It revised Section 5 of MRC-NET-003 and promoted the 11 remaining Stubs, MRC-NET-006 through MRC-NET-016, to grounded Drafts under Approach A. The earlier MRC-NET-004 and MRC-NET-005 updates were preserved.

@@ -345,6 +345,15 @@ def build_context(finding, id_type, args):
     asset_safe = re.sub(r"[^A-Za-z0-9_-]", "_", args.asset) if args.asset else "UNSPECIFIED-ASSET"
     record_id = f"VAR-{id_value}-{asset_safe}-{detection_date.strftime('%Y%m%d')}"
 
+    # Markdown is authoritative when both formats are written. Do not publish
+    # the operator's local directory in a portable report.
+    extension = "html" if args.format == "html" else "md"
+    relative = f"{ID_TYPE_SUBFOLDER[id_type]}/{record_id}.{extension}"
+    if os.path.abspath(args.output_dir) == os.path.abspath(DEFAULT_OUTPUT_DIR):
+        record_location = "execution-plan/variance-records/" + relative
+    else:
+        record_location = "Relative to output directory: " + relative
+
     if id_type == "STIG":
         generated_note_source = "the offline STIG reference database"
         official_source_desc = finding.get("source_file", "unknown source file")
@@ -366,6 +375,7 @@ def build_context(finding, id_type, args):
         "detection_date_str": detection_date_str,
         "due_date": due_date,
         "record_id": record_id,
+        "record_location": record_location,
         "generated_note_source": generated_note_source,
         "official_source_desc": official_source_desc,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -553,7 +563,7 @@ def render_variance_record_markdown(finding, id_type, args, ctx):
 | Detection Method | {md_blank_cell(args.detection_method)} |
 | Reporting Period | *(fill in)* |
 | Re-Review / Decision Due Date | **{due_date}** ({sla_days}-day SLA for {cat}, per `execution-plan/templates/ESCALATION-MATRIX.md`) |
-| Repository Location | `execution-plan/variance-records/{record_id}.md` |
+| Repository Location | `{ctx['record_location']}` |
 
 ## 3. Preconditions
 
@@ -970,7 +980,7 @@ Structure per <code>execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.m
 <tr><th>Detection Method</th><td>{html_blank(args.detection_method)}</td></tr>
 <tr><th>Reporting Period</th><td><span class="fill-in">(fill in)</span></td></tr>
 <tr><th>Re-Review / Decision Due Date</th><td><strong>{esc(due_date)}</strong> ({sla_days}-day SLA for {esc(cat)}, per <code>execution-plan/templates/ESCALATION-MATRIX.md</code>)</td></tr>
-<tr><th>Repository Location</th><td><code>execution-plan/variance-records/{esc(record_id)}.md</code></td></tr>
+<tr><th>Repository Location</th><td><code>{esc(ctx['record_location'])}</code></td></tr>
 </table>
 
 <h2>3. Preconditions</h2>
