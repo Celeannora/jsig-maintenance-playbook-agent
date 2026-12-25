@@ -9,7 +9,7 @@ Start with the [card status matrix](mrc-cards/README.md). The 232 Markdown cards
 ```
 execution-plan/
 ├── README.md                          # This file
-├── STATUS-2026-07-17.md               # Point-in-time session snapshot (historical — see note below)
+├── IMPROVEMENT-PLAN.md                # Active planning backlog and decision history
 ├── ROLE-CROSSWALK.md                  # Operational job titles → the 17 JSIG §1.5 formal roles
 ├── RACI-MATRIX.md                     # Task assignments and role rollups for 132 master tasks
 ├── CONTROL-LANGUAGE-CROSSWALK.md      # 154 distinct control IDs resolved to extracted JSIG titles
@@ -63,7 +63,6 @@ execution-plan/
 │                                       # Windows Server) that JSIG does not drive — no row cites a Control ID.
 ├── NETWORK-INFRASTRUCTURE-TASKING.md   # Generated: a THIRD, separate calendar for switch/router/firewall config
 │                                       # backup, firmware currency, and HA/failover health
-├── GAP-ANALYSIS.md                    # Historical coverage review
 ├── variance-records/                  # Synthetic practice outputs only
 ├── runbooks/                          # Role procedures and shared execution patterns
 └── mrc-cards/
@@ -170,7 +169,7 @@ Keep Guide procedures in the protected `GUIDE_CARDS` files and verify they survi
 
 ### 8. Regenerate the Network Infrastructure Tasking calendar and MRC-NET cards
 
-`NETWORK-INFRASTRUCTURE-TASKING.md` and `mrc-cards/network-infra/MRC-NET-<###>.md` (16 total) + `INDEX.md` close the #1 gap identified in `GAP-ANALYSIS.md`: switch/router/firewall configuration backup, firmware currency, and HA/failover readiness — a layer neither the JSIG calendar nor the operational calendar covers. If you edit `NET_TASKS` in the script, re-run:
+The [network infrastructure calendar](NETWORK-INFRASTRUCTURE-TASKING.md) and its [16 cards](mrc-cards/network-infra/INDEX.md) cover switch, router and firewall configuration backup, firmware currency and HA/failover readiness. If you edit `NET_TASKS` in the script, re-run:
 
 ```bash
 python3 execution-plan/tools/build_network_infra_tasking.py
@@ -201,7 +200,7 @@ Outputs land inside each family's own folder (e.g. `mrc-cards/master/MRC-HANDBOO
 
 ## Related documents
 
-The 17 role runbooks use [shared procedures](runbooks/_EXECUTION-PATTERNS.md). Compare their assignments with the current RACI matrix. [Historical status](STATUS-2026-07-17.md) and [improvement decisions](IMPROVEMENT-PLAN.md) are context, not active queues.
+The 17 role runbooks use [shared procedures](runbooks/_EXECUTION-PATTERNS.md). Compare their assignments with the current RACI matrix. Use the [active planning backlog](IMPROVEMENT-PLAN.md#active-planning-backlog) for decisions requiring human review, not as an executable queue.
 
 ---
 *For the underlying reference material this folder operationalizes, start at the [repository root README](../README.md). For the recurring-task cadence itself, see [`MAINTENANCE-PLAN.md`](../MAINTENANCE-PLAN.md).*

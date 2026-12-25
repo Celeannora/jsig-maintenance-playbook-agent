@@ -2,11 +2,28 @@
 
 | | |
 |---|---|
-| **Status** | Historical backlog and decision record. For current operations see [the operator brief](../AUTONOMY-BRIEF.md). |
+| **Status** | Current decisions below, followed by the historical work plan. For scheduled operations see [the operator brief](../AUTONOMY-BRIEF.md). |
 | **Created** | 2026-12-22 |
 | **Product owner** | Celeannora |
 | **Worker** | [Python orchestrator](../automation/orchestrator.py), with [explicit task scope](../automation/tasks.json) |
-| **Companions** | `EXECUTION-PLAN-DEEP-REVIEW.md` (findings source), `MRC-COVERAGE-REVIEW.md`, `GAP-ANALYSIS.md`, `PROGRESS.md`, `AUTONOMY-RUNLOG.md` (cycle log) |
+| **Companions** | [Open questions](../PROGRESS.md#open-questions--decisions-needed), [task list](../automation/tasks.json), [prior run log](../AUTONOMY-RUNLOG.md) |
+
+## Active planning backlog
+
+These are review questions, not authorization to implement changes. Reconcile proposals against the [current 232 cards](mrc-cards/README.md) before adding work. The historical plan below preserves the original IDs, assumptions and decision trail. Its counts and next-item instructions are not current.
+
+| Project | Next review and decision needed |
+|---|---|
+| Initial system validation | Compare the [current PowerShell workflow](initial-system-validation/README.md) with the sample report and evidence schema. Decide which sample and BIOS artifacts remain distributable. Do not infer endpoint validation from sample data. The [former specification](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/initial-system-validation/ROUND2-SPEC.md) and [change notes](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/initial-system-validation/CHANGELOG-round2.md) predate this implementation. |
+| Coverage and applicability | Resolve IA-2 as a separate task or part of MRC-005 and source its cadence. Confirm Tier 3 applicability (A2 #22–25, #30 and #31) before adding tasks. Recheck facility power, environmental and physical equipment, database and virtualization coverage, staffing continuity, document currency, guard systems, patch staging, wireless and hardware support against both calendars. See the [original gap analysis](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/GAP-ANALYSIS.md) and [coverage review](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/MRC-COVERAGE-REVIEW.md). |
+| Network | Keep approved upgrades at grounded Draft until platform references and human approval support Guide procedures. Assess adjacency, remote access, time synchronization, configuration drift, hardware lifecycle, firewall log usage and management-plane coverage separately. Do not duplicate existing tasks or infer cadence. |
+| Operations | Compare the [25 proposed extensions](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/OPERATIONAL-MAINTENANCE-REVIEW.md) against current cards, starting with recovery evidence for OPS-007 and CA backups for OPS-025. Review AD replication and retention, Exchange capacity and bindings, tool efficacy, server dependencies and evidence locations. The [server task proposals](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/SERVER-ADMIN-MAINTENANCE-PROPOSALS.md) are provenance for built work, not new assignments. |
+| Control sources and crosswalk | Reconcile [extraction limitations](../reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md), source gaps and [known crosswalk limitations](../reference/crosswalk/COMPLETION_REPORT.md#10-known-limitations). Obtain missing primary sources and validate local parameters before revising defaults. A reference export is not the upstream pipeline. |
+| Roles, tools and templates | Review calendar-to-runbook handoffs, task prerequisites, evidence handling and approval boundaries. Keep local owner assignments, decisions and completed forms outside this repository. Check whether changes require regenerating indexes, the RACI matrix, scripts or handbook snapshots. |
+
+### Archived decisions
+
+The [July status snapshot](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/STATUS-2026-07-17.md), [December review](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/EXECUTION-PLAN-DEEP-REVIEW.md) and [curation proposal](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/ARTIFACT-CURATION-PROPOSAL.md) explain older references. Preserve the underlying evidence, retained primary extracts and published handbooks. No history rewrite or further artifact removal is authorized by those records. For offline access with full Git history, use `git show 2d7676a:execution-plan/<filename>`.
 
 ---
 

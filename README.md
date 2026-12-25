@@ -23,13 +23,20 @@ reference/          Control-family index, JSIG extractions, offline references a
 playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
 MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 132-task master calendar, roles matrix
 execution-plan/     RACI matrix, role runbooks, 232 maintenance requirement cards (MRC), supporting tooling
-automation/         Scheduled network Draft runner and task list
+automation/         Scheduled Draft runner and read-only project reviews
+templates/          Blank change control request forms
 PROGRESS.md         Public planning history and open questions
 AGENTS.md           Guidance for AI coding and planning agents working in this repository
 manifest.txt        Flat file inventory
 ```
 
-The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. See the [operator brief](AUTONOMY-BRIEF.md) for scheduled drafting.
+The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. See the [operator brief](AUTONOMY-BRIEF.md) for scheduled drafting and ongoing project reviews. The [active backlog](execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog) groups unfinished work and human decisions.
+
+## Planning resources
+
+- **Change control:** blank [facilities](templates/CCR-Facilities.docx), [hardware](templates/CCR-Hardware.docx), [network](templates/CCR-Network.docx), [security](templates/CCR-Security.docx), [software](templates/CCR-Software.docx) and [general](templates/CCR-Other-General.docx) forms. Complete and store them only in an authorized system outside Git.
+- **Control revisions:** the [NIST SP 800-53 Rev. 4 to Rev. 5 comparison workbook](reference/sp800-53r4-to-r5-comparison-workbook.xlsx) is a comparison aid, not a change to this repository's JSIG baseline.
+- **Research provenance:** the [source ledger](reference/SOURCES-LEDGER.md) and [offline ledger builder](reference/research/_research_scripts/build_sources_ledger.py) use the retained research results. The [original collection scripts](https://github.com/Celeannora/jsig-maintenance-playbook-agent/tree/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/reference/research) are archived with their session-specific paths and are not prerequisites.
 
 ## Usage
 

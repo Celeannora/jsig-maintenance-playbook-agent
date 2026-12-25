@@ -189,9 +189,9 @@ def render_calendar(authored=GUIDE_CARDS):
         "nearby control family without being required by it: backup-verification tasks (#7, #21) support CP-9's "
         "intent; AD object cleanup (#8) supports AC-2's intent; tool-health checks (#22–24) support SI-3/AU-6/RA-5's "
         "intent; service-account password tracking (#27) supports IA-5's intent. The Wave-2 tasks (#35–56, built "
-        "2026-12-20 per [`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and "
-        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2) and the Wave-3 tasks "
-        "(#57–84, added 2026-12-20 per [`SERVER-ADMIN-MAINTENANCE-PROPOSALS.md`](SERVER-ADMIN-MAINTENANCE-PROPOSALS.md)) "
+        "2026-12-20 per [`MRC-COVERAGE-REVIEW.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/MRC-COVERAGE-REVIEW.md) Part B and "
+        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2) and the Wave-3 tasks "
+        "(#57–84, added 2026-12-20 per [`SERVER-ADMIN-MAINTENANCE-PROPOSALS.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/SERVER-ADMIN-MAINTENANCE-PROPOSALS.md)) "
         "similarly support — without being required by — account/privilege-hygiene (AC-2/AC-6/IA-2), "
         "host-configuration-baseline (CM-6), time-synchronization (AU-8), audit-logging configuration (AU-12), "
         "inventory (CM-8), backup/DR (CP-9), sensor/telemetry (SI-3/SI-4), and host-hardening/persistence "
@@ -202,8 +202,8 @@ def render_calendar(authored=GUIDE_CARDS):
         "",
         "**Numbering note:** task/MRC numbers are append-only and never renumbered. Numbers 35–56 (Wave-2, built "
         "2026-12-20) were previously reserved for the candidates documented in "
-        "[`MRC-COVERAGE-REVIEW.md`](MRC-COVERAGE-REVIEW.md) Part B and "
-        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2; they are now built. "
+        "[`MRC-COVERAGE-REVIEW.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/MRC-COVERAGE-REVIEW.md) Part B and "
+        "[`OPERATIONAL-MAINTENANCE-REVIEW.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/OPERATIONAL-MAINTENANCE-REVIEW.md) Part 2; they are now built. "
         "Number 85 is the next free append-only ID for any future operational task.",
         "",
         "**RACI:** every task below uses Responsible = the task's own role (System Administrator or Network "

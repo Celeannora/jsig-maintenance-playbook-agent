@@ -20,8 +20,7 @@ PROJECTS = {
     "initial-system-validation": (
         "Which report requirements, sample quality checks or acceptance steps remain unresolved?",
         ["execution-plan/initial-system-validation/" + f for f in
-         ("README.md", "ROUND2-SPEC.md", "CHANGELOG-round2.md",
-          "research_dell_bios.md", "research_hp_bios.md")]),
+         ("README.md", "research_dell_bios.md", "research_hp_bios.md")]),
     "crosswalk": (
         "What limitations, stale mappings or reproduction checks need follow-up?",
         ["reference/crosswalk/" + f for f in
@@ -59,7 +58,8 @@ PROJECTS = {
         ["execution-plan/mrc-cards/README.md", "execution-plan/mrc-cards/scripts/README.md"]),
     "planning-and-reporting": (
         "Which project dependencies or report-quality checks need a concrete next step?",
-        ["README.md", "execution-plan/README.md", "execution-plan/REPORT-STANDARD.md"]),
+        ["execution-plan/IMPROVEMENT-PLAN.md", "README.md", "execution-plan/README.md",
+         "execution-plan/REPORT-STANDARD.md"]),
 }
 CARD = re.compile(r"execution-plan/mrc-cards/(?:master/MRC-|ops/MRC-OPS-|network-infra/MRC-NET-)[0-9]{3}\.md")
 # New public project landing pages only. Never recursively ingest their contents.
@@ -192,9 +192,12 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
     name = cursor.get("next") if cursor.get("next") in docs else docs[0]
     offset = cursor["offset"] if cursor.get("next") == name else 0
     text = git(root, "cat-file", "blob", files[name])
-    if name == "PROGRESS.md":
-        # Only the current open questions, preserving original line numbers.
-        section = re.search(r"^## Open questions / decisions needed$.*?(?=^## |\Z)", text, re.M | re.S)
+    headings = {"PROGRESS.md": "Open questions / decisions needed",
+                "execution-plan/IMPROVEMENT-PLAN.md": "Active planning backlog"}
+    if name in headings:
+        # Keep the current section's source line numbers, never send the history.
+        section = re.search(r"^## " + re.escape(headings[name]) + r"\r?$.*?(?=^#{2,3} |\Z)",
+                            text, re.M | re.S)
         if not section:
             raise ValueError("public questions section missing")
         offset = max(offset, section.start())

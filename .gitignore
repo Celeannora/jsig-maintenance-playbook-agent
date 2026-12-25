@@ -1,3 +1,6 @@
+# Generated research error logs, not the curated results
+/reference/research/_intermediate/*_errors.jsonl
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db

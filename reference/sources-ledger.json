@@ -1,9 +1,9 @@
 {
   "generated_by": "reference/research/_research_scripts/build_sources_ledger.py",
-  "total_unique_urls": 328,
-  "cited_in_deliverables_count": 95,
+  "total_unique_urls": 439,
+  "cited_in_deliverables_count": 206,
   "surfaced_only_count": 233,
-  "raw_citation_occurrences_nondeduped": 2404,
+  "raw_citation_occurrences_nondeduped": 3114,
   "sources": [
     {
       "url": "https://advisera.com/27001academy/blog/2018/11/05/raci-matrix-for-iso-27001-implementation-project/",
@@ -40,6 +40,40 @@
       "status": "cited"
     },
     {
+      "url": "http://b2b-download.trellix.com/PRODUCTS/naibeta-download/epo_460/previous%20postings/epo_460_beta2_productguide.pdf",
+      "domain": "b2b-download.trellix.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-001.md",
+        "execution-plan/mrc-cards/master/MRC-002.md",
+        "execution-plan/mrc-cards/master/MRC-003.md",
+        "execution-plan/mrc-cards/master/MRC-016.md",
+        "execution-plan/mrc-cards/master/MRC-023.md",
+        "execution-plan/mrc-cards/master/MRC-026.md",
+        "execution-plan/mrc-cards/master/MRC-035.md",
+        "execution-plan/mrc-cards/master/MRC-042.md",
+        "execution-plan/mrc-cards/master/MRC-043.md",
+        "execution-plan/mrc-cards/master/MRC-044.md",
+        "execution-plan/mrc-cards/master/MRC-048.md",
+        "execution-plan/mrc-cards/master/MRC-058.md",
+        "execution-plan/mrc-cards/master/MRC-060.md",
+        "execution-plan/mrc-cards/master/MRC-066.md",
+        "execution-plan/mrc-cards/master/MRC-069.md",
+        "execution-plan/mrc-cards/master/MRC-070.md",
+        "execution-plan/mrc-cards/master/MRC-085.md",
+        "execution-plan/mrc-cards/master/MRC-097.md"
+      ],
+      "anchor_text": [
+        "Trellix (McAfee) ePO Product Guide",
+        "Trellix (McAfee) ePolicy Orchestrator (ePO) Product Guide",
+        "Trellix (McAfee) ePolicy Orchestrator Product Guide",
+        "Trellix ePO Product Guide",
+        "Trellix ePolicy Orchestrator Product Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
       "domain": "cisa.gov",
       "cited_in_deliverables": [
@@ -70,6 +104,19 @@
       "status": "cited"
     },
     {
+      "url": "https://community.spiceworks.com/t/need-some-help-with-script-to-manage-dell-bios-password-et-update/630819",
+      "domain": "community.spiceworks.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Spiceworks community thread quoting the module source"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://community.splunk.com/t5/Deployment-Architecture/List-Universal-fowarders-disconnected-from-the-Deployment-Server/m-p/759746",
       "domain": "community.splunk.com",
       "cited_in_deliverables": [
@@ -91,6 +138,46 @@
       ],
       "anchor_text": [
         "REST `/services/data/indexes` usage discussion"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.configjon.com/hp-bios-settings-management-hpcmsl/",
+      "domain": "configjon.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Jon's Notes \u2013 HP BIOS Settings Management (HPCMSL)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.configjon.com/working-with-the-dell-command-powershell-provider/",
+      "domain": "configjon.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "ConfigJon",
+        "Working with the Dell Command | PowerShell Provider \u2014 ConfigJon"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://csrc.nist.gov",
+      "domain": "csrc.nist.gov",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-104.md"
+      ],
+      "anchor_text": [
+        "NIST SP 800-53 Rev. 4 control catalog \u2014 IA-4 Identifier Management"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -131,9 +218,64 @@
         "reference/JSIG/control-families/UL.md"
       ],
       "anchor_text": [
-        "NIST SP 800-53 Rev. 4",
         "NIST SP 800-53 Rev. 4 XML",
-        "NIST SP 800-53 Rev. 4 control catalog"
+        "NIST SP 800-53 Rev. 4 control catalog",
+        "NIST SP 800-53 Revision 4"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://csrc.nist.gov/projects/risk-management/sp800-53-controls/downloads",
+      "domain": "csrc.nist.gov",
+      "cited_in_deliverables": [
+        "reference/crosswalk/README.md"
+      ],
+      "anchor_text": [
+        "SP 800-53 Rev 4 and Rev 5 OSCAL catalogs"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/final",
+      "domain": "csrc.nist.gov",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-082.md"
+      ],
+      "anchor_text": [
+        "NIST SP 800-34 Rev. 1",
+        "NIST SP 800-34 Rev. 1 \u00a73.5.2"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r2/final",
+      "domain": "csrc.nist.gov",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-081.md",
+        "execution-plan/mrc-cards/master/MRC-083.md"
+      ],
+      "anchor_text": [
+        "NIST SP 800-61 Rev. 2",
+        "NIST SP 800-61 Rev. 2 \u00a72.3.2"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.cyber.mil/stigs/downloads",
+      "domain": "cyber.mil",
+      "cited_in_deliverables": [
+        "reference/crosswalk/README.md"
+      ],
+      "anchor_text": [
+        "DoD Cyber Exchange"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -148,6 +290,21 @@
       "anchor_text": [
         "Cybersecurity Dive",
         "Cybersecurity Dive: CISA gives agencies new vulnerability remediation priorities"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dcsa.mil/Portals/91/Documents/CTP/NAO/JSIG_2016April11_Final_(53Rev4",
+      "domain": "dcsa.mil",
+      "cited_in_deliverables": [
+        "reference/crosswalk/COMPLETION_REPORT.md",
+        "reference/crosswalk/README.md"
+      ],
+      "anchor_text": [
+        "DCSA URL",
+        "JSIG 11 April 2016 Final"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -195,6 +352,9 @@
         "AGENTS.md",
         "MAINTENANCE-PLAN.md",
         "README.md",
+        "execution-plan/mrc-cards/master/MRC-047.md",
+        "execution-plan/mrc-cards/master/MRC-050.md",
+        "execution-plan/mrc-cards/master/MRC-071.md",
         "reference/JSIG-source/section-1.5-roles-and-responsibilities.md",
         "reference/JSIG/README.md",
         "reference/JSIG/appendices/APPENDIX-A-REFERENCES.md",
@@ -234,14 +394,87 @@
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
+        "DCSA JSIG (2016, 53Rev4)",
         "DCSA JSIG 2016",
+        "DCSA JSIG 2016 (53Rev4)",
+        "DCSA JSIG source document",
         "DoD/IC Joint SAP Implementation Guide (JSIG), 2016-04-11, Rev. 4",
         "DoD/IC Joint Special Access Program (SAP) Implementation Guide (JSIG), 2016-04-11, Rev. 4",
         "EXTRACTION-LIMITATIONS.md",
         "JSIG PDF",
-        "JSIG PDF, DCSA",
+        "JSIG PDF published by DCSA",
         "reference scaffold extraction note",
         "research file"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/community/en/conversations/device-management/disable-safebios/647fa22ff4ccf8a8de79d59a",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Community \u2014 Disable SafeBIOS thread"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/community/en/conversations/precision-fixed-workstations/navigating-bios-blindly-with-keyboard/647fa3f4f4ccf8a8de9fdcb1",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Community \u2014 Navigating BIOS blindly with keyboard"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/contents/en-uk/videos/videoplayer/what-is-new-in-bios-setup/1701474957333093963",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Support video \u2013 What is new in BIOS Setup? (BIOS 4.0 UI)",
+        "Dell Support video: What is new in BIOS Setup?"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/home/en-us/drivers/driversdetails?driverid=twkmg",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Command | PowerShell Provider Driver Details",
+        "Dell Command | PowerShell Provider Driver Details, Dell US",
+        "Dell Command | PowerShell Provider driver page, version 2.10.1"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-ba/000483242/cannot-boot-from-usb-media-with-secure-boot-enabled-after-installing-may-2026-kb5089549-windows-update",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000483242 \u2013 Cannot Boot From USB Media With Secure Boot Enabled",
+        "Dell KB 000483242 \u2013 Cannot Boot From USB Media With Secure Boot Enabled After Installing May 2026 KB5089549 Windows Update",
+        "Dell KB 000483242 \u2013 Cannot boot from USB media with Secure Boot enabled"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -255,6 +488,224 @@
       ],
       "anchor_text": [
         "Dell: How to Monitor Server Health from iDRAC9"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000124211/dell-bios-updates",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell BIOS and UEFI Update Download and Installation Guide",
+        "Dell KB 000124211 \u2013 Dell BIOS and UEFI Update Download and Installation Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000131024/how-to-clear-the-bios-password",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000131024 \u2013 How to Reset, Remove, or Recover BIOS Passwords"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000146358/dell-command-powershell-provider-bios-passwords-feature",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000146358",
+        "Dell KB 000146358 \u2013 DCPP BIOS Passwords Feature"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000177240/dell-command-powershell-provider",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Command | PowerShell Provider \u2013 Dell US",
+        "Dell Command | PowerShell Provider \u2013 Dell US (KB000177240)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000189676/windows-10-how-to-enable-the-tpm-trusted-platform-module",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000189676 \u2013 How to Enable TPM 2.0",
+        "Dell KB 000189676 \u2013 How to Enable TPM 2.0 on Dell Computers",
+        "Dell KB 000189676 \u2013 How to Enable TPM 2.0 on Dell Computers for Windows Security"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000190038/my-computer-keeps-asking-for-the-bios-password-when-booting-after-removing-a-previous-bios-password",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000190038",
+        "Dell KB 000190038 \u2013 My computer keeps asking for the BIOS password when booting after removing a previous BIOS password"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000216658/how-to-enable-or-disable-usb-boot-support-for-a-dell-optiplex-3000",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000216658 \u2013 How to Enable or Disable USB Boot Support for a Dell OptiPlex 3000"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000219905/how-to-set-a-bios-admin-password-on-a-dell-computer",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell KB 000219905 \u2013 How to Set an Admin Password in the BIOS"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-lt/command-powershell-provider/dcpp_2_8_ug/frequently-asked-questions-for-dell-command-powershell-provider-280?guid=guid-d1dc47b8-e30c-41b4-9cc9-268c89a40ed1&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "DCPP 2.8.0 User's Guide FAQ",
+        "Dell Command | PowerShell Provider 2.8.0 User's Guide FAQ",
+        "Dell Command | PowerShell Provider Version 2.8.0 User's Guide FAQ"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-lt/precision-15-3541-laptop/precision_3541_setupspecs/assigning-a-system-setup-password?guid=guid-55692ff4-8123-44ba-9509-1d40ce5120e5&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Precision 3541 Setup and specifications guide \u2013 Assigning a system setup password",
+        "Precision 3541 Setup and Specifications guide \u2013 \"Assigning a system setup password\""
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/command-powershell-provider-v2.3/dellcommandpowershellprovider_ug_2.3/downloading-and-installing-the-dell-command-powershell-provider-23-module-from-microsoft-gallery?guid=guid-26cadf20-bb44-4a53-bce6-98b2d20dc3fb&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Command | PowerShell Provider Version 2.3 User's Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/command-powershell-provider/dcpp_2_10_0_ref_guide/introduction-to-dell-command-powershell-provider?guid=guid-80a7a07a-2643-4156-a275-a06f90f85e35&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Command | PowerShell Provider Version 2.10.0 Reference Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/command-powershell-provider/dellcommandpowershellprovider_ug_2.3/custom-functions-in-dell-command-powershell-provider?guid=guid-e260a6ea-638e-4721-912f-150cf000aa0b&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Reference Guide 2.3, \"Custom functions\""
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/latitude-15-5540-laptop/latitude-5540-owners-manual/bios-setup?guid=guid-32921fa4-d0ae-40ef-9911-a94a5bd60c4f&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Latitude 5540 Owner's Manual (table of contents for BIOS Setup section)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/optiplex-7460-aio/optiplex_7460_setup_specs/entering-bios-setup-program?guid=guid-1432a924-49e9-4080-961d-2afbdaf42039&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell OptiPlex 7460 AIO setup guide",
+        "Dell OptiPlex 7460 All-in-One Setup and specifications guide (BIOS section overview)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-us/optiplex-7460-aio/optiplex_7460_setup_specs/entering-bios-setup-program?guid=guid-1432a924-49e9-4080-961d-2afbdaf42039&lang=en-us&lang=en-us",
+      "domain": "dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell OptiPlex 7460 All-in-One Setup and specifications guide"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -276,6 +727,227 @@
       "status": "cited"
     },
     {
+      "url": "https://developers.hp.com/hp-client-management/blog/hp-sure-admin-step-step",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal Blog \u2013 HP Sure Admin step-by-step"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/blog/improving-battery-health-battery-health-manager-upd-10122020",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal Blog \u2013 Improving Battery Health with Battery Health Manager"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/blog/managing-battery-health-settings-microsoft-endpoint-manager-and-hp-client-management-script-library-hpcmsl",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal Blog \u2013 Managing battery health settings with MEM and HPCMSL",
+        "HP Developer Portal \u2013 Managing battery health settings with Microsoft Endpoint Manager and HPCMSL"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/blog/secure-bios-hp-sure-admin-and-cmsl",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal Blog \u2013 Secure BIOS with HP Sure Admin and CMSL",
+        "HP Developer Portal \u2013 Secure BIOS with HP Sure Admin and CMSL"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/bios-and-device",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 BIOS and Device module",
+        "HP Developer Portal \u2013 BIOS and Device module (cmdlet index)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/client-management-script-library",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Client Management Script Library",
+        "HP Developer Portal \u2013 Client Management Script Library (CMSL overview)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/faq",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 CMSL FAQ",
+        "HP Developer Portal \u2013 CMSL FAQ (manual/offline install)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/get-hpbiossetting",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Get-HPBIOSSetting"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/get-hpbiossettingslist",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Get-HPBIOSSettingsList"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/get-hpbiossettingvalue",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Get-HPBIOSSettingValue"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/set-hpbiossettingvaluesfromfile",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Set-HPBIOSSettingValuesFromFile"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://developers.hp.com/hp-client-management/doc/understanding-hp-bios-settings",
+      "domain": "developers.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Developer Portal \u2013 Understanding HP BIOS Settings",
+        "HP Developer Portal \u2013 Understanding HP BIOS Settings (WMI classes)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://dl.dell.com/manuals/all-products/esuprt_software/esuprt_client_comnd_suite/esuprt_comnd_pwrshl_prvdr/dell-command-powershell-provider-v1.0_release%20notes1_en-us.pdf",
+      "domain": "dl.dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell Command | PowerShell Provider 1.0 Release Notes",
+        "Dell Command | PowerShell Provider 1.0 Release Notes (PDF)",
+        "Dell Command | PowerShell Provider 1.0 Release Notes, PDF"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://dl.dell.com/topicspdf/command-powershell-provider_users-guide_en-us.pdf",
+      "domain": "dl.dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "PowerShell Provider Version 2.4 User's Guide",
+        "PowerShell Provider Version 2.4 User's Guide (PDF)",
+        "PowerShell Provider Version 2.4 User's Guide, PDF"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://dl.dell.com/topicspdf/optiplex-7020-desktop_owners-manual2_en-us.pdf",
+      "domain": "dl.dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Dell OptiPlex 7020 Owner's Manual (PDF)",
+        "Dell OptiPlex 7020 Small Form Factor Owner's Manual (PDF)",
+        "Dell OptiPlex 7020 Small Form Factor Owner's Manual, PDF"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://dl.dell.com/topicspdf/precision-15-5540-laptop_owners-manual2_en-us.pdf",
+      "domain": "dl.dell.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Precision 5540 Setup and Specifications (PDF)",
+        "Precision 5540 Setup and Specifications, PDF"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R5.pdf",
       "domain": "dl.dod.cyber.mil",
       "cited_in_deliverables": [
@@ -290,6 +962,19 @@
       "research_titles": [
         "[PDF] STIG Viewer 3.x User Guide - DoD Cyber Exchange"
       ],
+      "status": "cited"
+    },
+    {
+      "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
+      "domain": "dl.dod.cyber.mil",
+      "cited_in_deliverables": [
+        "reference/crosswalk/README.md"
+      ],
+      "anchor_text": [
+        "SRG-STIG Library October 2026"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
       "status": "cited"
     },
     {
@@ -350,6 +1035,55 @@
       "status": "cited"
     },
     {
+      "url": "https://docs.tenable.com/nessus/10_12/Content/PDF/Nessus_10_12.pdf",
+      "domain": "docs.tenable.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-004.md",
+        "execution-plan/mrc-cards/master/MRC-007.md",
+        "execution-plan/mrc-cards/master/MRC-025.md",
+        "execution-plan/mrc-cards/master/MRC-026.md",
+        "execution-plan/mrc-cards/master/MRC-027.md",
+        "execution-plan/mrc-cards/master/MRC-029.md",
+        "execution-plan/mrc-cards/master/MRC-042.md",
+        "execution-plan/mrc-cards/master/MRC-044.md",
+        "execution-plan/mrc-cards/master/MRC-052.md",
+        "execution-plan/mrc-cards/master/MRC-055.md",
+        "execution-plan/mrc-cards/master/MRC-058.md",
+        "execution-plan/mrc-cards/master/MRC-066.md",
+        "execution-plan/mrc-cards/master/MRC-074.md",
+        "execution-plan/mrc-cards/master/MRC-075.md",
+        "execution-plan/mrc-cards/master/MRC-077.md",
+        "execution-plan/mrc-cards/master/MRC-091.md",
+        "execution-plan/mrc-cards/master/MRC-105.md",
+        "execution-plan/mrc-cards/master/MRC-110.md"
+      ],
+      "anchor_text": [
+        "Tenable Nessus User Guide",
+        "Tenable Nessus User Guide / Compliance Checks Reference",
+        "Tenable Nessus User Guide \u2014 compliance/audit-file scanning and results export",
+        "Tenable Nessus User Guide \u2014 credentialed scanning"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://docs.tenable.com/nessus/compliance-checks-reference/Content/PDF/NessusComplianceChecksReference.pdf",
+      "domain": "docs.tenable.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-028.md",
+        "execution-plan/mrc-cards/master/MRC-043.md"
+      ],
+      "anchor_text": [
+        "Tenable Nessus Compliance Checks Reference",
+        "Tenable Nessus User Guide / Compliance Checks Reference",
+        "Tenable Nessus User Guide \u2014 compliance/audit-file (DISA STIG) scanning"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoDCIO-ContinuousAuthorizationImplementationGuide.pdf",
       "domain": "dodcio.defense.gov",
       "cited_in_deliverables": [
@@ -398,6 +1132,42 @@
       "status": "cited"
     },
     {
+      "url": "https://www.fedramp.gov/assets/resources/documents/CSP_Continuous_Monitoring_Performance_Management_Guide.pdf",
+      "domain": "fedramp.gov",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-044.md",
+        "execution-plan/mrc-cards/master/MRC-045.md",
+        "execution-plan/mrc-cards/master/MRC-105.md"
+      ],
+      "anchor_text": [
+        "FedRAMP ConMon Playbook",
+        "FedRAMP Continuous Monitoring Performance Management Guide",
+        "FedRAMP Continuous Monitoring Performance Management Guide (ConMon Playbook)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.fedramp.gov/assets/resources/templates/SSP-A13-FedRAMP-Security-Controls-Moderate.docx",
+      "domain": "fedramp.gov",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-076.md",
+        "execution-plan/mrc-cards/master/MRC-085.md",
+        "execution-plan/mrc-cards/master/MRC-086.md"
+      ],
+      "anchor_text": [
+        "FedRAMP SSP Appendix A (Moderate)",
+        "FedRAMP SSP Appendix A \u2013 Moderate Baseline",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-3(f)",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-3(g)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.fedramp.gov/resources/documents/CSP_POAM_Template_Completion_Guide.pdf",
       "domain": "fedramp.gov",
       "cited_in_deliverables": [
@@ -419,6 +1189,9 @@
       "domain": "fedramp.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-026.md",
+        "execution-plan/mrc-cards/master/MRC-027.md",
+        "execution-plan/mrc-cards/master/MRC-028.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
@@ -459,10 +1232,15 @@
       "url": "https://www.fedramp.gov/resources/templates/FedRAMP-Continuous-Monitoring-Deliverables-Template.xlsx",
       "domain": "fedramp.gov",
       "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-026.md",
+        "execution-plan/mrc-cards/master/MRC-035.md",
+        "execution-plan/mrc-cards/master/MRC-036.md",
+        "execution-plan/mrc-cards/master/MRC-037.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
       "anchor_text": [
+        "FedRAMP ConMon Deliverables Template",
         "FedRAMP Continuous Monitoring Deliverables Template"
       ],
       "surfaced_in_research": [
@@ -533,12 +1311,33 @@
       "domain": "fedramp.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-031.md",
+        "execution-plan/mrc-cards/master/MRC-032.md",
+        "execution-plan/mrc-cards/master/MRC-033.md",
+        "execution-plan/mrc-cards/master/MRC-035.md",
+        "execution-plan/mrc-cards/master/MRC-036.md",
+        "execution-plan/mrc-cards/master/MRC-037.md",
+        "execution-plan/mrc-cards/master/MRC-038.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
         "FedRAMP Low/Moderate SSP Appendix A",
         "FedRAMP Low/Moderate/High SSP Appendix A",
         "FedRAMP Moderate SSP Appendix A",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, CA-5",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, CM-8.b",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, MA-4",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, MA-4.c",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, MA-4.e",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-2.d",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-2/PE-3",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-3.d",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-3.f\u2013g",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-6.b",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-6.c",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-8",
+        "FedRAMP SSP Appendix A \u2014 Moderate Baseline, PE-8.a",
         "Moderate"
       ],
       "surfaced_in_research": [
@@ -573,13 +1372,284 @@
       "status": "cited"
     },
     {
+      "url": "https://fr.scribd.com/document/353391751/c05166986-pdf",
+      "domain": "fr.scribd.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP PC Commercial BIOS (UEFI) Setup, earlier edition, mirrored copy"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://ftp.hp.com/pub/caps-softpaq/cmit/whitepapers/HPBIOSSetup.pdf",
+      "domain": "ftp.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP PC Commercial BIOS (UEFI) Setup whitepaper (FTP mirror)",
+        "HP PC Commercial BIOS (UEFI) Setup, FTP mirror"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://garytown.com/hp-bcu-to-hp-cmsl",
+      "domain": "garytown.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "garytown.com \u2013 HP BCU to HP CMSL",
+        "garytown.com \u2013 HP BCU to HP CMSL (WMI class mapping)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "reference/crosswalk/COMPLETION_REPORT.md"
+      ],
+      "anchor_text": [
+        "Celeannora/jsig-maintenance-playbook"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/ARTIFACT-CURATION-PROPOSAL.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md",
+        "reference/crosswalk/README.md"
+      ],
+      "anchor_text": [
+        "`execution-plan/ARTIFACT-CURATION-PROPOSAL.md`",
+        "curation proposal"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/EXECUTION-PLAN-DEEP-REVIEW.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md"
+      ],
+      "anchor_text": [
+        "December review"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/GAP-ANALYSIS.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md",
+        "execution-plan/NETWORK-INFRASTRUCTURE-TASKING.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-001.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-002.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-003.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-004.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-005.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-006.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-007.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-008.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-009.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-010.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-011.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-012.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-013.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-014.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-015.md",
+        "execution-plan/mrc-cards/network-infra/MRC-NET-016.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-037.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-038.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-039.md"
+      ],
+      "anchor_text": [
+        "GAP-ANALYSIS",
+        "GAP-ANALYSIS.md",
+        "`GAP-ANALYSIS.md`",
+        "original gap analysis"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/MRC-COVERAGE-REVIEW.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md",
+        "execution-plan/OPERATIONAL-TASKING.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-035.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-036.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-037.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-038.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-039.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-040.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-041.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-042.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-043.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-044.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-045.md"
+      ],
+      "anchor_text": [
+        "`MRC-COVERAGE-REVIEW.md`",
+        "coverage review"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/OPERATIONAL-MAINTENANCE-REVIEW.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md",
+        "execution-plan/OPERATIONAL-TASKING.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-046.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-047.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-048.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-049.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-050.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-051.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-052.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-053.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-054.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-055.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-056.md"
+      ],
+      "anchor_text": [
+        "25 proposed extensions",
+        "`OPERATIONAL-MAINTENANCE-REVIEW.md`"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/SERVER-ADMIN-MAINTENANCE-PROPOSALS.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md",
+        "execution-plan/OPERATIONAL-TASKING.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-057.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-058.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-059.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-060.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-061.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-062.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-063.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-064.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-065.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-066.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-067.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-068.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-069.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-070.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-071.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-072.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-073.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-074.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-075.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-076.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-077.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-078.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-079.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-080.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-081.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-082.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-083.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-084.md"
+      ],
+      "anchor_text": [
+        "`SERVER-ADMIN-MAINTENANCE-PROPOSALS.md`",
+        "server task proposals"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/STATUS-2026-07-17.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md"
+      ],
+      "anchor_text": [
+        "July status snapshot"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/initial-system-validation/CHANGELOG-round2.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md"
+      ],
+      "anchor_text": [
+        "change notes"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/initial-system-validation/ROUND2-SPEC.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/IMPROVEMENT-PLAN.md"
+      ],
+      "anchor_text": [
+        "former specification"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Celeannora/jsig-maintenance-playbook-agent/tree/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/reference/research",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "README.md"
+      ],
+      "anchor_text": [
+        "original collection scripts"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://github.com/GSA/fedramp-tailored/blob/master/_guidance/controls/SI-3.md",
       "domain": "github.com",
       "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-003.md",
+        "execution-plan/mrc-cards/master/MRC-023.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
-        "GSA FedRAMP Tailored SI-3 guidance"
+        "FedRAMP Tailored SI-3 \"at least weekly\" scan-frequency guidance",
+        "FedRAMP Tailored SI-3 guidance",
+        "GSA FedRAMP Tailored SI-3 Guidance",
+        "GSA FedRAMP Tailored SI-3 guidance",
+        "GSA FedRAMP Tailored \u2014 SI-3 guidance"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/03_targeted_search_results.jsonl",
@@ -621,6 +1691,32 @@
       "status": "cited"
     },
     {
+      "url": "https://github.com/PowerShell/PSScriptAnalyzer",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/scripts/README.md"
+      ],
+      "anchor_text": [
+        "PSScriptAnalyzer"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/byteben/Dell",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "byteben/Dell"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://github.com/fkie-cad/nvd-json-data-feeds",
       "domain": "github.com",
       "cited_in_deliverables": [
@@ -634,14 +1730,212 @@
       "status": "cited"
     },
     {
+      "url": "https://github.com/flemmingss/RemoteDellBIOSConfiguration",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "flemmingss/RemoteDellBIOSConfiguration"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.gsa.gov/system/files/Contingency-Planning-(CP",
       "domain": "gsa.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-024.md",
+        "execution-plan/mrc-cards/master/MRC-030.md",
+        "execution-plan/mrc-cards/master/MRC-072.md",
+        "execution-plan/mrc-cards/master/MRC-073.md",
+        "execution-plan/mrc-cards/master/MRC-079.md",
+        "execution-plan/mrc-cards/master/MRC-082.md",
+        "execution-plan/mrc-cards/master/MRC-098.md",
+        "execution-plan/mrc-cards/master/MRC-099.md",
+        "execution-plan/mrc-cards/master/MRC-101.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
-        "GSA Contingency Planning Guide"
+        "GSA CP Guide",
+        "GSA Contingency Planning (CP) Guide for Federal Information Systems",
+        "GSA Contingency Planning (CP) Guide for Federal Information Systems, CIO-IT Security-06-29 Rev. 7",
+        "GSA Contingency Planning (CP) Guide, \"Contingency Training Refresh Cycle\"",
+        "GSA Contingency Planning Guide",
+        "GSA Contingency Planning Guide (CIO-IT Security-06-29 Rev. 7)",
+        "GSA Contingency Planning Guide (CIO-IT Security-06-29 Rev.7)",
+        "GSA Contingency Planning Guide, CIO-IT Security-06-29 Rev.7",
+        "GSA's CP Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h10032.www1.hp.com/ctg/Manual/c01737395.pdf",
+      "domain": "h10032.www1.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Computer Setup manual"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h10032.www1.hp.com/ctg/Manual/c02441315.pdf",
+      "domain": "h10032.www1.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP EliteBook Maintenance & Service Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h10032.www1.hp.com/ctg/Manual/c05166986.pdf",
+      "domain": "h10032.www1.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP PC Commercial BIOS (UEFI) Setup whitepaper (earlier edition)",
+        "HP PC Commercial BIOS (UEFI) Setup, earlier edition",
+        "h10032.www1.hp.com/ctg/Manual/c05166986.pdf"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h10032.www1.hp.com/ctg/Manual/c06696065.pdf",
+      "domain": "h10032.www1.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP PC Commercial BIOS (UEFI) Setup whitepaper",
+        "HP PC Commercial BIOS (UEFI) Setup whitepaper (current edition)",
+        "HP PC Commercial BIOS (UEFI) Setup whitepaper, current edition"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h20195.www2.hp.com/v2/GetDocument.aspx?docname=4AA8-5191ENW",
+      "domain": "h20195.www2.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Z Workstation BIOS Setup Administration Guide",
+        "HP Z Workstation Commercial BIOS (UEFI) Setup Administration Guide"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h30434.www3.hp.com/t5/Business-Notebooks/URGENT-4-Month-Struggle-to-Enable-TPM-2-0-on-HP-ProBook-450/td-p/9502817",
+      "domain": "h30434.www3.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Support Community \u2013 TPM 2.0 on ProBook 450 G8",
+        "HP Support Community \u2013 URGENT: 4-Month Struggle to Enable TPM 2.0 on HP ProBook 450 G8"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h30434.www3.hp.com/t5/Business-PCs-Workstations-and-Point-of-Sale-Systems/Help-to-edit-Biossettings-with-HP-CMSL/td-p/8463244",
+      "domain": "h30434.www3.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Support Community \u2013 Help to edit Biossettings with HP-CMSL"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h30434.www3.hp.com/t5/Business-PCs-Workstations-and-Point-of-Sale-Systems/Re-bios-access-f10-doesn-t-work/td-p/6073886",
+      "domain": "h30434.www3.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Support Community \u2013 bios access, f10 doesn't work"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h30434.www3.hp.com/t5/Desktops-Archive-Read-Only/Get-Set-HP-BIOS-with-PowerShell/td-p/5070126",
+      "domain": "h30434.www3.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Support Community \u2013 Get/Set HP BIOS with PowerShell"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://h30434.www3.hp.com/t5/Notebook-Software-and-How-To-Questions/Assistance-with-SPM-Secure-Platform-Module-Provisioning-on/td-p/9439343",
+      "domain": "h30434.www3.hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Support Community \u2013 Assistance with SPM Provisioning",
+        "HP Support Community \u2013 SPM Provisioning"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://help.splunk.com",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-105.md"
+      ],
+      "anchor_text": [
+        "Splunk Enterprise Admin Manual"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://help.splunk.com/en/data-management/manage-splunk-enterprise-indexers/9.1/back-up-and-archive-your-indexes/set-a-retirement-and-archiving-policy",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-006.md",
+        "execution-plan/mrc-cards/master/MRC-103.md",
+        "execution-plan/mrc-cards/master/MRC-106.md"
+      ],
+      "anchor_text": [
+        "Splunk Enterprise Admin/Alerting/Search Manuals and index-retention documentation",
+        "Splunk Enterprise \u2014 Set a retirement and archiving policy",
+        "Splunk index management documentation",
+        "Splunk index retirement/archiving policy documentation"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -655,6 +1949,50 @@
       ],
       "anchor_text": [
         "Investigate feature health status changes (splunkd health report)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://help.splunk.com/en/splunk-enterprise/alert-and-respond/alerting-manual/9.1/create-alerts/create-scheduled-alerts",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-002.md",
+        "execution-plan/mrc-cards/master/MRC-006.md",
+        "execution-plan/mrc-cards/master/MRC-011.md",
+        "execution-plan/mrc-cards/master/MRC-014.md",
+        "execution-plan/mrc-cards/master/MRC-017.md",
+        "execution-plan/mrc-cards/master/MRC-022.md",
+        "execution-plan/mrc-cards/master/MRC-038.md",
+        "execution-plan/mrc-cards/master/MRC-040.md",
+        "execution-plan/mrc-cards/master/MRC-042.md",
+        "execution-plan/mrc-cards/master/MRC-052.md",
+        "execution-plan/mrc-cards/master/MRC-059.md",
+        "execution-plan/mrc-cards/master/MRC-065.md",
+        "execution-plan/mrc-cards/master/MRC-068.md",
+        "execution-plan/mrc-cards/master/MRC-074.md",
+        "execution-plan/mrc-cards/master/MRC-075.md",
+        "execution-plan/mrc-cards/master/MRC-083.md",
+        "execution-plan/mrc-cards/master/MRC-084.md"
+      ],
+      "anchor_text": [
+        "Splunk Alerting Manual",
+        "Splunk Enterprise Admin/Alerting Manual",
+        "Splunk Enterprise Admin/Alerting/Search Manuals",
+        "Splunk Enterprise Alerting Manual",
+        "Splunk Enterprise Alerting/Search Manual",
+        "Splunk Enterprise Alerting/Search Manual and Search Reference",
+        "Splunk Enterprise Search Manual / Alerting Manual",
+        "Splunk Enterprise Search/Alerting Manual",
+        "Splunk Enterprise Search/Alerting Manual and index retention documentation",
+        "Splunk Enterprise documentation",
+        "Splunk Enterprise documentation (Alerting/Search manuals)",
+        "Splunk Enterprise \u2014 Alerting and Search manuals",
+        "Splunk Enterprise \u2014 Alerting, Search, and Index Retention manuals",
+        "Splunk Enterprise \u2014 Scheduled Alerts and SPL Search Syntax",
+        "Splunk Enterprise \u2014 Scheduled Alerts, SPL Search Syntax, and Search Types",
+        "Splunk's saved-search/alert scheduling documentation"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -687,13 +2025,101 @@
       "status": "cited"
     },
     {
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/9.4/save-and-schedule-searches/scheduling-searches",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-021.md"
+      ],
+      "anchor_text": [
+        "Splunk Enterprise Search Manual / Alerting Manual",
+        "Splunk Enterprise scheduling documentation"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/9.4/search-overview/types-of-searches",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-011.md",
+        "execution-plan/mrc-cards/master/MRC-040.md"
+      ],
+      "anchor_text": [
+        "Splunk Search Reference",
+        "types of searches"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://help.splunk.com/en?resourceId=Splunk_SearchReference_Search&version=splunk-9_4",
+      "domain": "help.splunk.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-002.md",
+        "execution-plan/mrc-cards/master/MRC-006.md",
+        "execution-plan/mrc-cards/master/MRC-009.md",
+        "execution-plan/mrc-cards/master/MRC-022.md",
+        "execution-plan/mrc-cards/master/MRC-075.md"
+      ],
+      "anchor_text": [
+        "SPL search syntax reference",
+        "Splunk Enterprise Search Manual / SPL Search Reference",
+        "Splunk Enterprise Search Reference",
+        "Splunk Enterprise Search Reference / Search Manual",
+        "Splunk SPL search syntax reference",
+        "Splunk Search Reference",
+        "Splunk's search-command syntax reference"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://helpcenter.veeam.com/docs/vbr/userguide/session_results_web.html",
+      "domain": "helpcenter.veeam.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-024.md",
+        "execution-plan/mrc-cards/master/MRC-030.md",
+        "execution-plan/mrc-cards/master/MRC-068.md",
+        "execution-plan/mrc-cards/master/MRC-072.md",
+        "execution-plan/mrc-cards/master/MRC-073.md",
+        "execution-plan/mrc-cards/master/MRC-074.md",
+        "execution-plan/mrc-cards/master/MRC-075.md",
+        "execution-plan/mrc-cards/master/MRC-082.md",
+        "execution-plan/mrc-cards/master/MRC-098.md",
+        "execution-plan/mrc-cards/master/MRC-101.md"
+      ],
+      "anchor_text": [
+        "Veeam Backup & Replication User Guide",
+        "Veeam Backup & Replication \u2014 SureBackup automated restore verification",
+        "Veeam Backup & Replication \u2014 job session results and backup copy job retention"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/CMS/117_Systems_security-MAC-ARS.pdf",
       "domain": "hhs.gov",
       "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-018.md",
+        "execution-plan/mrc-cards/master/MRC-046.md",
+        "execution-plan/mrc-cards/master/MRC-047.md",
+        "execution-plan/mrc-cards/master/MRC-049.md",
+        "execution-plan/mrc-cards/master/MRC-067.md",
+        "execution-plan/mrc-cards/master/MRC-071.md",
+        "execution-plan/mrc-cards/master/MRC-078.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
-        "HHS CMS MAC ARS"
+        "HHS CMS MAC ARS",
+        "HHS CMS Minimum Acceptable Risk Standards (MARS-E), CMS MAC ARS",
+        "HHS/CMS MAC ARS 5.0",
+        "HHS/CMS MAC ARS 5.0, AC-01",
+        "HHS/CMS MAC ARS 5.0, AC-01/AC-02",
+        "HHS/CMS Minimum Acceptable Risk Standards for Exchanges (MARS-E) / ARS"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/01_web_search_results.jsonl",
@@ -706,14 +2132,43 @@
       "status": "cited"
     },
     {
+      "url": "https://www.hp.com/us-en/tech-takes/software/how-to/how-to-enter-bios-setup-windows-pcs.html",
+      "domain": "hp.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP.com Tech Takes \u2013 How to Enter BIOS Setup on Windows PCs",
+        "HP.com \u2013 How to Enter BIOS Setup on Windows PCs"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://hpwolfsecurity-help.hpwolf.com/console/11.0/en/help.html",
+      "domain": "hpwolfsecurity-help.hpwolf.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP Wolf Security User Guide \u2013 enabling virtualization"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.irs.gov/privacy-disclosure/meeting-irs-safeguards-audit-requirements",
       "domain": "irs.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-103.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
       "anchor_text": [
+        "IRS Safeguards Audit Requirements",
         "IRS Safeguards audit requirements"
       ],
       "surfaced_in_research": [
@@ -751,12 +2206,21 @@
       "domain": "irs.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-016.md",
+        "execution-plan/mrc-cards/master/MRC-018.md",
+        "execution-plan/mrc-cards/master/MRC-019.md",
+        "execution-plan/mrc-cards/master/MRC-020.md",
+        "execution-plan/mrc-cards/master/MRC-084.md",
+        "execution-plan/mrc-cards/master/MRC-086.md",
+        "execution-plan/mrc-cards/master/MRC-103.md",
+        "execution-plan/mrc-cards/master/MRC-107.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
       "anchor_text": [
         "IRS Pub 1075",
-        "IRS Publication 1075"
+        "IRS Publication 1075",
+        "IRS Publication 1075, Tax Information Security Guidelines"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/01_web_search_results.jsonl",
@@ -795,6 +2259,19 @@
       ],
       "anchor_text": [
         "WSUS synchronization status via GetSubscription().GetLastSynchronizationInfo() (community pattern)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/answers/questions/1374199/how-to-clear-known-bios-password-dell",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Microsoft Q&A: How to clear known BIOS password (Dell)"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -840,6 +2317,19 @@
       "status": "cited"
     },
     {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/defender/get-mpcomputerstatus",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "PROGRESS.md"
+      ],
+      "anchor_text": [
+        "Microsoft Learn Get-MpComputerStatus"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/get-dhcpserverv4scope?view=windowsserver2025-ps",
       "domain": "learn.microsoft.com",
       "cited_in_deliverables": [
@@ -873,6 +2363,20 @@
       ],
       "anchor_text": [
         "Get-Service reference"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/ops/MRC-OPS-023.md",
+        "execution-plan/mrc-cards/ops/MRC-OPS-024.md"
+      ],
+      "anchor_text": [
+        "Microsoft's `Invoke-RestMethod` documentation"
       ],
       "surfaced_in_research": [],
       "research_titles": [],
@@ -1004,6 +2508,116 @@
       "status": "cited"
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-018.md",
+        "execution-plan/mrc-cards/master/MRC-021.md",
+        "execution-plan/mrc-cards/master/MRC-035.md",
+        "execution-plan/mrc-cards/master/MRC-054.md",
+        "execution-plan/mrc-cards/master/MRC-057.md",
+        "execution-plan/mrc-cards/master/MRC-069.md",
+        "execution-plan/mrc-cards/master/MRC-078.md",
+        "execution-plan/mrc-cards/master/MRC-080.md",
+        "execution-plan/mrc-cards/master/MRC-084.md",
+        "execution-plan/mrc-cards/master/MRC-098.md"
+      ],
+      "anchor_text": [
+        "Microsoft Learn Windows Commands reference",
+        "Microsoft Learn dcdiag/repadmin",
+        "Microsoft Learn \u2014 Active Directory Domain Services Health Monitoring",
+        "Microsoft Learn \u2014 Active Directory Health Monitoring",
+        "Microsoft Learn \u2014 Active Directory Health Monitoring (`dcdiag`/`repadmin`)",
+        "Microsoft Learn \u2014 Windows Commands (`dcdiag`/AD DS health monitoring reference)",
+        "Microsoft Learn \u2014 dcdiag",
+        "Microsoft Learn \u2014 dcdiag / repadmin command reference",
+        "Microsoft Learn \u2014 dcdiag command reference",
+        "Microsoft Learn \u2014 repadmin",
+        "Microsoft Learn's repadmin reference",
+        "Microsoft's `dcdiag`/`repadmin` command reference"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-005.md",
+        "execution-plan/mrc-cards/master/MRC-008.md",
+        "execution-plan/mrc-cards/master/MRC-010.md",
+        "execution-plan/mrc-cards/master/MRC-047.md",
+        "execution-plan/mrc-cards/master/MRC-048.md",
+        "execution-plan/mrc-cards/master/MRC-058.md",
+        "execution-plan/mrc-cards/master/MRC-070.md",
+        "execution-plan/mrc-cards/master/MRC-085.md",
+        "execution-plan/mrc-cards/master/MRC-097.md"
+      ],
+      "anchor_text": [
+        "Microsoft Learn - Group Policy Management (gpresult / Get-GPOReport)",
+        "Microsoft Learn Get-GPOReport reference",
+        "Microsoft Learn gpresult reference",
+        "Microsoft Learn gpresult/Get-GPOReport reference",
+        "Microsoft Learn \u2014 Group Policy Management",
+        "Microsoft Learn \u2014 Group Policy Management (`gpresult`/`Get-GPOReport`)",
+        "Microsoft Learn \u2014 Group Policy Management (gpresult / Get-GPOReport)",
+        "Microsoft Learn \u2014 `gpresult`",
+        "Microsoft Learn \u2014 gpresult / Get-GPOReport",
+        "Microsoft Learn \u2014 gpresult / Get-GPOReport reference",
+        "Microsoft Learn \u2014 gpresult/Get-GPOReport",
+        "Microsoft Learn's `gpresult` reference"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-008.md",
+        "execution-plan/mrc-cards/master/MRC-039.md",
+        "execution-plan/mrc-cards/master/MRC-051.md",
+        "execution-plan/mrc-cards/master/MRC-061.md",
+        "execution-plan/mrc-cards/master/MRC-069.md",
+        "execution-plan/mrc-cards/master/MRC-090.md"
+      ],
+      "anchor_text": [
+        "Microsoft Learn BitLocker Operations Guide",
+        "Microsoft Learn \u2014 BitLocker Management",
+        "Microsoft Learn \u2014 BitLocker Management (`manage-bde`/`Get-BitLockerVolume`)",
+        "Microsoft Learn \u2014 BitLocker Operations Guide",
+        "Microsoft Learn \u2014 BitLocker Operations Guide (manage-bde / Get-BitLockerVolume)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line",
+      "domain": "learn.microsoft.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-007.md",
+        "execution-plan/mrc-cards/master/MRC-052.md",
+        "execution-plan/mrc-cards/master/MRC-056.md",
+        "execution-plan/mrc-cards/master/MRC-065.md",
+        "execution-plan/mrc-cards/master/MRC-090.md"
+      ],
+      "anchor_text": [
+        "Microsoft Learn \u2014 Windows Defender Firewall command-line configuration",
+        "Microsoft Learn \u2014 Windows Defender Firewall command-line management",
+        "Microsoft Learn \u2014 Windows Defender Firewall command-line management (`Get-NetFirewallRule`/NetSecurity module)",
+        "Microsoft Learn \u2014 Windows Defender Firewall command-line/PowerShell reference",
+        "Microsoft Learn \u2014 Windows Defender Firewall with Advanced Security (Get-NetFirewallRule / Get-NetFirewallProfile)",
+        "Microsoft Learn \u2014 Windows Defender Firewall with Advanced Security command-line reference",
+        "Microsoft Learn \u2014 Windows Defender Firewall with Advanced Security, command-line configuration"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem",
       "domain": "learn.microsoft.com",
       "cited_in_deliverables": [
@@ -1021,9 +2635,12 @@
       "domain": "marines.mil",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-004.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
+        "USMC IAVM Program Bulletin",
+        "USMC IAVM Program Bulletin (MCBUL 5239)",
         "USMC IAVM Program bulletin"
       ],
       "surfaced_in_research": [
@@ -1176,11 +2793,18 @@
       "domain": "nvlpubs.nist.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-001.md",
+        "execution-plan/mrc-cards/master/MRC-004.md",
+        "execution-plan/mrc-cards/master/MRC-029.md",
+        "execution-plan/mrc-cards/master/MRC-044.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
       "anchor_text": [
-        "NIST SP 800-40 Rev. 4"
+        "BOD 22-01 two-week federal remediation deadline",
+        "CISA's Known Exploited Vulnerabilities Catalog 2-week (BOD 22-01) federal remediation deadline",
+        "NIST SP 800-40 Rev. 4",
+        "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/01_web_search_results.jsonl",
@@ -1215,10 +2839,15 @@
       "domain": "nvlpubs.nist.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-014.md",
+        "execution-plan/mrc-cards/master/MRC-017.md",
+        "execution-plan/mrc-cards/master/MRC-068.md",
+        "execution-plan/mrc-cards/master/MRC-106.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
-        "NIST SP 800-61 Rev. 2"
+        "NIST SP 800-61 Rev. 2",
+        "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/02_fetched_cadence_extracts.jsonl",
@@ -1234,11 +2863,13 @@
       "domain": "nvlpubs.nist.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-038.md",
         "reference/research/operational-maintenance-schedules-research.md",
         "reference/research/operational-runbook-and-artifact-standards.md"
       ],
       "anchor_text": [
-        "NIST SP 800-137"
+        "NIST SP 800-137",
+        "NIST SP 800-137, Information Security Continuous Monitoring"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/01_web_search_results.jsonl",
@@ -1255,10 +2886,19 @@
       "domain": "nvlpubs.nist.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-024.md",
+        "execution-plan/mrc-cards/master/MRC-030.md",
+        "execution-plan/mrc-cards/master/MRC-072.md",
+        "execution-plan/mrc-cards/master/MRC-073.md",
+        "execution-plan/mrc-cards/master/MRC-079.md",
+        "execution-plan/mrc-cards/master/MRC-098.md",
+        "execution-plan/mrc-cards/master/MRC-099.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
-        "NIST SP 800-34 Rev. 1"
+        "NIST SP 800-34 Rev. 1",
+        "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+        "NIST SP 800-34 Rev.1"
       ],
       "surfaced_in_research": [
         "reference/research/_intermediate/01_web_search_results.jsonl",
@@ -1275,6 +2915,7 @@
       "domain": "nvlpubs.nist.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-067.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
@@ -1288,6 +2929,78 @@
         "Security and Privacy Controls for Federal Information Systems ...",
         "[PDF] Security and Privacy Controls for Federal Information Systems and ..."
       ],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.powershellgallery.com/packages/DellBIOSProvider/2.2.0.330/Content/Read-DellBIOSPassword.ps1",
+      "domain": "powershellgallery.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Read-DellBIOSPassword.ps1, PowerShell Gallery v2.2.0.330"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.powershellgallery.com/packages/DellBIOSProvider/2.3.0",
+      "domain": "powershellgallery.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "DellBIOSProvider 2.3.0, PowerShell Gallery",
+        "DellBIOSProvider on PowerShell Gallery"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.powershellgallery.com/packages/DellBIOSProvider/2.8.0/Content/en-US%5Cabout_DellBIOSProvider.help.txt",
+      "domain": "powershellgallery.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "DellBIOSProvider 2.8.0 help file, PowerShell Gallery",
+        "about_DellBIOSProvider.help.txt",
+        "about_DellBIOSProvider.help.txt v2.8.0",
+        "about_DellBIOSProvider.help.txt, PowerShell Gallery, v2.8.0",
+        "module's about-help text"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.powershellgallery.com/packages/HP.ClientManagement",
+      "domain": "powershellgallery.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "PowerShell Gallery \u2013 HP.ClientManagement",
+        "PowerShell Gallery \u2013 HP.ClientManagement module"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.powershellgallery.com/packages/HPCMSL",
+      "domain": "powershellgallery.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "PowerShell Gallery \u2013 HPCMSL",
+        "PowerShell Gallery \u2013 HPCMSL package"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
       "status": "cited"
     },
     {
@@ -1308,7 +3021,7 @@
       "domain": "public.cyber.mil",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
-        "execution-plan/STATUS-2026-07-17.md",
+        "execution-plan/mrc-cards/master/MRC-028.md",
         "execution-plan/tools/README.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
@@ -1341,6 +3054,59 @@
       "status": "cited"
     },
     {
+      "url": "https://www.recastsoftware.com/resources/hp-management-via-powershell/",
+      "domain": "recastsoftware.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Recast Software \u2013 HP Client Management Script Library",
+        "Recast Software \u2013 HP Client Management Script Library via PowerShell"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.reddit.com/r/Dell/comments/1e1kfkx/are_dell_updates_supposed_to_look_like_this/",
+      "domain": "reddit.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Reddit r/Dell \u2014 \"Are Dell updates supposed to look like this?\""
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.reddit.com/r/SCCM/comments/1nd8iez/set_secureboot_via_hpcmsl_error_not_supported/",
+      "domain": "reddit.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Reddit r/SCCM \u2013 Set SecureBoot via HPCMSL Error Not Supported"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.reddit.com/r/sysadmin/comments/816c51/mcafee_endpoint_security_platform_dat_date/",
+      "domain": "reddit.com",
+      "cited_in_deliverables": [
+        "PROGRESS.md"
+      ],
+      "anchor_text": [
+        "Reddit r/sysadmin"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://response.pagerduty.com/",
       "domain": "response.pagerduty.com",
       "cited_in_deliverables": [
@@ -1358,10 +3124,32 @@
       "status": "cited"
     },
     {
+      "url": "https://www.scribd.com/document/888511981/59-HP-BIOS",
+      "domain": "scribd.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "HP notebook BIOS setup information and menu options (mirrored copy)",
+        "HP notebook BIOS setup manual, per mirrored copy of support.hp.com document"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://security.cms.gov/learn/cms-plan-action-and-milestones-poam-handbook",
       "domain": "security.cms.gov",
       "cited_in_deliverables": [
         "MAINTENANCE-PLAN.md",
+        "execution-plan/mrc-cards/master/MRC-004.md",
+        "execution-plan/mrc-cards/master/MRC-025.md",
+        "execution-plan/mrc-cards/master/MRC-036.md",
+        "execution-plan/mrc-cards/master/MRC-045.md",
+        "execution-plan/mrc-cards/master/MRC-050.md",
+        "execution-plan/mrc-cards/master/MRC-074.md",
+        "execution-plan/mrc-cards/master/MRC-075.md",
+        "execution-plan/mrc-cards/master/MRC-077.md",
         "reference/research/operational-maintenance-schedules-research.md"
       ],
       "anchor_text": [
@@ -1476,6 +3264,20 @@
       "status": "cited"
     },
     {
+      "url": "https://stackoverflow.com/questions/66335769/hp-bios-battery-health-settings",
+      "domain": "stackoverflow.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Stack Overflow",
+        "Stack Overflow \u2013 HP BIOS Battery Health Settings (confirms CMSL is not native to Windows)"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://stig-manager.readthedocs.io/en/1.3.7/reference/",
       "domain": "stig-manager.readthedocs.io",
       "cited_in_deliverables": [
@@ -1574,6 +3376,19 @@
       "status": "cited"
     },
     {
+      "url": "https://techuisitive.com/manage-bios-settings-with-hp-cmsl/",
+      "domain": "techuisitive.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Techuisitive \u2013 Manage BIOS Settings with HP CMSL"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://www.tenable.com/plugins",
       "domain": "tenable.com",
       "cited_in_deliverables": [
@@ -1594,6 +3409,73 @@
       ],
       "anchor_text": [
         "Nessus Essentials"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://www.veritas.com/support/en_US/doc/150157642-165935937-0/v130722414-165935937",
+      "domain": "veritas.com",
+      "cited_in_deliverables": [
+        "execution-plan/mrc-cards/master/MRC-024.md",
+        "execution-plan/mrc-cards/master/MRC-030.md",
+        "execution-plan/mrc-cards/master/MRC-068.md",
+        "execution-plan/mrc-cards/master/MRC-072.md",
+        "execution-plan/mrc-cards/master/MRC-073.md",
+        "execution-plan/mrc-cards/master/MRC-074.md",
+        "execution-plan/mrc-cards/master/MRC-075.md",
+        "execution-plan/mrc-cards/master/MRC-082.md",
+        "execution-plan/mrc-cards/master/MRC-098.md",
+        "execution-plan/mrc-cards/master/MRC-101.md"
+      ],
+      "anchor_text": [
+        "NetBackup Web UI Administrator's Guide",
+        "Veritas NetBackup Administrator documentation",
+        "Veritas NetBackup Administrator's Guide",
+        "Veritas NetBackup Web UI Administrator's Guide",
+        "Veritas NetBackup \u2014 catalog verification, test restore, and retention/expiration",
+        "Veritas NetBackup \u2014 job monitoring, catalog verification, retention/expiration"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://virtualizationreview.com/articles/2024/02/27/powershell-dell-bios.aspx",
+      "domain": "virtualizationreview.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_dell_bios.md"
+      ],
+      "anchor_text": [
+        "Virtualization Review",
+        "Virtualization Review \u2013 Using PowerShell to View and Change Dell BIOS Settings"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "http://web.archive.org/web/20260405054539/https://www.dcsa.mil/portals/91/documents/ctp/nao/JSIG_2016April11_Final_(53Rev4",
+      "domain": "web.archive.org",
+      "cited_in_deliverables": [
+        "reference/crosswalk/COMPLETION_REPORT.md"
+      ],
+      "anchor_text": [
+        "Wayback snapshot 20260405054539"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://woshub.com/powershell-view-change-bios-settings/",
+      "domain": "woshub.com",
+      "cited_in_deliverables": [
+        "execution-plan/initial-system-validation/research_hp_bios.md"
+      ],
+      "anchor_text": [
+        "Windows OS Hub \u2013 How to View and Change BIOS Settings with PowerShell"
       ],
       "surfaced_in_research": [],
       "research_titles": [],

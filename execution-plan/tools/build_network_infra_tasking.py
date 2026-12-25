@@ -101,7 +101,7 @@ def render_calendar(authored=DRAFT_CARDS):
         "",
         "## Purpose and scope",
         "",
-        "[`GAP-ANALYSIS.md`](GAP-ANALYSIS.md) identified network infrastructure as the #1 uncovered area: neither "
+        "[`GAP-ANALYSIS.md`](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/GAP-ANALYSIS.md) identified network infrastructure as the #1 uncovered area: neither "
         "[`MAINTENANCE-PLAN.md`](../MAINTENANCE-PLAN.md) (JSIG-driven) nor [`OPERATIONAL-TASKING.md`](OPERATIONAL-TASKING.md) "
         "(AD/Exchange/tool-stack/general Windows Server) has any tasking for the network device layer itself — "
         "switch, router, and firewall configuration backup, firmware currency, or HA/failover state. This is a "
@@ -173,7 +173,7 @@ def render_card(num, freq, task, system, role, pattern, tool, patterns):
     lines.append("**Other references:** [NETWORK-INFRASTRUCTURE-TASKING.md](../../NETWORK-INFRASTRUCTURE-TASKING.md#calendar) (source row) · "
                  "[ROLE-CROSSWALK.md](../../ROLE-CROSSWALK.md) (Responsible/Accountable mapping) · "
                  "[ESCALATION-MATRIX.md](../../templates/ESCALATION-MATRIX.md) (CAT-tier SLA/routing, if a finding "
-                 "results in a security-relevant exception) · [GAP-ANALYSIS.md](../../GAP-ANALYSIS.md) (why this "
+                 "results in a security-relevant exception) · [GAP-ANALYSIS.md](https://github.com/Celeannora/jsig-maintenance-playbook-agent/blob/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/execution-plan/GAP-ANALYSIS.md) (why this "
                  "calendar exists)")
     lines.append("")
     lines.append("## 3. Personnel / RACI")

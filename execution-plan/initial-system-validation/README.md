@@ -25,7 +25,6 @@ separate, human-approved step (see "Design constraints" below).
 | `SAMPLE/evidence-SAMPLE.json` | Generated deliverable — the raw evidence export (meta + items + SHA-256 digest) an auditor can independently re-hash to confirm against the digest printed in the report header. Checked in under `SAMPLE/`, matching where a real `-SampleMode` run would write it. |
 | `ad-group-map.example.json` | Starter template for the per-environment Active Directory group-name-resolution config file referenced from Appendix A of the report (Section 5, Accounts). Illustrative only — not read automatically by either script; copy and edit it for your domain. |
 | `research_dell_bios.md` / `research_hp_bios.md` | Cited vendor research backing the two BIOS reference guides (DCPP / HP CMSL install paths, BIOS UI generation differences, confidence-level notes on unconfirmed setting paths). |
-| `CHANGELOG-round2.md` / `ROUND2-SPEC.md` | Working notes from the report-simplification pass (10-page target, barebones/PowerShell-first pivot, 3-report split). Predate the Python-to-PowerShell rewrite; kept for history. |
 
 ## Running the collector
 

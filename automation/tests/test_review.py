@@ -52,6 +52,10 @@ class ReviewTests(unittest.TestCase):
                 self.assertNotIn("## Phase template", request)
             if seen[-1] == "tools-and-templates":
                 self.assertIn("templates/CCR-Software.docx", request)
+            if seen[-1] == "planning-and-reporting":
+                self.assertIn("Active planning backlog", request)
+                self.assertNotIn("## 1. Purpose", request)
+                self.assertNotIn("### Archived decisions", request)
         self.assertEqual(seen, list(projects))
         self.assertEqual(state["cycle"], 2)
         next_state = self.run_review(git=runner.git)

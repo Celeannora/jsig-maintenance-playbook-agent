@@ -93,7 +93,8 @@ New public project landing pages named `README.md` one level below
 `execution-plan`, `playbooks` or `reference` can join the rotation. Keep
 private material out of Git. No untracked file, operator data, form contents,
 sample evidence or run history is selected. Only open questions from
-`PROGRESS.md` are eligible. Reviewer prompts treat old proposals as historical,
+`PROGRESS.md` and the [active planning backlog](../execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog)
+from the improvement plan are eligible from those files. Reviewer prompts treat old proposals as historical,
 not current instructions. No project scripts are run by the reviewer.
 
 The external UTF-8 report and cursor are replaced together. Look for
