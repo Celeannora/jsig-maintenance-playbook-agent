@@ -227,7 +227,7 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
             request += "\nInvalid response. Follow the JSON schema and cite exact visible text."
     if clean(root) != base:
         raise RuntimeError("checkout changed during review")
-    details["time"] = now()
+    details["reviewed_at"] = now()
     key = f"{name}@{offset}"
     if items is None:
         state["missed"][key] = details
