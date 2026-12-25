@@ -431,13 +431,16 @@ class TestCycle(unittest.TestCase):
     def test_review_after_each_pair_even_when_cards_remain(self):
         self.model.return_value = '{"findings":[]}'
         tasks = self.worker._queue.return_value["tasks"]
-        for pair in (1, 2):
+        # This fixture has gate scripts and a planning README, but no reports
+        # or cards. Each completed pair must advance one eligible track.
+        reviews = ("execution-plan/tools/card_registry.py", "README.md")
+        for pair, expected in enumerate(reviews, 1):
             tasks.append({"status": "done"})
             self.cycle(dry=True)
             self.assertEqual(self.log.call_args.kwargs["task"], "MRC-NET-003")
             tasks.append({"status": "done"})
             self.cycle(dry=True)
-            self.assertEqual(self.log.call_args.kwargs["review"], "README.md")
+            self.assertEqual(self.log.call_args.kwargs["review"], expected)
             self.cycle()
             self.assertEqual(self.model.call_count, pair)
             self.cycle(dry=True)
