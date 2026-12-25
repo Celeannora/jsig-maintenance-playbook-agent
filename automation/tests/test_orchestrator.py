@@ -145,6 +145,26 @@ class TestCycle(unittest.TestCase):
         self.model.assert_not_called()
         self.unchanged()
 
+    def test_release_hold_requires_lock_and_never_runs_work(self):
+        item = "JOB-0123456789abcdef"
+        output, errors = StringIO(), StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(self.logs)), \
+                patch.object(sys, "argv", ["runner", "--release-hold", item]), \
+                patch.object(backlog, "release", return_value="Released " + item) as release, \
+                redirect_stdout(output), redirect_stderr(errors):
+            with runner.lock(self.logs / "runner.lock"):
+                self.assertNotEqual(runner.main(), 0)
+                release.assert_not_called()
+            self.assertIn("lock", errors.getvalue())
+            self.assertEqual(runner.main(), 0)
+            release.assert_called_once_with(self.logs, item)
+            self.assertEqual(output.getvalue().strip(), "Released " + item)
+            cycle.assert_not_called()
+        self.scan.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
     def test_review_only_never_selects_card_or_backlog(self):
         with patch.object(review, "run") as audit, patch.object(implementation, "run") as implement:
             runner.cycle(self.root, self.logs, False, self.log, review_only=True)
@@ -283,7 +303,7 @@ class TestCycle(unittest.TestCase):
                 self.worker.apply_response.assert_not_called()
                 self.unchanged()
 
-    def test_malformed_change_verdict_never_edits_or_holds_or_switches_jobs(self):
+    def test_malformed_change_verdict_holds_live_job_only_after_retry_exhaustion(self):
         job = self.ready_job()
         self.snapshot["ready"].append(dict(job, id="JOB-ffffffffffffffff"))
         self.model.return_value = '{"decision":"ACCEPT","edits":["replace queue"]}'
@@ -292,12 +312,22 @@ class TestCycle(unittest.TestCase):
                 patch.object(change_critic, "review_id", return_value="fixture"), \
                 patch.object(backlog, "hold") as hold, patch.object(backlog, "delivered") as done, \
                 patch.object(runner, "ship") as ship:
-            with self.assertRaisesRegex(RuntimeError, "invalid critic response"):
+            with redirect_stdout(StringIO()), self.assertRaises(RuntimeError):
+                self.cycle(preview=True)
+            self.assertEqual(self.model.call_count, 3)
+            hold.assert_not_called()
+            self.assertFalse((self.logs / preview_store.FILENAME).exists())
+            self.unchanged()
+            prepare.reset_mock()
+            self.model.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "invalid critic response; retry budget exhausted"):
                 self.cycle()
             prepare.assert_called_once()
             self.assertEqual(prepare.call_args.args[1], job)
             self.assertEqual(self.model.call_count, 3)
-            hold.assert_not_called()
+            hold.assert_called_once_with(self.logs, job)
+            self.log.assert_any_call("implementation_held", task=job["id"], stage="critic_format",
+                                     reason="invalid critic response; retry budget exhausted")
             done.assert_not_called()
             ship.assert_not_called()
         self.worker.apply_response.assert_not_called()
@@ -603,6 +633,9 @@ class TestCycle(unittest.TestCase):
                     self.assertIn(task, output.getvalue())
             self.assertEqual(json.loads(state.read_text()), {})
             for args in (["--promote-preview", "--preview"], ["--stats", "--dry-run"],
+                         ["--release-hold"], ["--release-hold", "JOB-0123456789abcdef", "--dry-run"],
+                         ["--release-hold", "JOB-0123456789abcdef", "--backlog"],
+                         ["--release-hold", "JOB-0123456789abcdef", "--promote-preview"],
                          ["--backlog", "--dry-run"], ["--backlog", "--review-only"],
                          ["--backlog", "--preview"], ["--backlog", "--promote-preview"],
                          ["--backlog", "--release-quarantine", task], ["--backlog", "--stats"],
