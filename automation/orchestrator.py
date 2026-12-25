@@ -1,4 +1,4 @@
-"""Run one bounded card task, an advisory project review or an offline report."""
+"""Run one bounded Draft, deterministic repair, advisory review or offline report."""
 
 import argparse
 import json
@@ -15,6 +15,8 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
+    # The implementation adapter imports the same runner and exception types.
+    sys.modules["orchestrator"] = sys.modules[__name__]
 
 import inference
 import operations
@@ -70,7 +72,7 @@ def lock(path):
         yield
 
 
-def command(cwd, *args, prompt=None, timeout=90, child_env=None):
+def command(cwd, *args, prompt=None, timeout=90, child_env=None, binary=False):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never",
                PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     if child_env:
@@ -95,7 +97,7 @@ def command(cwd, *args, prompt=None, timeout=90, child_env=None):
         # Do not copy provider diagnostics or the model response to the log.
         detail = "" if prompt is not None or child_env else (out + err).decode(errors="replace")[-2000:]
         raise CommandFailed(f"{Path(args[0]).name} exit {proc.returncode}: {detail}")
-    return out.decode().rstrip("\r\n")
+    return out if binary else out.decode().rstrip("\r\n")
 
 
 def git(root, *args):
@@ -229,21 +231,30 @@ def prepare(work, worker, task, answer, log, timestamp=None):
     allowed = worker.apply_response(work, task, answer)
     require(allowed and RUNLOG not in allowed, "invalid worker scope")
     worker.verify_result(work, task)
-    path = work / RUNLOG
-    raw = path.read_bytes()
-    newline = "\r\n" if b"\r\n" in raw else "\n"
-    content = raw.decode().replace("\r\n", "\n")
-    header, sep, history = content.partition("\n---\n")
-    require(sep, "runlog separator missing")
     entry = (f"\n## {timestamp or now()} — {task['id']} grounded Draft\n\n"
              "- Card and queue updated. See external run evidence for verification and delivery.\n")
-    path.write_text(header + sep + entry + history, encoding="utf-8", newline=newline)
+    path = work / RUNLOG
+    path.write_bytes(runlog_bytes(path.read_bytes(), entry))
+    return stage(work, allowed, log)
+
+
+def runlog_bytes(raw, entry):
+    newline = b"\r\n" if b"\r\n" in raw else b"\n"
+    header, sep, history = raw.partition(newline + b"---" + newline)
+    require(sep, "runlog separator missing")
+    return header + sep + entry.encode().replace(b"\n", newline) + history
+
+
+def stage(work, allowed, log, verify=None):
     paths = sorted(allowed | {RUNLOG})
     git(work, "--literal-pathspecs", "add", "--", *paths)
     staged = git(work, "diff", "--cached", "--no-renames", "--name-only", "-z")
     if set(staged.rstrip("\0").split("\0")) != set(paths):
         raise ValueError("staged scope mismatch")
     tree = git(work, "write-tree")
+    if verify:
+        verify(tree)
+        check_candidate(work, tree)
     try:
         git(work, "diff", "--cached", "--check")
         gates(work, log, "candidate")
@@ -260,9 +271,9 @@ def check_candidate(work, tree):
         raise ValueError("unexpected changes after validation")
 
 
-def ship(root, work, base, tree, task, log):
+def ship(root, work, base, tree, task, log, *, subject=None):
     require(preflight(root) == base == remote_head(root), "branch moved before commit")
-    git(work, "commit", "-m", f"autonomy: {task['id']} grounded Draft")
+    git(work, "commit", "-m", subject or f"autonomy: {task['id']} grounded Draft")
     sha = clean(work)
     require(git(work, "rev-parse", "HEAD^{tree}") == tree and
             git(work, "show", "-s", "--format=%P") == base, "unexpected commit")
@@ -285,14 +296,18 @@ def preview_diff(work, base, tree):
 
 
 def judge(original, answer, task, logs, log, budget, quality):
-    """Invalid evidence retries the critic against the unchanged candidate."""
     prompt = quality.review_prompt(original, answer, task)
+    return ask_critic(prompt, lambda verdict: quality.validate_review(verdict, answer, task),
+                      logs, log, budget, quality)
+
+
+def ask_critic(prompt, validate, logs, log, budget, quality):
+    """Invalid evidence retries the critic against the unchanged candidate."""
     retry = ""
     while True:
         verdict = budget.ask(prompt + retry, logs, log)
         try:
-            require(quality.validate_review(verdict, answer, task) is None,
-                    "unexpected reviewer result")
+            require(validate(verdict) is None, "unexpected reviewer result")
             return verdict
         except (quality.Defer, quality.Revise):
             raise
@@ -317,6 +332,7 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
     require(clean(root) == base, "baseline changed checkout")
     task = None
     pairs = None
+    audit_due = False
     if not review_only:
         state = logs / "quarantine.json"
         blocked = operations.load_quarantine(logs)
@@ -324,6 +340,27 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
         task = worker.select_task(root, set(blocked))
         # Count only completed queue items, not attempts, quarantines or dry runs.
         pairs = sum(item["status"] == "done" for item in worker._queue(root)["tasks"]) // 2
+        if task is None:
+            import backlog
+
+            snapshot = backlog.scan(root, logs, base)
+            audit_due = snapshot["review_due"]
+            plan = backlog.select(snapshot)
+            if plan:
+                import implementation
+
+                log("implementation_selected", task=plan["id"], path=plan["path"],
+                    track=plan["track"], base=base)
+                require(clean(root) == base, "checkout changed during discovery")
+                if dry:
+                    log("dry_run_complete", task=plan["id"], prompt_chars=0)
+                    return
+                return implementation.run(root, logs, base, plan, log, budget, preview, promote)
+            if audit_due:
+                log("implementation_review_due")
+                require(not promote, "implementation review due; run --review-only first")
+                if preview:
+                    print("Implementation review due; run --review-only first.", flush=True)
         if task and not (preview or promote) and pairs and pairs > review.load(root, logs)["pairs"]:
             log("review_due", completed_pairs=pairs)
             task = None
@@ -332,8 +369,14 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
         if preview:
             log("preview_no_task", base=base)
             return
-        return review.run(root, logs, base, dry, log, git,
-                          lambda prompt, directory: budget.ask(prompt, directory, log), clean, now, pairs)
+        review.run(root, logs, base, dry, log, git,
+                   lambda prompt, directory: budget.ask(prompt, directory, log), clean, now, pairs)
+        if not dry and (audit_due or review_only):
+            import backlog
+
+            if audit_due or backlog.review_due(logs):
+                backlog.reviewed(logs)
+        return
     item = task["id"]
     require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
     log("selected", task=item, base=base)
@@ -451,7 +494,7 @@ def main():
                         help="evaluate a committed allowlisted excerpt without sync or card writes")
     standalone = parser.add_mutually_exclusive_group()
     standalone.add_argument("--preview", action="store_true",
-                        help="draft and judge the next card in isolation; show gate-checked diff")
+                        help="prepare and judge the next Draft or repair in isolation; show checked diff")
     standalone.add_argument("--promote-preview", action="store_true",
                             help="recheck and publish the exact approved preview without inference")
     standalone.add_argument("--list-quarantine", action="store_true", help="inspect blocked tasks")
@@ -459,13 +502,16 @@ def main():
     standalone.add_argument("--stats", action="store_true", help="show local run diagnostics")
     standalone.add_argument("--quality-report", action="store_true",
                             help="print local review evidence as Markdown without inference or writes")
+    standalone.add_argument("--backlog", action="store_true",
+                            help="inspect confirmed repair candidates offline without writes")
     standalone.add_argument("--check-model", action="store_true",
                         help="identify the loaded Strata model without inference")
     args = parser.parse_args()
-    operator = args.list_quarantine or args.release_quarantine is not None or args.stats or args.quality_report
+    report = args.quality_report or args.backlog
+    operator = args.list_quarantine or args.release_quarantine is not None or args.stats or report
     if (operator or args.preview or args.promote_preview or args.check_model) and (args.dry_run or args.review_only):
         parser.error("only --review-only and --dry-run can be combined")
-    if (args.preview or args.quality_report) and hasattr(sys.stdout, "reconfigure"):
+    if (args.preview or report) and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     if args.check_model:
         try:
@@ -478,6 +524,11 @@ def main():
     try:
         logs = Path(os.getenv("JSIG_LOG_DIR") or default).resolve()
         require(not logs.is_relative_to(ROOT), "logs must be outside checkout")
+        if args.backlog:
+            import backlog
+
+            print(backlog.render(backlog.scan(ROOT, logs, clean(ROOT))))
+            return 0
         if args.quality_report:
             import reporting
 
