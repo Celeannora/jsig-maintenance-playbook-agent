@@ -233,6 +233,10 @@ Only for a genuine authoring blocker (not a runtime record check), return
 {{"steps":[],"unresolved_dependencies":[{{"description":"...","impact":"...","resolution":"..."}}]}}."""
 
 
+class AuthorFormat(ValueError):
+    """The author must repair the response schema, not the procedure."""
+
+
 def _unique(pairs):
     if len(dict(pairs)) != len(pairs):
         raise ValueError("Duplicate JSON key")
@@ -240,7 +244,9 @@ def _unique(pairs):
 
 
 def _validate_steps(task, steps):
-    if not isinstance(steps, list) or not 4 <= len(steps) <= 8:
+    if not isinstance(steps, list):
+        raise AuthorFormat("Expected an array of steps")
+    if not 4 <= len(steps) <= 8:
         raise ValueError("Supply four to eight complete steps")
     n = _number(task)
     required = criteria(task)
@@ -250,17 +256,19 @@ def _validate_steps(task, steps):
     actions = []
     for i, step in enumerate(steps, 1):
         if not isinstance(step, dict) or set(step) != {*FIELDS, "criteria", "source_ids"}:
-            raise ValueError(f"Step {i}: expected four prose fields, criteria and source_ids")
+            raise AuthorFormat(f"Step {i}: expected four prose fields, criteria and source_ids")
         for key, allowed in (("criteria", required), ("source_ids", source_ids)):
             ids = step[key]
             if (not isinstance(ids, list) or not ids or
                     not all(isinstance(x, str) and x in allowed for x in ids) or len(set(ids)) != len(ids)):
-                raise ValueError(f"Step {i}: invalid {key}; use unique IDs from {list(allowed)}")
+                raise AuthorFormat(f"Step {i}: invalid {key}; use unique IDs from {sorted(allowed)}")
         used.update(step["source_ids"])
         for key in FIELDS:
             value = step[key]
             minimum = 35 if key == "action" else 15
-            if (not isinstance(value, str) or len(value.strip()) < minimum or len(value) > 600
+            if not isinstance(value, str):
+                raise AuthorFormat(f"Step {i} {key}: expected a string")
+            if (len(value.strip()) < minimum or len(value) > 600
                     or not re.fullmatch(r"[A-Za-z][A-Za-z ,.'’():;/&+-]*", value)):
                 raise ValueError(f"Step {i} {key}: use {minimum}-600 plain English characters, no digits or markup")
         body = " ".join(step[k] for k in FIELDS).lower()
@@ -294,16 +302,19 @@ def _validate_steps(task, steps):
 
 def _steps(response, task):
     fenced = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n```\s*", response, re.S)
-    data = json.loads(fenced[1] if fenced else response, object_pairs_hook=_unique)
+    try:
+        data = json.loads(fenced[1] if fenced else response, object_pairs_hook=_unique)
+    except (ValueError, RecursionError) as exc:
+        raise AuthorFormat("Return one JSON object with unique keys") from exc
     if (not isinstance(data, dict) or set(data) != {"steps", "unresolved_dependencies"}
             or not isinstance(data["steps"], list) or not isinstance(data["unresolved_dependencies"], list)):
-        raise ValueError("Expected steps and unresolved_dependencies arrays only")
+        raise AuthorFormat("Expected steps and unresolved_dependencies arrays only")
     pending = data["unresolved_dependencies"]
     for dep in pending:
         if (not isinstance(dep, dict) or set(dep) != {"description", "impact", "resolution"}
                 or not all(isinstance(v, str) and 8 <= len(v.strip()) <= 600 and v.isprintable()
                            for v in dep.values())):
-            raise ValueError("Describe each dependency, impact and resolution in concrete terms")
+            raise AuthorFormat("Describe each dependency, impact and resolution in concrete terms")
     if pending:
         raise quality.Defer("; ".join(f"{d['description']} Impact: {d['impact']} Resolution: {d['resolution']}"
                                       for d in pending))

@@ -202,6 +202,27 @@ class WorkerTests(unittest.TestCase):
             with self.subTest(omitted=omitted), self.assertRaisesRegex(ValueError, "C[45]"):
                 worker._steps(VALID.replace(omitted, "other"), self.task)
 
+    def test_author_schema_is_distinct_from_content_and_queue(self):
+        for response in ("not JSON", "{}", '{"steps": [], "steps": [], "unresolved_dependencies": []}',
+                         '{"steps": {}, "unresolved_dependencies": []}',
+                         '{"steps": [], "unresolved_dependencies": [{}]}',
+                         VALID.replace('"action":', '"extra":'),
+                         VALID.replace('"action":', '"action": null, "action":'),
+                         VALID.replace('["C1"]', '"C1"'), VALID.replace("S2", "S9")):
+            with self.subTest(prefix=response[:30]), self.assertRaises(worker.AuthorFormat):
+                worker._steps(response, self.task)
+        data = json.loads(VALID)
+        data["steps"][0]["action"] = None
+        with self.assertRaises(worker.AuthorFormat):
+            worker._steps(json.dumps(data), self.task)
+        with self.assertRaises(ValueError) as content:
+            worker._steps(VALID.replace("partial", "incomplete"), self.task)
+        self.assertNotIsInstance(content.exception, worker.AuthorFormat)
+        (self.root / worker.QUEUE).write_text('{"tasks":[],"tasks":[]}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key") as queue:
+            worker._queue(self.root)
+        self.assertNotIsInstance(queue.exception, worker.AuthorFormat)
+
     def test_blocked_and_excluded(self):
         self.assertIsNone(worker.select_task(self.root, set(worker.IDS)))
         queue = self.root / worker.QUEUE
