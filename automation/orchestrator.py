@@ -1,0 +1,287 @@
+"""Run one reviewed queue item. Only this process can stage, commit and push."""
+
+import argparse
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BRANCH = "agent/continuous-improvement"
+REF = "refs/heads/" + BRANCH
+REPO = "Celeannora/jsig-maintenance-playbook-agent"
+ORIGINS = {prefix + REPO + suffix for prefix in (
+    "https://github.com/", "git@github.com:", "ssh://git@github.com/"
+) for suffix in ("", ".git")}
+GATES = [
+    ("check_manifest.py", "--strict"), ("check_links.py",),
+    ("check_cadence.py",), ("card_registry.py", "--check")
+]
+RUNLOG = "AUTONOMY-RUNLOG.md"
+
+
+class CommandFailed(RuntimeError):
+    """A subprocess exited nonzero, as opposed to a content validation error."""
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+@contextmanager
+def lock(path):
+    """Kernel releases lock on exit (including a crashed scheduler)."""
+    with path.open("a+b") as handle:
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("runner lock unavailable") from exc
+        yield
+
+
+def command(cwd, *args, prompt=None, timeout=90):
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never",
+               PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    with subprocess.Popen(
+        args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, start_new_session=os.name != "nt"
+    ) as proc:
+        try:
+            out, err = proc.communicate(prompt.encode() if prompt else b"", timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                try:
+                    subprocess.run(["taskkill.exe", "/PID", str(proc.pid), "/T", "/F"],
+                                   capture_output=True, timeout=15, check=True)
+                finally:
+                    proc.kill()
+            else:
+                os.killpg(proc.pid, signal.SIGKILL)
+            raise TimeoutError(f"{Path(args[0]).name} timed out after {timeout}s") from None
+    if proc.returncode:
+        # Do not copy provider diagnostics or the model response to the log.
+        detail = "" if prompt else (out + err).decode(errors="replace")[-2000:]
+        raise CommandFailed(f"{Path(args[0]).name} exit {proc.returncode}: {detail}")
+    return out.decode().rstrip("\r\n")
+
+
+def git(root, *args):
+    return command(root, "git", *args)
+
+
+def clean(root):
+    require(Path(git(root, "rev-parse", "--show-toplevel")).resolve() == root,
+            "not the checkout root")
+    require(not git(root, "status", "--porcelain", "-uall", "--ignore-submodules=none"),
+            "dirty checkout")
+    return git(root, "rev-parse", "HEAD")
+
+
+def preflight(root):
+    head = clean(root)
+    require(git(root, "symbolic-ref", "HEAD") == REF, "wrong branch")
+    git_dir = Path(git(root, "rev-parse", "--absolute-git-dir"))
+    require(not any((git_dir / name).exists() for name in (
+        "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-apply",
+        "rebase-merge", "sequencer", "BISECT_START")), "Git operation in progress")
+    require(git(root, "config", "--get", f"branch.{BRANCH}.remote") == "origin" and
+            git(root, "config", "--get", f"branch.{BRANCH}.merge") == REF and
+            git(root, "rev-parse", "--symbolic-full-name", "@{u}") ==
+            "refs/remotes/origin/" + BRANCH, "wrong upstream")
+    for opts in ((), ("--push",)):
+        require(git(root, "remote", "get-url", *opts, "--all", "origin") in ORIGINS,
+                "unexpected origin URL")
+    return head
+
+
+def remote_head(root):
+    sha, ref = git(root, "ls-remote", "--exit-code", "--refs", "origin", REF).split()
+    require(ref == REF, "unexpected remote ref")
+    return sha
+
+
+def sync(root, log):
+    before = preflight(root)
+    git(root, "fetch", "--no-tags", "origin", REF)
+    tip = git(root, "rev-parse", "FETCH_HEAD")
+    require(remote_head(root) == tip and preflight(root) == before, "sync race")
+    require(git(root, "merge-base", before, tip) == before, "local branch ahead or diverged")
+    git(root, "merge", "--ff-only", tip)
+    require(preflight(root) == tip, "sync failed")
+    log("synced", before=before, base=tip)
+    # Do not mix an old runner with a newly fetched worker.
+    require(not git(root, "diff", "--name-only", before, tip, "--", "automation/*.py"),
+            "runner updated; restart with the new version")
+    return tip
+
+
+def gates(root, log, phase):
+    for script, *flags in GATES:
+        log("gate_start", phase=phase, script=script, flags=flags)
+        out = command(root, sys.executable, "-B", "-X", "utf8",
+                      "execution-plan/tools/" + script, *flags, timeout=180)
+        log("gate_pass", phase=phase, script=script, output=out[-1000:])
+
+
+def model(prompt, logs):
+    roaming = os.getenv("APPDATA") or r"C:\Users\Administrator\AppData\Roaming"
+    pi = Path(os.getenv("JSIG_PI_CMD") or Path(roaming) / "npm/pi.cmd")
+    require(pi.is_absolute() and pi.is_file(), "pi launcher missing; set JSIG_PI_CMD")
+    args = [str(pi), "--print", "--no-session", "--no-tools", "--no-extensions",
+            "--no-skills", "--no-context-files", "--no-prompt-templates", "--no-themes"]
+    chosen = os.getenv("JSIG_PI_MODEL")
+    if chosen:
+        require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_./:@+-]*", chosen), "invalid model")
+        args.extend(["--model", chosen])
+    with tempfile.TemporaryDirectory(dir=logs) as cwd:
+        return command(cwd, *args, prompt=prompt, timeout=900)
+
+
+@contextmanager
+def detached(root, logs, base):
+    with tempfile.TemporaryDirectory(dir=logs) as temp:
+        work = Path(temp) / "work"
+        git(root, "worktree", "add", "--detach", str(work), base)
+        try:
+            require(clean(work) == base, "unexpected worktree base")
+            yield work
+        finally:
+            git(root, "worktree", "remove", "--force", str(work))
+
+
+def prepare(work, worker, task, answer, log):
+    allowed = worker.apply_response(work, task, answer)
+    require(allowed and RUNLOG not in allowed, "invalid worker scope")
+    worker.verify_result(work, task)
+    path = work / RUNLOG
+    raw = path.read_bytes()
+    newline = "\r\n" if b"\r\n" in raw else "\n"
+    content = raw.decode().replace("\r\n", "\n")
+    header, sep, history = content.partition("\n---\n")
+    require(sep, "runlog separator missing")
+    entry = (f"\n## {now()} — {task['id']} grounded Draft\n\n"
+             "- Card and queue updated. See external run evidence for verification and delivery.\n")
+    path.write_text(header + sep + entry + history, encoding="utf-8", newline=newline)
+    paths = sorted(allowed | {RUNLOG})
+    git(work, "--literal-pathspecs", "add", "--", *paths)
+    staged = git(work, "diff", "--cached", "--no-renames", "--name-only", "-z")
+    require(set(staged.rstrip("\0").split("\0")) == set(paths), "staged scope mismatch")
+    tree = git(work, "write-tree")
+    try:
+        git(work, "diff", "--cached", "--check")
+        gates(work, log, "candidate")
+    except CommandFailed as exc:
+        raise ValueError(f"candidate rejected: {exc}") from exc
+    require(git(work, "write-tree") == tree and not git(work, "diff", "--name-only")
+            and not git(work, "ls-files", "--others", "--exclude-standard"),
+            "unexpected changes after validation")
+    log("verified", paths=paths, tree=tree)
+    return tree
+
+
+def ship(root, work, base, tree, task, log):
+    require(preflight(root) == base == remote_head(root), "branch moved before commit")
+    git(work, "commit", "-m", f"autonomy: {task['id']} grounded Draft")
+    sha = clean(work)
+    require(git(work, "rev-parse", "HEAD^{tree}") == tree and
+            git(work, "show", "-s", "--format=%P") == base, "unexpected commit")
+    log("committed", sha=sha)
+    require(preflight(root) == base == remote_head(root), "branch moved before push")
+    git(work, "push", "--no-follow-tags", "--recurse-submodules=no", "origin", f"{sha}:{REF}")
+    require(remote_head(root) == sha, "remote delivery unconfirmed")
+    log("pushed", sha=sha, ref=REF)
+    require(preflight(root) == base, "original checkout moved after push")
+    git(root, "merge", "--ff-only", sha)
+    require(preflight(root) == sha, "local sync failed after push")
+    log("complete", sha=sha)
+
+
+def cycle(root, logs, dry, log):
+    base = clean(root) if dry else sync(root, log)
+    import worker
+
+    gates(root, log, "baseline")
+    require(clean(root) == base, "baseline changed checkout")
+    state = logs / "quarantine.json"
+    blocked = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+    require(isinstance(blocked, dict), "invalid quarantine")
+    log("excluded", ids=sorted(blocked))
+    task = worker.select_task(root, set(blocked))
+    if task is None:
+        log("no_work", base=base)
+        return
+    item = task["id"]
+    require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
+    log("selected", task=item, base=base)
+    if dry:
+        log("dry_run_complete")
+        return
+    feedback = ""
+    for attempt in (1, 2):
+        with detached(root, logs, base) as work:
+            log("attempt", task=item, number=attempt,
+                model=os.getenv("JSIG_PI_MODEL") or "current profile")
+            # Infrastructure failures must not drain the queue during an outage.
+            answer = model(worker.build_prompt(work, task, feedback), logs)
+            require(answer.strip(), "empty model response")
+            try:
+                tree = prepare(work, worker, task, answer, log)
+            except CommandFailed:
+                raise
+            except (ValueError, RuntimeError, KeyError, TypeError, AssertionError) as exc:
+                feedback = str(exc)[:1000]
+                log("rejected", task=item, reason=feedback)
+                continue
+            ship(root, work, base, tree, task, log)
+            return
+    blocked[item] = {"time": now(), "base": base, "reason": feedback}
+    tmp = state.with_suffix(".tmp")
+    tmp.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(state)
+    raise RuntimeError(f"{item} quarantined after two failures")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
+    args = parser.parse_args()
+    default = Path(r"C:\Projects\jsig-agent-logs") if os.name == "nt" else ROOT.parent / "jsig-agent-logs"
+    logs = Path(os.getenv("JSIG_LOG_DIR") or default).resolve()
+    require(not logs.is_relative_to(ROOT), "logs must be outside checkout")
+    logs.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+    with (logs / f"run-{stamp}-{os.getpid()}.log").open("x", encoding="utf-8") as out:
+        def log(event, **fields):
+            line = json.dumps(dict(time=now(), event=event, **fields))
+            print(line, file=out, flush=True)
+            print(line, flush=True)
+
+        log("start", dry_run=args.dry_run)
+        try:
+            with lock(logs / "runner.lock"):
+                cycle(ROOT, logs, args.dry_run, log)
+        except Exception as exc:
+            log("failed", error=type(exc).__name__, reason=str(exc)[:2000])
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

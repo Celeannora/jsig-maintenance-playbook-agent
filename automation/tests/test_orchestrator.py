@@ -1,0 +1,171 @@
+"""Offline integration tests: disposable Git repos, stand-in gates and worker."""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import orchestrator as runner
+
+
+def apply(root, task, answer):
+    if answer == "bad":
+        raise ValueError("bad answer")
+    (root / "card").write_text(answer)
+    if answer == "extra":
+        (root / "unapproved").touch()
+    return {"card"}
+
+
+class TestCycle(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        parent = Path(tmp.name).resolve()
+        self.root = parent / "scheduled checkout"
+        self.logs = parent / "logs"
+        bare = parent / "origin.git"
+        self.logs.mkdir()
+        self.root.mkdir()
+        runner.git(parent, "init", "--bare", str(bare))
+        self.git("init", "-b", runner.BRANCH)
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.org")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.autocrlf", "true")
+        self.git("remote", "add", "origin", bare.as_posix())
+        tools = self.root / "execution-plan/tools"
+        tools.mkdir(parents=True)
+        for script, *flags in runner.GATES:
+            (tools / script).write_text(
+                f"import sys, pathlib\nassert sys.argv[1:] == {flags!r}\n"
+                "assert pathlib.Path('card').read_text() != 'broken'\n"
+            )
+        (self.root / runner.RUNLOG).write_text("# History\n\n---\n\n## old\n")
+        (self.root / "card").write_text("base")
+        self.git("add", ".")
+        self.git("commit", "-m", "fixture")
+        self.git("push", "-u", "origin", runner.BRANCH)
+        self.base = runner.clean(self.root)
+        self.worker = Mock()
+        self.worker.select_task.return_value = {"id": "MRC-NET-003"}
+        self.worker.apply_response.side_effect = apply
+        self.worker.build_prompt.return_value = "test"
+        self.model = Mock(return_value="ok")
+        self.log = Mock()
+        for change in (
+            patch.dict(sys.modules, worker=self.worker),
+            patch.object(runner, "ORIGINS", {bare.as_posix()}),
+            patch.object(runner, "model", self.model),
+        ):
+            change.start()
+            self.addCleanup(change.stop)
+
+    def git(self, *args):
+        return runner.git(self.root, *args)
+
+    def cycle(self, dry=False):
+        runner.cycle(self.root, self.logs, dry, self.log)
+
+    def unchanged(self):
+        self.assertEqual(self.base, runner.clean(self.root))
+        self.assertEqual(self.base, runner.remote_head(self.root))
+        self.assertEqual(1, len(self.git("worktree", "list").splitlines()))
+
+    def test_retry_then_ship(self):
+        self.model.side_effect = ["bad", "ok"]
+        self.cycle()
+        self.assertEqual(2, self.model.call_count)
+        self.assertEqual("bad answer", self.worker.build_prompt.call_args.args[-1])
+        self.assertEqual(self.base, self.git("rev-parse", "HEAD^"))
+        self.assertEqual(runner.clean(self.root), runner.remote_head(self.root))
+        self.assertEqual("ok", (self.root / "card").read_text())
+        self.assertIn("MRC-NET-003", (self.root / runner.RUNLOG).read_text())
+        self.assertIn(b"\r\n## old", (self.root / runner.RUNLOG).read_bytes())
+
+    def test_provider_outage_does_not_quarantine(self):
+        self.model.side_effect = runner.CommandFailed("offline")
+        with self.assertRaisesRegex(RuntimeError, "offline"):
+            self.cycle()
+        self.assertFalse((self.logs / "quarantine.json").exists())
+        self.unchanged()
+
+    def test_gate_and_scope_rejections_quarantine_then_skip(self):
+        self.model.side_effect = ["broken", "extra"]
+        with self.assertRaisesRegex(RuntimeError, "quarantined"):
+            self.cycle()
+        self.unchanged()
+        state = json.loads((self.logs / "quarantine.json").read_text())
+        self.assertIn("unexpected changes", state["MRC-NET-003"]["reason"])
+        self.worker.select_task.return_value = None
+        self.cycle()
+        self.worker.select_task.assert_called_with(self.root, {"MRC-NET-003"})
+        self.assertEqual(2, self.model.call_count)
+        self.unchanged()
+
+    def test_offline_and_no_work(self):
+        with patch.object(runner, "sync", side_effect=AssertionError):
+            self.cycle(dry=True)
+        self.worker.select_task.return_value = None
+        self.cycle()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_reject_dirty_wrong_branch_and_different_push_url(self):
+        extra = self.root / "dirty"
+        extra.touch()
+        with self.assertRaisesRegex(RuntimeError, "dirty"):
+            self.cycle()
+        extra.unlink()
+        self.git("checkout", "-b", "other")
+        with self.assertRaisesRegex(RuntimeError, "branch"):
+            self.cycle()
+        self.git("checkout", runner.BRANCH)
+        self.git("remote", "set-url", "--push", "origin", "other.git")
+        with self.assertRaisesRegex(RuntimeError, "URL"):
+            self.cycle()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_reject_local_ahead(self):
+        self.git("commit", "--allow-empty", "-m", "not for publication")
+        with self.assertRaises(RuntimeError):
+            self.cycle()
+        self.model.assert_not_called()
+        self.assertEqual(self.base, runner.remote_head(self.root))
+
+    def test_remote_race(self):
+        with patch.object(runner, "remote_head", side_effect=[self.base, "other"]):
+            with self.assertRaisesRegex(RuntimeError, "branch moved"):
+                self.cycle()
+        self.unchanged()
+
+    def test_lock(self):
+        path = self.logs / "runner.lock"
+        with runner.lock(path), self.assertRaisesRegex(RuntimeError, "lock"):
+            with runner.lock(path):
+                self.fail("overlap")
+
+
+class TestProcess(unittest.TestCase):
+    def test_model_uses_stdin_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pi = Path(tmp).resolve() / "pi.cmd"
+            pi.touch()
+            with patch.dict(os.environ, JSIG_PI_CMD=str(pi), JSIG_PI_MODEL="provider/model"), \
+                    patch.object(runner, "command") as cmd:
+                runner.model("text & echo %PATH%", Path(tmp))
+            self.assertEqual("text & echo %PATH%", cmd.call_args.kwargs["prompt"])
+            self.assertNotIn("text & echo %PATH%", cmd.call_args.args)
+            for flag in ("--print", "--no-tools", "--no-extensions", "--no-session",
+                         "--no-skills", "--no-context-files", "provider/model"):
+                self.assertIn(flag, cmd.call_args.args)
+
+    def test_timeout(self):
+        with self.assertRaisesRegex(TimeoutError, "timed out"):
+            runner.command(Path.cwd(), sys.executable, "-c", "import time; time.sleep(30)",
+                           timeout=0.1)
