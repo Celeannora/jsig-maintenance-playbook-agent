@@ -34,6 +34,7 @@ from pathlib import Path
 import sys
 home = Path(__file__).parent
 assert {'--print', '--no-session', '--no-tools', '--no-extensions'} <= set(sys.argv)
+assert sys.argv[sys.argv.index('--mode')+1] == 'json'
 assert sys.argv[sys.argv.index('--provider')+1] == 'Strata'
 selected = sys.argv[sys.argv.index('--model')+1]
 agent = Path(os.environ['PI_CODING_AGENT_DIR']).resolve()
@@ -63,13 +64,25 @@ assert 'MRC-NET-003' in prompt or 'Read-only planning review:' in prompt
 role = ('judge' if prompt.startswith('Independent critic:') else
         'repair' if prompt.startswith('Targeted repair.') else
         'project' if 'Read-only planning review:' in prompt else 'author')
-with (home / 'calls').open('a') as stream:
+history = home / 'calls'
+prior = history.read_text().splitlines() if history.exists() else []
+with history.open('a') as stream:
     print(role, file=stream)
+reply = (home / 'reply').read_text(encoding='utf-8')
 if role == 'judge':
-    assert json.dumps((home / 'reply').read_text(encoding='utf-8')) in prompt
-    print((home / 'verdict').read_text(encoding='utf-8'))
-else:
-    print((home / 'reply').read_text(encoding='utf-8'))
+    assert json.dumps(reply) in prompt
+    reply = (home / 'verdict').read_text(encoding='utf-8')
+    if (home / 'malformed-once').exists() and role not in prior:
+        reply = 'not a critic verdict'
+# Even valid-looking JSON must not be accepted after a token limit.
+limited = (home / 'truncate-once').exists() and not prior
+message = {'role': 'assistant', 'provider': 'Strata', 'model': selected,
+           'content': [{'type': 'text', 'text': reply}],
+           'stopReason': 'length' if limited else 'stop',
+           'usage': {'input': 100, 'output': 50, 'totalTokens': 150}}
+print(json.dumps({'type': 'agent_start'}))
+print(json.dumps({'type': 'message_end', 'message': message}))
+print(json.dumps({'type': 'agent_end', 'messages': [message]}))
 """
 
 
@@ -128,7 +141,8 @@ class PipelineTest(unittest.TestCase):
         self.logs.mkdir()
         # Leave just one eligible card, even if more Drafts have shipped since.
         (self.logs / "quarantine.json").write_text(json.dumps({
-            task["id"]: {} for task in tasks if task["id"] != ITEM
+            task["id"]: {"time": "2026-12-23T10:00:00+00:00", "base": "a" * 40,
+                         "reason": "fixture"} for task in tasks if task["id"] != ITEM
         }), encoding="utf-8")
         if any(task["status"] == "done" for task in tasks):
             import review
@@ -245,16 +259,90 @@ class PipelineTest(unittest.TestCase):
         self.assertNotIn(action, diagnostics)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
 
+    def approved_preview(self):
+        (self.base / "reply").write_text(VALID, encoding="utf-8")
+        result = self.invoke(sys.executable, "-B", "automation/orchestrator.py", "--preview")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        log, = self.logs.glob("run-*.log")
+        events = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+        tree, = [event["tree"] for event in events if event["event"] == "preview_complete"]
+        self.assertNotEqual(tree, self.git("rev-parse", "HEAD^{tree}"))
+        self.assertEqual(len(self.server.requests), 2)
+        return tree
+
+    def promote(self, expected_exit):
+        head = self.git("rev-parse", "HEAD")
+        state = self.logs / "quarantine.json"
+        before = state.read_bytes()
+        result = self.invoke(sys.executable, "-B", "-c", LAUNCH, "--promote-preview",
+                             self.origin.as_uri())
+        self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+        self.assertEqual(len(self.server.requests), 2)
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge"])
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
+        self.assertEqual(self.git("rev-parse", "HEAD"),
+                         self.git("rev-parse", BRANCH, cwd=self.origin))
+        if expected_exit:
+            self.assertEqual(self.git("rev-parse", "HEAD"), head)
+            self.assertEqual(state.read_bytes(), before)
+            self.assertNotIn('"event": "committed"', result.stdout)
+        return result.stdout
+
+    def test_promote_approved_exact_tree_without_inference(self):
+        tree = self.approved_preview()
+        output = self.promote(0)
+        self.assertIn('"event": "preview_replayed"', output)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), tree)
+        self.assertFalse((self.logs / "approved-preview.json").exists())
+
+    def test_promote_refuses_wrong_task(self):
+        self.approved_preview()
+        state = self.logs / "quarantine.json"
+        blocked = json.loads(state.read_text(encoding="utf-8"))
+        blocked[ITEM] = blocked.pop("MRC-NET-004")
+        state.write_text(json.dumps(blocked), encoding="utf-8")
+        self.promote(1)
+
+    def test_promote_refuses_stale_base_even_with_identical_tree(self):
+        self.approved_preview()
+        self.git("commit", "--allow-empty", "-m", "Advance disposable checkout")
+        self.git("fetch", self.repo.as_uri(), f"HEAD:refs/heads/{BRANCH}", cwd=self.origin)
+        self.git("fetch", "origin")
+        self.promote(1)
+
+    def test_truncated_author_retries_before_review(self):
+        self.server.replies.insert(0, self.server.replies[0])
+        (self.base / "truncate-once").touch()
+        rows = self.cycle(VALID, 0)
+        self.assertEqual((self.base / "calls").read_text().splitlines(),
+                         ["author", "author", "judge"])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q4, MUSE])
+        self.assertEqual(sum(r["event"] == "verified" for r in rows), 1)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
+        self.assertNotIn(ITEM, json.loads((self.logs / "quarantine.json").read_text()))
+
+    def test_malformed_critic_retries_same_candidate(self):
+        self.server.replies.extend(self.server.replies[:1])
+        (self.base / "malformed-once").touch()
+        rows = self.cycle(VALID, 0)
+        self.assertEqual((self.base / "calls").read_text().splitlines(),
+                         ["author", "judge", "judge"])
+        self.assertEqual(sum(r["event"] == "verified" for r in rows), 1)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
+        self.assertNotIn(ITEM, json.loads((self.logs / "quarantine.json").read_text()))
+
     def test_bad_review_never_publishes(self):
         self.server.replies *= 2
         (self.base / "verdict").write_text('{"decision":"ACCEPT"}', encoding="utf-8")
         rows = self.cycle(VALID, 1)
         self.assertEqual((self.base / "calls").read_text().splitlines(),
-                         ["author", "judge", "repair", "judge"])
+                         ["author", "judge", "judge", "judge"])
         self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE, Q4, MUSE])
         self.assertNotIn("committed", {r["event"] for r in rows})
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
-        self.assertIn(ITEM, json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8")))
+        self.assertNotIn(ITEM, json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8")))
 
     def test_author_deferral_never_retries_or_publishes(self):
         dependency = {"description": "The controlling project policy is unavailable.",
@@ -296,11 +384,12 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
 
     def test_invalid_response(self):
+        self.server.replies.extend(self.server.replies[:1])
         rows = self.cycle("not a JSON response", 1)
-        self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, MUSE])
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE])
-        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "repair"])
-        self.assertEqual(sum(r["event"] == "rejected" for r in rows), 2)
+        self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, MUSE, Q4])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE, Q4])
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "repair", "repair"])
+        self.assertEqual(sum(r["event"] == "rejected" for r in rows), 3)
         self.assertEqual(rows[-1]["event"], "failed")
         self.assertNotIn("committed", {r["event"] for r in rows})
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
