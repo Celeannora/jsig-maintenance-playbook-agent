@@ -61,10 +61,12 @@ def interleave(*groups):
 # Exact reviewed source paths, not a recursive search for executable files.
 CODE = interleave(
     ["automation/" + p + ".py" for p in
-     "orchestrator worker review quality operations inference preview_store strata".split()],
+     ("orchestrator worker review quality operations inference preview_store strata "
+      "backlog implementation change_critic code_repairs report_repairs").split()],
     ["automation/tests/test_" + p + ".py" for p in
      ("orchestrator worker review quality pipeline tooling handbook crosswalk inference operations "
-      "preview_store registry strata reporting").split()],
+      "preview_store registry strata reporting backlog implementation change_critic "
+      "code_repairs report_repairs").split()],
     ["execution-plan/tools/" + p + ".py" for p in
      ("card_registry check_links check_cadence check_manifest start_here build_mrc_cards "
       "build_control_language_crosswalk build_control_title_index build_mrc_control_action_matrix "

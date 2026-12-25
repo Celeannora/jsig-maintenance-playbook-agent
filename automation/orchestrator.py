@@ -253,6 +253,7 @@ def stage(work, allowed, log, verify=None):
         raise ValueError("staged scope mismatch")
     tree = git(work, "write-tree")
     if verify:
+        check_candidate(work, tree)
         verify(tree)
         check_candidate(work, tree)
     try:
