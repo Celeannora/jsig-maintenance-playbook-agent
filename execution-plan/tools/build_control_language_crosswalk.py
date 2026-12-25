@@ -3,7 +3,7 @@
 build_control_language_crosswalk.py
 
 Generates execution-plan/CONTROL-LANGUAGE-CROSSWALK.md: for every distinct
-Control ID cited anywhere in MAINTENANCE-PLAN.md's 110-task Master Calendar,
+Control ID cited anywhere in MAINTENANCE-PLAN.md's Master Calendar,
 resolves the real verbatim JSIG control title from
 execution-plan/tools/data/control_title_index.json (built by
 build_control_title_index.py from the full verbatim family extractions) and
@@ -72,7 +72,7 @@ def main():
     lines.append(
         "Auto-generated reconciliation report: resolves every Control ID cited in "
         "[MAINTENANCE-PLAN.md Section 4](../MAINTENANCE-PLAN.md#4-master-consolidated-calendar) "
-        "(the 110-task Master Calendar) against the real verbatim JSIG control titles now "
+        f"(the {len(rows)}-task Master Calendar) against the real verbatim JSIG control titles now "
         "available in `reference/JSIG-source/chapter-3-*-family.md` "
         "(see [EXTRACTION-LOG.md](../reference/JSIG-source/EXTRACTION-LOG.md)). "
         "**This report does not modify the Master Calendar, RACI-MATRIX.md, or "

@@ -33,7 +33,7 @@ The available JSIG snippets confirm SC-28 as one of three non-tailorable control
 | [SC-19](#sc-19) | Voice Over Internet Protocol | 267 | MODERATE, HIGH |
 | [SC-20](#sc-20) | Secure Name / Address Resolution Service (Authoritative Source) | 268 | LOW, MODERATE, HIGH |
 | [SC-21](#sc-21) | Secure Name / Address Resolution Service (Recursive Or Caching Resolver) | 268 | LOW, MODERATE, HIGH |
-| [SC-22](#sc-22) | Session Authenticity | 269 | LOW, MODERATE, HIGH |
+| [SC-22](#sc-22) | Architecture and Provisioning for Name/Address Resolution Service | 269 | LOW, MODERATE, HIGH |
 | [SC-23](#sc-23) | Session Authenticity | 269 | MODERATE, HIGH |
 | [SC-24](#sc-24) | Fail In Known State | 270 | HIGH |
 | [SC-25](#sc-25) | Thin Nodes | 270 | Listed in NIST XML; no baseline-impact data |
@@ -682,7 +682,9 @@ The available JSIG snippets confirm SC-28 as one of three non-tailorable control
 
 <a id="sc-22"></a>
 
-### SC-22 — Session Authenticity
+### SC-22 — Architecture and Provisioning for Name/Address Resolution Service
+
+Title verified against the [JSIG SC family extraction](../../JSIG-source/chapter-3-SC-family.md). The statement and baselines below remain NIST proxies, not JSIG tailoring.
 
 - **JSIG TOC page:** 269 [JSIG PDF](https://www.dcsa.mil/portals/91/documents/ctp/nao/JSIG_2016April11_Final_(53Rev4).pdf)
 - **NIST family:** System And Communications Protection [NIST SP 800-53 Rev. 4 XML](https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r4/800-53-rev4-controls.xml)
@@ -1197,4 +1199,3 @@ The available JSIG snippets confirm SC-28 as one of three non-tailorable control
 **Control enhancements:** None listed in the NIST XML for this control. [NIST SP 800-53 Rev. 4 XML](https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r4/800-53-rev4-controls.xml)
 
 ---
-
