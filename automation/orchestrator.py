@@ -61,9 +61,11 @@ def lock(path):
         yield
 
 
-def command(cwd, *args, prompt=None, timeout=90):
+def command(cwd, *args, prompt=None, timeout=90, child_env=None):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never",
                PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    if child_env:
+        env.update(child_env)
     with subprocess.Popen(
         args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, start_new_session=os.name != "nt"
@@ -82,7 +84,7 @@ def command(cwd, *args, prompt=None, timeout=90):
             raise TimeoutError(f"{Path(args[0]).name} timed out after {timeout}s") from None
     if proc.returncode:
         # Do not copy provider diagnostics or the model response to the log.
-        detail = "" if prompt else (out + err).decode(errors="replace")[-2000:]
+        detail = "" if prompt is not None or child_env else (out + err).decode(errors="replace")[-2000:]
         raise CommandFailed(f"{Path(args[0]).name} exit {proc.returncode}: {detail}")
     return out.decode().rstrip("\r\n")
 
@@ -151,11 +153,18 @@ def model(prompt, logs, log):
     require(pi.is_absolute() and pi.is_file(), "pi launcher missing; set JSIG_PI_CMD")
     args = [str(pi), "--print", "--no-session", "--no-tools", "--no-extensions",
             "--no-skills", "--no-context-files", "--no-prompt-templates", "--no-themes"]
-    chosen = strata.resolve()
-    log("model_selected", provider="Strata", model=chosen)
-    args.extend(["--provider", "Strata", "--model", chosen])
-    with tempfile.TemporaryDirectory(dir=logs) as cwd:
-        return command(cwd, *args, prompt=prompt, timeout=600)
+    # Use a fresh profile for every author, critic, repair and advisory call.
+    # Never share state with the interactive agent or change the parent environment.
+    with tempfile.TemporaryDirectory(dir=logs) as temp:
+        directory = Path(temp).resolve()
+        cwd, agent = directory / "work", directory / "agent"
+        cwd.mkdir()
+        agent.mkdir()
+        chosen, child_env = strata.profile(agent)
+        log("model_selected", provider="Strata", model=chosen)
+        args.extend(["--provider", "Strata", "--model", chosen])
+        return command(cwd, *args, prompt=prompt, timeout=600,
+                       child_env={**child_env, "PI_CODING_AGENT_DIR": str(agent)})
 
 
 @contextmanager
@@ -362,7 +371,7 @@ def main():
     parser.add_argument("--preview", action="store_true",
                         help="draft and judge the next card in isolation; show gate-checked diff")
     parser.add_argument("--check-model", action="store_true",
-                        help="check Pi registration against Strata metadata without inference")
+                        help="identify the loaded Strata model without inference")
     args = parser.parse_args()
     if args.preview and (args.dry_run or args.review_only or args.check_model):
         parser.error("--preview is standalone")

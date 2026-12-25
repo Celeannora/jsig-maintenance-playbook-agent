@@ -10,7 +10,7 @@ import unittest
 
 from test_worker import VALID, reset_revision, reset_stub
 from test_quality import approval
-from test_strata import Q4, Q8, fixture
+from test_strata import MUSE, Q4, fixture, row
 
 ROOT = Path(__file__).resolve().parents[2]
 BRANCH = "agent/continuous-improvement"
@@ -28,12 +28,34 @@ sys.exit(orchestrator.main())
 """
 
 FAKE = """
+import json
+import os
 from pathlib import Path
 import sys
 home = Path(__file__).parent
 assert {'--print', '--no-session', '--no-tools', '--no-extensions'} <= set(sys.argv)
 assert sys.argv[sys.argv.index('--provider')+1] == 'Strata'
 selected = sys.argv[sys.argv.index('--model')+1]
+agent = Path(os.environ['PI_CODING_AGENT_DIR']).resolve()
+assert agent.parent == Path.cwd().parent and agent != Path.cwd()
+assert agent.parent.parent == home / 'logs'
+assert not list(Path.cwd().iterdir())
+assert list(agent.iterdir()) == [agent / 'models.json']
+raw = (agent / 'models.json').read_text(encoding='utf-8')
+providers = json.loads(raw)['providers']
+assert list(providers) == ['Strata']
+provider = providers['Strata']
+assert [m['id'] for m in provider['models']] == [selected]
+assert provider['api'] == 'openai-completions'
+assert provider['apiKey'] == 'JSIG_STRATA_API_KEY'
+assert os.environ[provider['apiKey']] == 'fixture-only'
+assert 'fixture-only' not in raw and 'fixture-only' not in sys.argv
+with (home / 'profiles').open('a', encoding='utf-8') as stream:
+    print(agent, file=stream)
+if (home / 'fail-pi').exists():
+    print(os.environ[provider['apiKey']], file=sys.stderr)
+    print(raw)
+    sys.exit(1)
 with (home / 'models').open('a') as stream:
     print(selected, file=stream)
 prompt = sys.stdin.read()
@@ -44,7 +66,6 @@ role = ('judge' if prompt.startswith('Independent critic:') else
 with (home / 'calls').open('a') as stream:
     print(role, file=stream)
 if role == 'judge':
-    import json
     assert json.dumps((home / 'reply').read_text(encoding='utf-8')) in prompt
     print((home / 'verdict').read_text(encoding='utf-8'))
 else:
@@ -70,11 +91,18 @@ class PipelineTest(unittest.TestCase):
         self.origin = self.base / "origin.git"
         self.logs = self.base / "logs"
         self.server = fixture(self, self.base)
+        self.server.replies[1] = (200, {"data": [row(MUSE)]})
+        self.original = self.base / ".pi" / "agent"
+        (self.original / "settings.json").write_text('{"defaultModel":"interactive-only"}',
+                                                     encoding="utf-8")
+        self.global_files = self.profile_snapshot()
+        self.assertNotIn(MUSE.encode(), (self.original / "models.json").read_bytes())
         pi = self.base / ("pi.cmd" if os.name == "nt" else "pi")
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "JSIG_"))}
         self.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                         GIT_ALLOW_PROTOCOL="file", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
                         HOME=str(self.base), USERPROFILE=str(self.base),
+                        PI_CODING_AGENT_DIR=str(self.original),
                         JSIG_PI_CMD=str(pi), JSIG_LOG_DIR=str(self.logs))
         (self.base / "fake.py").write_text(FAKE, encoding="utf-8")
         if os.name == "nt":
@@ -114,9 +142,28 @@ class PipelineTest(unittest.TestCase):
         self.git("remote", "add", "-f", "origin", self.origin.as_uri())
         self.git("branch", "--set-upstream-to=origin/" + BRANCH)
 
+    def profile_snapshot(self):
+        return {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.original.iterdir()}
+
+    def tearDown(self):
+        self.assertEqual(self.global_files, self.profile_snapshot())
+        profiles = self.base / "profiles"
+        if profiles.exists():
+            paths = profiles.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(paths), len(set(paths)))
+            self.assertEqual(len(paths), len(self.server.requests))
+            for path in paths:
+                self.assertFalse(Path(path).parent.exists())
+        for log in self.logs.glob("run-*.log"):
+            diagnostics = log.read_text(encoding="utf-8")
+            for private in ("fixture-only", "JSIG_STRATA_API_KEY", "127.0.0.1"):
+                self.assertNotIn(private, diagnostics)
+
     def cycle(self, reply, expected_exit):
         (self.base / "reply").write_text(reply, encoding="utf-8")
         result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
+        for private in ("fixture-only", "JSIG_STRATA_API_KEY", "127.0.0.1"):
+            self.assertNotIn(private, result.stdout + result.stderr)
         self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
         log, = self.logs.glob("run-*.log")
         rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
@@ -164,7 +211,7 @@ class PipelineTest(unittest.TestCase):
         result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"event": "review_complete"', result.stdout)
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8, Q4])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE, Q4])
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual(self.git("rev-parse", BRANCH, cwd=self.origin), head)
         self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
@@ -186,7 +233,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual((self.logs / "quarantine.json").read_bytes(), blocked)
         self.assertFalse((self.logs / "review-state.json").exists())
         self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge"])
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE])
         changed = {line.split()[2][2:] for line in result.stdout.splitlines()
                    if line.startswith("diff --git ")}
         self.assertEqual(changed, {CARD, "AUTONOMY-RUNLOG.md", "automation/tasks.json"})
@@ -204,7 +251,7 @@ class PipelineTest(unittest.TestCase):
         rows = self.cycle(VALID, 1)
         self.assertEqual((self.base / "calls").read_text().splitlines(),
                          ["author", "judge", "repair", "judge"])
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8, Q4, Q8])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE, Q4, MUSE])
         self.assertNotIn("committed", {r["event"] for r in rows})
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
         self.assertIn(ITEM, json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8")))
@@ -238,10 +285,20 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
         self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
 
+    def test_failed_pi_discards_profile_and_diagnostics(self):
+        (self.base / "fail-pi").touch()
+        state = self.logs / "quarantine.json"
+        before = state.read_bytes()
+        rows = self.cycle(VALID, 1)
+        self.assertEqual(rows[-1]["error"], "CommandFailed")
+        self.assertTrue((self.base / "profiles").exists())
+        self.assertEqual(state.read_bytes(), before)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+
     def test_invalid_response(self):
         rows = self.cycle("not a JSON response", 1)
-        self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, Q8])
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
+        self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, MUSE])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE])
         self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "repair"])
         self.assertEqual(sum(r["event"] == "rejected" for r in rows), 2)
         self.assertEqual(rows[-1]["event"], "failed")

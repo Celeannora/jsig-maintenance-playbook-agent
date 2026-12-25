@@ -272,15 +272,59 @@ class TestProcess(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             pi = Path(tmp).resolve() / "pi.cmd"
             pi.touch()
-            with patch.dict(os.environ, JSIG_PI_CMD=str(pi)), \
-                    patch.object(runner.strata, "resolve", return_value="qwen4-test"), \
+            with patch.dict(os.environ, JSIG_PI_CMD=str(pi), PI_CODING_AGENT_DIR="original"), \
+                    patch.object(runner.strata, "profile", return_value=(
+                        "served-test", {"FIXTURE_TOKEN": "child-only"})) as profile, \
                     patch.object(runner, "command") as cmd:
                 runner.model("text & echo %PATH%", Path(tmp), Mock())
+                self.assertEqual(os.environ["PI_CODING_AGENT_DIR"], "original")
+            agent, = profile.call_args.args
+            self.assertEqual(cmd.call_args.kwargs["child_env"], {
+                "PI_CODING_AGENT_DIR": str(agent), "FIXTURE_TOKEN": "child-only"})
+            self.assertEqual(cmd.call_args.args[0].parent, agent.parent)
+            self.assertNotEqual(cmd.call_args.args[0], agent)
+            self.assertFalse(agent.parent.exists())
+            self.assertNotIn("child-only", cmd.call_args.args)
             self.assertEqual("text & echo %PATH%", cmd.call_args.kwargs["prompt"])
             self.assertNotIn("text & echo %PATH%", cmd.call_args.args)
             for flag in ("--print", "--no-tools", "--no-extensions", "--no-session",
-                         "--no-skills", "--no-context-files", "--provider", "Strata", "qwen4-test"):
+                         "--no-skills", "--no-context-files", "--provider", "Strata", "served-test"):
                 self.assertIn(flag, cmd.call_args.args)
+
+    def test_profile_cleanup_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            pi = root / "pi.cmd"
+            pi.touch()
+            with patch.dict(os.environ, JSIG_PI_CMD=str(pi)), \
+                    patch.object(runner.strata, "profile") as profile, \
+                    patch.object(runner, "command", side_effect=TimeoutError) as cmd:
+                profile.side_effect = runner.strata.SelectionError("metadata unavailable")
+                with self.assertRaises(runner.strata.SelectionError):
+                    runner.model("assignment", root, Mock())
+                cmd.assert_not_called()
+                self.assertEqual(list(root.iterdir()), [pi])
+                profile.side_effect = None
+                profile.return_value = ("served-test", {})
+                with self.assertRaises(TimeoutError):
+                    runner.model("assignment", root, Mock())
+                self.assertEqual(list(root.iterdir()), [pi])
+
+    def test_child_environment_is_not_global_or_logged(self):
+        script = ("import os, sys; print(os.environ['TEST_PI_CHILD']); "
+                  "print(os.environ['TEST_PI_CHILD'], file=sys.stderr)")
+        with patch.dict(os.environ, TEST_PI_CHILD="original"):
+            for status in (0, 1):
+                def run():
+                    return runner.command(Path.cwd(), sys.executable, "-c", script + f"; sys.exit({status})",
+                                          child_env={"TEST_PI_CHILD": "child-only"})
+                if status:
+                    with self.assertRaises(runner.CommandFailed) as error:
+                        run()
+                    self.assertNotIn("child-only", str(error.exception))
+                else:
+                    self.assertEqual(run(), "child-only")
+                self.assertEqual(os.environ["TEST_PI_CHILD"], "original")
 
     def test_timeout(self):
         with self.assertRaisesRegex(TimeoutError, "timed out"):
