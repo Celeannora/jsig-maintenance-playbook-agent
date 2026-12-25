@@ -11,8 +11,8 @@ What is checked:
     external URL (http/https/mailto), not a pure in-page anchor (#...),
     and not inside a fenced code block or inline code span.
   - Relative targets are resolved against the containing file's directory
-    (percent-decoded, fragment stripped); absolute paths are checked as-is
-    from the repo root.
+    (percent-decoded, fragment stripped); backslashes, absolute paths
+    and paths resolving outside the repository fail on every platform.
 
 Known, deliberate exceptions (whitelist):
   - execution-plan/runbooks/_AUTHORING-BRIEF.md contains the documented
@@ -41,6 +41,7 @@ Usage:
 """
 
 import os
+from pathlib import Path, PureWindowsPath
 import re
 import sys
 import urllib.parse
@@ -52,8 +53,8 @@ SKIP_DIRS = {".git", "__pycache__"}
 # Inline link / image link with one level of bracket nesting allowed in the
 # link text. Target is everything up to the closing paren; a trailing
 # "title" (if any) is stripped by taking the first whitespace token.
-LINK_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)]+)\)")
-FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
+LINK_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(((?:[^()]|\([^()]*\))+)\)")
+FENCE_RE = re.compile(r"^\s*(```+|~~~+)")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 
 # (repo-relative file, exact target) pairs that are documented placeholders.
@@ -74,16 +75,17 @@ def strip_code(text):
     """Blank out fenced code blocks and inline code spans so links inside
     documentation examples are not scanned. Replaces the content with equal
     numbers of spaces/newlines to keep line numbers stable."""
-    out, in_fence = [], False
+    out, fence = [], None
     for line in text.splitlines():
-        if FENCE_RE.match(line):
-            in_fence = not in_fence
-            out.append(line)
+        match = FENCE_RE.match(line)
+        if fence or match:
+            if not fence:
+                fence = match.group(1)
+            elif match and match.group(1).startswith(fence) and not line[match.end():].strip():
+                fence = None
+            out.append("")
             continue
-        if in_fence:
-            out.append("\n" if line else "")
-        else:
-            out.append(INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), line))
+        out.append(INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), line))
     return "\n".join(out)
 
 
@@ -100,9 +102,10 @@ def scan_file(rel_path, abs_path):
     for lineno, line in enumerate(text.splitlines(), 1):
         for m in LINK_RE.finditer(line):
             target = m.group(1).strip()
-            if not target or target.startswith("<") and target.endswith(">"):
-                target = target.strip("<>")
-            target = target.split()[0] if target else target
+            if target.startswith("<") and ">" in target:
+                target = target[1:target.index(">")]
+            elif target:
+                target = target.split()[0]
             if not target or is_external(target):
                 continue
             if (rel_path, target) in WHITELIST:
@@ -110,11 +113,19 @@ def scan_file(rel_path, abs_path):
             path_part = urllib.parse.unquote(target.split("#")[0])
             if not path_part:
                 continue  # pure anchor
-            if path_part.startswith("/"):
+            if "\\" in path_part:
+                problems.append((rel_path, lineno, target, "nonportable backslash"))
+                continue
+            if path_part.startswith("/") or PureWindowsPath(path_part).drive:
                 problems.append((rel_path, lineno, target, "absolute path"))
                 continue
-            resolved = os.path.normpath(os.path.join(abs_path, os.pardir, path_part))
-            if not os.path.exists(resolved):
+            try:
+                resolved = (Path(abs_path).parent / path_part).resolve()
+                resolved.relative_to(Path(REPO_ROOT).resolve())
+            except (ValueError, OSError, RuntimeError):
+                problems.append((rel_path, lineno, target, "outside repo or invalid"))
+                continue
+            if not resolved.exists():
                 problems.append((rel_path, lineno, target, "relative"))
     return problems
 
@@ -128,6 +139,9 @@ def main():
         all_problems += scan_file(rel_path, abs_path)
 
     print(f"Scanned {scanned} Markdown files.")
+    if not scanned:
+        print("FAIL: no Markdown files found.")
+        return 1
     if all_problems:
         print(f"\nFAIL: {len(all_problems)} broken link(s):")
         for rel_path, lineno, target, kind in all_problems:

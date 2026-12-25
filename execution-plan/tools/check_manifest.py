@@ -25,10 +25,13 @@ Exit codes (gate-able per IMPROVEMENT-PLAN.md section 5.4):
   1 -- one or more failures
 
 Usage:
-  py execution-plan/tools/check_manifest.py
+  py execution-plan/tools/check_manifest.py [--strict]
+  Strict mode requires git parity and no non-ignored untracked files.
 """
 
+import argparse
 import os
+from pathlib import Path, PureWindowsPath
 import subprocess
 import sys
 
@@ -61,43 +64,62 @@ def check_duplicates(entries):
 
 
 def check_on_disk(entries):
-    return [
-        f"entry missing on disk: {e!r}"
-        for e in entries
-        if not os.path.exists(os.path.join(REPO_ROOT, e.replace("/", os.sep)))
-    ]
+    root = Path(REPO_ROOT).resolve()
+    problems = []
+    for entry in entries:
+        if ("\\" in entry or PureWindowsPath(entry).drive
+                or any(part in ("", ".", "..") for part in entry.split("/"))):
+            problems.append(f"unsafe manifest path: {entry!r}")
+            continue
+        path = root / entry
+        try:
+            path.resolve().relative_to(root)
+        except (OSError, RuntimeError, ValueError):
+            problems.append(f"outside repository or invalid: {entry!r}")
+            continue
+        if not path.is_file():
+            problems.append(f"entry missing on disk or not a file: {entry!r}")
+    return problems
 
 
-def check_git_parity(entries):
+def check_git_parity(entries, strict=False):
     """Returns (problems, skipped_reason)."""
     try:
         proc = subprocess.run(
-            ["git", "-c", "core.quotepath=false", "ls-files"],
+            ["git", "ls-files", "-z"],
             cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8",
         )
     except FileNotFoundError:
         return [], "git not available on PATH -- parity check skipped"
     if proc.returncode != 0:
         return [], "not inside a git work tree (or git error) -- parity check skipped"
-    tracked = sorted(t for t in proc.stdout.splitlines() if t)
-    manifest_sorted = sorted(entries)
-    problems = []
-    for e in tracked:
-        if e not in set(manifest_sorted):
-            problems.append(f"git-tracked but not in manifest.txt: {e!r}")
-    for e in manifest_sorted:
-        if e not in set(tracked):
-            problems.append(f"in manifest.txt but not git-tracked: {e!r}")
+    tracked = set(filter(None, proc.stdout.split("\0")))
+    manifest = set(entries)
+    problems = [f"git-tracked but not in manifest.txt: {e!r}" for e in sorted(tracked - manifest)]
+    problems.extend(f"in manifest.txt but not git-tracked: {e!r}" for e in sorted(manifest - tracked))
+    if strict:
+        extra = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+            cwd=REPO_ROOT, capture_output=True,
+        )
+        if extra.returncode:
+            problems.append("could not verify untracked files")
+        elif extra.stdout:
+            count = extra.stdout.count(b"\0")
+            problems.append(f"{count} non-ignored untracked file(s); review git status")
     return problems, None
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict", action="store_true", help="require git and reject non-ignored untracked files")
+    args = parser.parse_args()
     if not os.path.exists(MANIFEST):
         print(f"FAIL: manifest.txt not found at {MANIFEST}")
         return 1
 
     entries = read_manifest()
-    all_problems = []
+    all_problems = [] if entries else ["empty manifest"]
 
     sort_problems = check_sort(entries)
     print(f"[1/4] LC_ALL=C sort order: {'PASS' if not sort_problems else 'FAIL'}")
@@ -111,7 +133,10 @@ def main():
     print(f"[3/4] Every entry exists on disk: {'PASS' if not disk_problems else 'FAIL'}")
     all_problems += disk_problems
 
-    git_problems, skipped = check_git_parity(entries)
+    git_problems, skipped = check_git_parity(entries, args.strict)
+    if skipped and args.strict:
+        git_problems.append(f"--strict requires git parity: {skipped}")
+        skipped = None
     if skipped:
         print(f"[4/4] Git-tracked parity: SKIP ({skipped})")
     else:

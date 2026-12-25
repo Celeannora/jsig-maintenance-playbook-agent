@@ -26,7 +26,7 @@ extracts and cross-compares four places where the cadence must agree:
   3. Section 6 table -- the "| Next Due Date (Closure) | This task's
                        frequency (**<X>**) ... |" row.
   4. Authoritative source of record for the card's calendar task:
-       - master cards  -> tools/data/role_task_index.json (per task number)
+       - master cards  -> MAINTENANCE-PLAN.md and tools/data/role_task_index.json
        - ops cards     -> execution-plan/OPERATIONAL-TASKING.md Calendar row
        - network cards -> execution-plan/NETWORK-INFRASTRUCTURE-TASKING.md
                           Calendar row
@@ -49,6 +49,7 @@ import json
 import os
 import re
 import sys
+from build_raci_matrix import parse_calendar
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CARDS_ROOT = os.path.join(REPO_ROOT, "execution-plan", "mrc-cards")
@@ -58,15 +59,17 @@ FAMILY_DIRS = {
     "ops": ("ops", r"MRC-OPS-\d{3}\.md"),
     "network-infra": ("network-infra", r"MRC-NET-\d{3}\.md"),
 }
+CALENDAR_NAMES = {"master": "Master", "ops": "Operational", "network-infra": "Network Infrastructure"}
+CARD_ID_RE = re.compile(r"^\|\s*MRC Number\s*\|\s*([^|]+?)\s*\|\s*$", re.MULTILINE)
 
 S1_RE = re.compile(r"^\|\s*Periodicity / Frequency\s*\|(.+?)\|\s*$", re.MULTILINE)
 TASKNUM_RE = re.compile(
-    r"^\|\s*(?:Master|Operational|Network Infrastructure) Calendar Task #\s*\|\s*\[(\d+)\]",
+    r"^\|\s*(Master|Operational|Network Infrastructure) Calendar Task #\s*\|\s*\[(\d+)\]",
     re.MULTILINE,
 )
 S6_RE = re.compile(r"^\|\s*Next Due Date \(Closure\)\s*\|(.+?)\|\s*$", re.MULTILINE)
 BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
-HEADER_CADENCE_RE = re.compile(r"Cadence(?: source)?:\s*([^,;.\u2014]+)")
+HEADER_CADENCE_RE = re.compile(r"\bCadence(?: source)?:\s*([^,;.\u2014]+)", re.IGNORECASE)
 CAL_ROW_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|", re.MULTILINE)
 
 
@@ -85,6 +88,8 @@ def load_cards():
         for fn in sorted(os.listdir(folder)):
             if re.fullmatch(pattern, fn):
                 yield family, fn, os.path.join(folder, fn)
+            elif fn.startswith("MRC-") and fn.endswith(".md"):
+                raise ValueError(f"unexpected card name: {dirname}/{fn}")
 
 
 def master_frequencies():
@@ -125,6 +130,8 @@ def calendar_frequencies(rel_path):
     section = re.split(r"^## ", cal[1], flags=re.MULTILINE)[0]
     freqs = {}
     for m in CAL_ROW_RE.finditer(section):
+        if m.group(1) in freqs:
+            raise ValueError(f"duplicate task {m.group(1)} in {rel_path}")
         freqs[m.group(1)] = m.group(2).strip()
     return freqs
 
@@ -145,22 +152,45 @@ def main():
     problems = []
     checked = 0
 
-    master_freqs, conflicts = master_frequencies()
+    indexed, conflicts = master_frequencies()
+    rows = parse_calendar()
+    master_freqs = {row["num"]: row["freq"] for row in rows}
+    if len(master_freqs) != len(rows):
+        problems.append("duplicate task number in MAINTENANCE-PLAN.md")
+    for num in sorted(set(indexed) | set(master_freqs)):
+        if norm(indexed.get(num, "")) != norm(master_freqs.get(num, "")):
+            problems.append(f"task {num}: role_task_index.json != MAINTENANCE-PLAN.md")
     for num, a, b in conflicts:
         problems.append(f"role_task_index.json task {num}: conflicting frequencies {a!r} vs {b!r}")
     ops_freqs = calendar_frequencies("execution-plan/OPERATIONAL-TASKING.md")
     net_freqs = calendar_frequencies("execution-plan/NETWORK-INFRASTRUCTURE-TASKING.md")
     sources = {"master": master_freqs, "ops": ops_freqs, "network-infra": net_freqs}
+    seen = {family: set() for family in sources}
 
     for family, fn, path in load_cards():
         checked += 1
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         label = f"{family}/{fn}"
+        expected_id = fn[:-3]
+        expected_num = str(int(expected_id[-3:]))
+        seen[family].add(expected_num)
+        if not text.startswith(f"# {expected_id} "):
+            problems.append(f"{label}: heading does not match filename")
 
-        m1 = S1_RE.search(text)
-        mnum = TASKNUM_RE.search(text)
-        m6 = S6_RE.search(text)
+        sections = re.split(r"^## ", text, flags=re.MULTILINE)[1:]
+        s1_parts = [part for part in sections if part.startswith("1. ")]
+        s6_parts = [part for part in sections if part.startswith("6. ")]
+        if len(s1_parts) != 1 or len(s6_parts) != 1:
+            problems.append(f"{label}: missing or duplicate Section 1 or 6")
+            continue
+        if CARD_ID_RE.findall(s1_parts[0]) != [expected_id]:
+            problems.append(f"{label}: MRC Number row does not match filename")
+        if any(len(regex.findall(text)) > 1 for regex in (S1_RE, TASKNUM_RE, S6_RE)):
+            problems.append(f"{label}: duplicate cadence or task row")
+        m1 = S1_RE.search(s1_parts[0])
+        mnum = TASKNUM_RE.search(s1_parts[0])
+        m6 = S6_RE.search(s6_parts[0])
         if not m1:
             problems.append(f"{label}: no 'Periodicity / Frequency' row in Section 1")
             continue
@@ -173,7 +203,9 @@ def main():
 
         s1 = first_bold(m1.group(1))
         s6 = first_bold(m6.group(1))
-        num = mnum.group(1)
+        calendar, num = mnum.groups()
+        if calendar != CALENDAR_NAMES[family] or num != expected_num:
+            problems.append(f"{label}: {calendar} task {num} does not match filename")
         if s1 is None:
             problems.append(f"{label}: Section 1 cadence value is not bolded: {m1.group(1).strip()!r}")
             continue
@@ -185,7 +217,7 @@ def main():
             problems.append(f"{label}: Section 6 cadence {s6!r} != Section 1 cadence {s1!r}")
 
         header = header_prose_cadence(text)
-        if header is not None and not norm(header).startswith(norm(s1)):
+        if header is not None and not re.match(re.escape(norm(s1)) + r"(?!\w)", norm(header)):
             problems.append(
                 f"{label}: header prose cadence {header!r} does not start with "
                 f"Section 1 cadence {s1!r}"
@@ -197,6 +229,11 @@ def main():
         elif norm(src) != norm(s1):
             problems.append(f"{label}: Section 1 cadence {s1!r} != authoritative source {src!r} (task {num})")
 
+    for family, source in sources.items():
+        if not source:
+            problems.append(f"{family}: empty task source")
+        for num in sorted(set(source) - seen[family]):
+            problems.append(f"{family}: missing card for task {num}")
     print(f"Checked {checked} cards (master + ops + network-infra).")
     if problems:
         print(f"\nFAIL: {len(problems)} cadence problem(s):")
@@ -209,4 +246,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, ValueError) as exc:
+        sys.exit(f"FAIL: {exc}")
