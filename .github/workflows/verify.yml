@@ -1,0 +1,51 @@
+name: Offline verification
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check local onboarding
+        run: python -B start_here.py --offline --check-only
+      - name: Run baseline gates and select work without a model
+        env:
+          JSIG_LOG_DIR: ${{ runner.temp }}/jsig-dry-run
+        run: python -B automation/orchestrator.py --dry-run
+      - name: Check Windows PowerShell entry point
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          JSIG_LOG_DIR: ${{ runner.temp }}/jsig-launcher
+        run: |
+          $file = (Resolve-Path automation/run-autonomous-check.ps1).Path
+          $tokens = $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+          & powershell.exe -NoProfile -NonInteractive -File $file -DryRun
+          exit $LASTEXITCODE
+      - name: Run offline tests
+        run: python -B -m unittest discover -s automation/tests
+      - name: Confirm checkout unchanged
+        shell: bash
+        run: |
+          git status --short
+          test -z "$(git status --porcelain -uall)"

@@ -1,3 +1,4 @@
+.github/workflows/verify.yml
 .gitignore
 AGENTS.md
 AUTONOMY-BRIEF.md
