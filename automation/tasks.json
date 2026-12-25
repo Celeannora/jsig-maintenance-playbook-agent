@@ -1,19 +1,19 @@
 {
   "tasks": [
-    {"id": "MRC-NET-003", "status": "revise"},
+    {"id": "MRC-NET-003", "status": "done"},
     {"id": "MRC-NET-004", "status": "done"},
     {"id": "MRC-NET-005", "status": "done"},
-    {"id": "MRC-NET-006", "status": "ready"},
-    {"id": "MRC-NET-007", "status": "ready"},
-    {"id": "MRC-NET-008", "status": "ready"},
-    {"id": "MRC-NET-009", "status": "ready"},
-    {"id": "MRC-NET-010", "status": "ready"},
-    {"id": "MRC-NET-011", "status": "ready"},
-    {"id": "MRC-NET-012", "status": "ready"},
-    {"id": "MRC-NET-013", "status": "ready"},
-    {"id": "MRC-NET-014", "status": "ready"},
-    {"id": "MRC-NET-015", "status": "ready"},
-    {"id": "MRC-NET-016", "status": "ready"}
+    {"id": "MRC-NET-006", "status": "done"},
+    {"id": "MRC-NET-007", "status": "done"},
+    {"id": "MRC-NET-008", "status": "done"},
+    {"id": "MRC-NET-009", "status": "done"},
+    {"id": "MRC-NET-010", "status": "done"},
+    {"id": "MRC-NET-011", "status": "done"},
+    {"id": "MRC-NET-012", "status": "done"},
+    {"id": "MRC-NET-013", "status": "done"},
+    {"id": "MRC-NET-014", "status": "done"},
+    {"id": "MRC-NET-015", "status": "done"},
+    {"id": "MRC-NET-016", "status": "done"}
   ],
   "blocked": [
     {"id": "Q9+ IA-2", "reason": "Human decision: standalone or fold into MRC-005, and cadence."},

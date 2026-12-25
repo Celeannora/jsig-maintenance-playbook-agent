@@ -9,14 +9,14 @@ One actionable card per Network Infrastructure Tasking Calendar task (all 16). G
 | [MRC-NET-003](MRC-NET-003.md) | Router configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Draft (grounded — Approach A) |
 | [MRC-NET-004](MRC-NET-004.md) | Firewall configuration and rule-set backup verification | Network Infrastructure (Firewalls) | Weekly | Draft (grounded — Approach A) |
 | [MRC-NET-005](MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Draft (grounded — Approach A) |
-| [MRC-NET-006](MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B |
-| [MRC-NET-007](MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Pattern B |
-| [MRC-NET-008](MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Pattern D |
-| [MRC-NET-009](MRC-NET-009.md) | Firewall HA pair/cluster failover readiness check | Network Infrastructure (Firewalls) | Monthly | Pattern D |
-| [MRC-NET-010](MRC-NET-010.md) | Network device out-of-band (OOB) management access health check | Network Infrastructure (General) | Daily | Pattern A |
-| [MRC-NET-011](MRC-NET-011.md) | Network device AAA (TACACS+/RADIUS) authentication health check | Network Infrastructure (General) | Monthly | Pattern A |
-| [MRC-NET-012](MRC-NET-012.md) | Network device SNMP/syslog health check | Network Infrastructure (General) | Weekly | Pattern A |
-| [MRC-NET-013](MRC-NET-013.md) | Spanning-tree/loop-prevention health review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B |
-| [MRC-NET-014](MRC-NET-014.md) | Network device SSH host-key and management-certificate currency check | Network Infrastructure (General) | Quarterly | Pattern B |
-| [MRC-NET-015](MRC-NET-015.md) | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Weekly | Pattern A |
-| [MRC-NET-016](MRC-NET-016.md) | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Quarterly | Pattern B |
+| [MRC-NET-006](MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-007](MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-008](MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-009](MRC-NET-009.md) | Firewall HA pair/cluster failover readiness check | Network Infrastructure (Firewalls) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-010](MRC-NET-010.md) | Network device out-of-band (OOB) management access health check | Network Infrastructure (General) | Daily | Draft (grounded — Approach A) |
+| [MRC-NET-011](MRC-NET-011.md) | Network device AAA (TACACS+/RADIUS) authentication health check | Network Infrastructure (General) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-012](MRC-NET-012.md) | Network device SNMP/syslog health check | Network Infrastructure (General) | Weekly | Draft (grounded — Approach A) |
+| [MRC-NET-013](MRC-NET-013.md) | Spanning-tree/loop-prevention health review | Network Infrastructure (Switches/Routers) | Monthly | Draft (grounded — Approach A) |
+| [MRC-NET-014](MRC-NET-014.md) | Network device SSH host-key and management-certificate currency check | Network Infrastructure (General) | Quarterly | Draft (grounded — Approach A) |
+| [MRC-NET-015](MRC-NET-015.md) | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Weekly | Draft (grounded — Approach A) |
+| [MRC-NET-016](MRC-NET-016.md) | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Quarterly | Draft (grounded — Approach A) |

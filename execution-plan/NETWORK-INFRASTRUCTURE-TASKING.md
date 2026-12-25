@@ -21,17 +21,17 @@
 | 3 | Weekly | Router configuration backup verification ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 4 | Weekly | Firewall configuration and rule-set backup verification ‡ | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 5 | Monthly | Switch firmware/OS version currency review ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 6 | Monthly | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 7 | Monthly | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 8 | Monthly | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 9 | Monthly | Firewall HA pair/cluster failover readiness check | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 10 | Daily | Network device out-of-band (OOB) management access health check | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 11 | Monthly | Network device AAA (TACACS+/RADIUS) authentication health check | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 12 | Weekly | Network device SNMP/syslog health check | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 13 | Monthly | Spanning-tree/loop-prevention health review | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 14 | Quarterly | Network device SSH host-key and management-certificate currency check | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 15 | Weekly | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 16 | Quarterly | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 6 | Monthly | Router firmware/OS version currency review ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 7 | Monthly | Firewall firmware/OS version currency review ‡ | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 8 | Monthly | Core switch/router redundant pair (HA) failover readiness check ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 9 | Monthly | Firewall HA pair/cluster failover readiness check ‡ | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 10 | Daily | Network device out-of-band (OOB) management access health check ‡ | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 11 | Monthly | Network device AAA (TACACS+/RADIUS) authentication health check ‡ | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 12 | Weekly | Network device SNMP/syslog health check ‡ | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 13 | Monthly | Spanning-tree/loop-prevention health review ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 14 | Quarterly | Network device SSH host-key and management-certificate currency check ‡ | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 15 | Weekly | Core network hardware health check (fans, power supplies, temperature) ‡ | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 16 | Quarterly | VLAN/trunk configuration consistency audit ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 
 ‡ Upgraded to grounded Draft status (first-pass, sourced rough draft -- Approach A: grounded in documentation that exists in this repository, with Cisco-specific gap flags, no Cisco CLI written from model memory) per the user-approved 2026-12-23 Q19+ decision -- see [`mrc-cards/README.md`](mrc-cards/README.md) for the full Stub/Draft/Guide tracking matrix.
 

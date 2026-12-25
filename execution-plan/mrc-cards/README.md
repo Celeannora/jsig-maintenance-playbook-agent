@@ -12,7 +12,7 @@ Generated from [`card_registry.json`](../tools/card_registry.json) and the calen
 | **Draft** | Card is a first-pass, sourced rough draft -- real, control-specific action steps grounded in cited reference documentation (see [`reference/external-sources/INDEX.md`](../../reference/external-sources/INDEX.md)), including named tools/commands where applicable. Not yet certified to full Guide quality (no companion automation script or exhaustive failure-triage table, and not yet verified against a live environment). **Substantially more specific than Stub, but review before treating as a final, ready-to-sign-off procedure.** |
 | **Guide** | Card has been hand-authored with exact, tool-specific steps an employee can follow literally -- naming the actual product, screen, command, or menu path in the assumed baseline environment (see [`AGENTS.md`](../../AGENTS.md) rule 8: Windows Server/Active Directory, Splunk, Tenable Nessus, Trellix/McAfee ePO). Review applicability and obtain local authorization before use. |
 
-**Current progress: 84 / 232 cards upgraded to Guide status, 115 / 232 at Draft status, 33 / 232 at Stub status**. The NET target is grounded Draft (Approach A), not Guide.
+**Current progress: 84 / 232 cards upgraded to Guide status, 126 / 232 at Draft status, 22 / 232 at Stub status**. The NET target is grounded Draft (Approach A), not Guide.
 
 **Script** column: `Yes` = a runnable PowerShell automation script exists under [`scripts/`](scripts/README.md) for this card; `No` = scriptable in principle but not yet built; `N/A` = inherently manual/judgment task, cannot be scripted (see [`AGENTS.md`](../../AGENTS.md) rule 9).
 
@@ -257,14 +257,14 @@ One card per Network Infrastructure Tasking Calendar task. Full index: [`network
 | [MRC-NET-003](network-infra/MRC-NET-003.md) | Router configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Pattern B | Draft (grounded — Approach A) | No |
 | [MRC-NET-004](network-infra/MRC-NET-004.md) | Firewall configuration and rule-set backup verification | Network Infrastructure (Firewalls) | Weekly | Pattern B | Draft (grounded — Approach A) | No |
 | [MRC-NET-005](network-infra/MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Draft (grounded — Approach A) | No |
-| [MRC-NET-006](network-infra/MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Stub | No |
-| [MRC-NET-007](network-infra/MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Pattern B | Stub | No |
-| [MRC-NET-008](network-infra/MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Pattern D | Stub | No |
-| [MRC-NET-009](network-infra/MRC-NET-009.md) | Firewall HA pair/cluster failover readiness check | Network Infrastructure (Firewalls) | Monthly | Pattern D | Stub | No |
-| [MRC-NET-010](network-infra/MRC-NET-010.md) | Network device out-of-band (OOB) management access health check | Network Infrastructure (General) | Daily | Pattern A | Stub | No |
-| [MRC-NET-011](network-infra/MRC-NET-011.md) | Network device AAA (TACACS+/RADIUS) authentication health check | Network Infrastructure (General) | Monthly | Pattern A | Stub | No |
-| [MRC-NET-012](network-infra/MRC-NET-012.md) | Network device SNMP/syslog health check | Network Infrastructure (General) | Weekly | Pattern A | Stub | No |
-| [MRC-NET-013](network-infra/MRC-NET-013.md) | Spanning-tree/loop-prevention health review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Stub | No |
-| [MRC-NET-014](network-infra/MRC-NET-014.md) | Network device SSH host-key and management-certificate currency check | Network Infrastructure (General) | Quarterly | Pattern B | Stub | No |
-| [MRC-NET-015](network-infra/MRC-NET-015.md) | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Weekly | Pattern A | Stub | No |
-| [MRC-NET-016](network-infra/MRC-NET-016.md) | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Quarterly | Pattern B | Stub | No |
+| [MRC-NET-006](network-infra/MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Draft (grounded — Approach A) | No |
+| [MRC-NET-007](network-infra/MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Pattern B | Draft (grounded — Approach A) | No |
+| [MRC-NET-008](network-infra/MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Pattern D | Draft (grounded — Approach A) | No |
+| [MRC-NET-009](network-infra/MRC-NET-009.md) | Firewall HA pair/cluster failover readiness check | Network Infrastructure (Firewalls) | Monthly | Pattern D | Draft (grounded — Approach A) | No |
+| [MRC-NET-010](network-infra/MRC-NET-010.md) | Network device out-of-band (OOB) management access health check | Network Infrastructure (General) | Daily | Pattern A | Draft (grounded — Approach A) | No |
+| [MRC-NET-011](network-infra/MRC-NET-011.md) | Network device AAA (TACACS+/RADIUS) authentication health check | Network Infrastructure (General) | Monthly | Pattern A | Draft (grounded — Approach A) | No |
+| [MRC-NET-012](network-infra/MRC-NET-012.md) | Network device SNMP/syslog health check | Network Infrastructure (General) | Weekly | Pattern A | Draft (grounded — Approach A) | No |
+| [MRC-NET-013](network-infra/MRC-NET-013.md) | Spanning-tree/loop-prevention health review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Draft (grounded — Approach A) | No |
+| [MRC-NET-014](network-infra/MRC-NET-014.md) | Network device SSH host-key and management-certificate currency check | Network Infrastructure (General) | Quarterly | Pattern B | Draft (grounded — Approach A) | No |
+| [MRC-NET-015](network-infra/MRC-NET-015.md) | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Weekly | Pattern A | Draft (grounded — Approach A) | No |
+| [MRC-NET-016](network-infra/MRC-NET-016.md) | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Quarterly | Pattern B | Draft (grounded — Approach A) | No |

@@ -10,6 +10,12 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-25 11:58 UTC: Manual batch, remaining network Drafts
+
+- This was a user-requested batch outside Pi, not a scheduled run. It revised Section 5 of MRC-NET-003 and promoted the 11 remaining Stubs, MRC-NET-006 through MRC-NET-016, to grounded Drafts under Approach A. The earlier MRC-NET-004 and MRC-NET-005 updates were preserved.
+- Independent reviewers accepted all 12 submissions. The repository's author and review validators checked 58 procedure steps against 50 criteria. Each rendered card passed worker verification, and the combined output passed the manifest, link, cadence and registry checks.
+- All 16 network cards are now Drafts. The [card matrix](execution-plan/mrc-cards/README.md) records 84 Guides, 126 Drafts and 22 Stubs across 232 cards. The [network queue](automation/tasks.json) is complete; blocked decisions remain with human owners. No device checks, operational sign-offs or Guide promotions were performed.
+
 ## 2026-12-25T11:50:42.516273+00:00 — MRC-NET-005 grounded Draft
 
 - Card and queue updated. See external run evidence for verification and delivery.
