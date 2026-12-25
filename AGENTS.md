@@ -30,4 +30,4 @@ This repository is a **reference and maintenance-planning knowledge base** for a
 
 - All 18 Chapter 3 and eight Privacy families and the 963-row Appendix C table are available in `reference/JSIG-source/`. See [extraction limitations](reference/JSIG/appendices/EXTRACTION-LIMITATIONS.md) before using the older NIST proxies. Appendix D remains an image.
 - The 132-task master calendar still needs ODP review. A matching control title does not settle cadence or scope.
-- The [operator brief](AUTONOMY-BRIEF.md) supersedes legacy scheduling instructions. Only [the task list](automation/tasks.json) selects network Stubs for automated drafting. A sourced Draft is not a Guide. Preserve vendor documentation gaps and leave local policy to human owners.
+- The [operator brief](AUTONOMY-BRIEF.md) supersedes legacy scheduling instructions. Only [the task list](automation/tasks.json) authorizes drafting a ready network Stub or revising a Draft explicitly marked `revise`. Neither model review nor a passing check promotes a Draft to Guide. Preserve vendor documentation gaps and leave local policy to human owners.

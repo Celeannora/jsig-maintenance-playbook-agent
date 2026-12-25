@@ -1,8 +1,12 @@
 # Scheduled network-card worker
 
-The scheduler can advance **one** ready network Stub to a Draft per firing.
-The ordered [task list](tasks.json) is the scope boundary. The [brief](../AUTONOMY-BRIEF.md)
-does not grant pi permission to operate Git, run commands or work other queues.
+The scheduler can write **one network Draft** per firing. The ordered
+[task list](tasks.json) is the scope boundary: `ready` selects a Stub,
+`revise` selects an existing Draft for rework, and `done` skips the card.
+At rollout MRC-NET-003 is first for revision and MRC-NET-004 is ready.
+Revising 003 does not demote the card or reopen any other Draft. The
+[brief](../AUTONOMY-BRIEF.md) does not grant pi permission to operate Git,
+run commands or work other queues.
 After every two completed Drafts the next firing reviews one project instead.
 When no card is eligible, including when remaining cards are quarantined,
 every firing reviews one project indefinitely. A Draft is not a Guide or
@@ -55,7 +59,7 @@ only the selected `Strata/<registered-id>` on success, for example
 It does not start Pi, load a model, run inference, write logs or touch Git.
 It is not an offline check. Both dry-run modes remain offline.
 
-Before **every** Draft or review attempt, including retries, the launcher
+Before **every** author, quality or advisory review call, including retries, the launcher
 reads `providers.Strata.baseUrl` and `models[].id` again. It requests
 `GET /v1/models` directly from that HTTP(S) base ending in `/v1`, with no
 redirects or proxies. The [Strata response](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290)
@@ -92,6 +96,55 @@ not fetch, invoke pi, edit tracked files, commit or push. It does not prove
 live credentials, upstream or model compatibility. The [pipeline test](tests/test_pipeline.py)
 uses a disposable clone, a fake executable and a local bare Git destination.
 
+## Preview one Draft without publishing
+
+This uses **live inference**, not an offline test. Run the standalone command
+from a clean local clone with the configured Pi and Strata provider:
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --preview
+```
+
+Preview works in a disposable copy of the current local commit without
+fetching from the upstream repository. It bypasses a due
+project review but respects the task list, blocked decisions and quarantine.
+It does not edit the checkout, commit, push, mark a task done, quarantine an
+ID or advance the review cursor or milestone. External diagnostics still
+record the run. Do not combine this flag with other modes.
+
+After the deterministic checks pass, inspect the diff on standard output
+**and** the quality verdict. On rejection, the last candidate that passed
+deterministic checks may still appear, labeled `NOT APPROVED`, with a nonzero
+exit. Do not treat a diff as approval or apply it manually. Check the log for
+`preview_complete`, `preview_no_task` or `failed`. A later scheduled run
+generates its own candidate.
+
+## What a Draft must pass
+
+1. **Author:** the shared mission, task-specific criteria and full selected
+   evidence excerpts accompany the request. Qwen returns structured data
+   for four to eight distinct steps. Each separates `action`, `expected`,
+   `capture` and `decision`, then identifies applicable `criteria` and
+   `source_ids`. The original assignment stays fixed across attempts.
+2. **Validate:** Python checks the response against the required structure,
+   allowed references and task constraints. The runner builds the candidate
+   in a disposable worktree and checks the resulting changes. A malformed
+   proposal cannot bypass these checks by claiming success.
+3. **Review:** a fresh, tool-less Qwen call evaluates the candidate against
+   the supplied evidence. Each mandatory criterion must appear exactly once
+   with a result and a verbatim phrase from a corresponding candidate step.
+   Acceptance requires all criteria to pass, with no findings or unresolved
+   dependencies. A general endorsement is insufficient. Look for
+   `judge_start` and `judge_pass`; a pass is not proof of publication.
+4. **Revise:** when correctable problems are identified, the author gets one
+   targeted revision. The revised candidate must pass the same checks and
+   fresh quality review. Missing authority is not permission to invent a
+   local threshold or a vendor command.
+
+This quality review is distinct from the rotating advisory review below.
+Neither replaces human verification of sources, local applicability or
+approval before operational use.
+
 ## Continuous project evaluation
 
 Use the same scheduled account and external log directory from the repository
@@ -123,8 +176,13 @@ and reporting. Each project resumes its own document and offset on its next
 turn. The focus changes on each round. Project-specific questions target
 unfinished work, handoffs, evidence gaps and usability.
 
-Each request includes at most 100 numbered lines and 8,000 source characters
-from one committed public Markdown document plus selected public filenames.
+Each request includes a primary excerpt of at most 100 numbered lines and
+8,000 characters from one committed public Markdown document, plus selected
+public filenames. Up to two related public snippets (350 characters each)
+provide context only. A finding must quote the primary line exactly. Missing
+context is not evidence that a safeguard or instruction is absent elsewhere.
+The reviewer suppresses repeat findings where an earlier quote still matches
+the same line, without sending prior commentary or logs.
 New public project landing pages named `README.md` one level below
 `execution-plan`, `playbooks` or `reference` can join the rotation. Keep
 private material out of Git. No untracked file, operator data, form contents,
@@ -136,8 +194,14 @@ not current instructions. No project scripts are run by the reviewer.
 The external UTF-8 report and cursor are replaced together. Look for
 `review_selected` and `review_complete` in the run log. The advisory backlog
 retains the latest finding per project and file:line, with its commit, exact
-quote, issue, proposed next step and human review need. Recheck the source at
-that commit before acting. An empty review does not clear earlier findings,
+quote, issue, proposed next step and human review need. New findings classify
+the issue as workflow, evidence, consistency, policy or usability. Confidence
+in the evidence and priority of the impact are separate low/medium/high
+ratings. Check `acceptance_criteria` for the observable outcome and
+`needs_human_decision` to distinguish a decision from verification.
+Keep the existing `review-state.json` on upgrade. Older findings need not
+have these fields. Recheck the cited commit before acting.
+An empty review does not clear earlier findings,
 certify quality or approve work. Neither findings nor filenames become tasks.
 Two malformed replies produce `review_missed`, advance the cursor and return
 nonzero. The slice is eligible again on a later pass. A provider process error
@@ -180,10 +244,15 @@ same SHA; a dry run ends with `dry_run_complete`.
   auto-stash, discard changes, force-push or create a merge commit. A stop
   after a runner update requires a fresh invocation of the new code.
 - **Launcher, provider or timeout failure:** check the task account's PATH,
-  pi flags, profile and access. A model call has a 900-second timeout.
+  pi flags, profile and access. Each model call has a 600-second timeout.
+  A model outage does not consume a task, quarantine an ID or advance review state.
   Resolve infrastructure failures before retrying; do not relax the gates.
-- **Rejected content:** two unsuccessful content attempts quarantine the ID
-  in external `quarantine.json`. Other ready IDs remain eligible. Review the
+- **Deferred or rejected content:** on a scheduled card run, a `deferred`
+  event means a blocking source, decision or authority is missing. The runner
+  quarantines the ID immediately instead of asking the author to guess.
+  A `rejected` candidate gets one repair attempt; a second failure also
+  quarantines the ID in external `quarantine.json`. Neither outcome marks
+  the task done. Other eligible IDs can proceed. Review the
   rejection, fix its cause, preserve a backup outside Git and remove only the
   reviewed ID from the JSON object while idle. Leave `{}` if empty. Save
   UTF-8 without a BOM. Re-run the dry run and confirm selection.
