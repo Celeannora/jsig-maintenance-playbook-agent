@@ -2,27 +2,19 @@
 
 | | |
 |---|---|
-| **Status** | ACTIVE — drives the scheduled **hourly** autonomous cycles under an **indefinite** user mandate (2026-12-22 17:25; see `AUTONOMY-BRIEF.md`) |
+| **Status** | Historical backlog and decision record. For current operations see [the operator brief](../AUTONOMY-BRIEF.md). |
 | **Created** | 2026-12-22 |
 | **Product owner** | Celeannora |
-| **Worker** | Scheduled pi agent (Windows task `JSIG-Playbook-Autonomous-Check`, every hour) |
-| **Workspace** | `Celeannora/jsig-maintenance-playbook-agent`, branch `agent/continuous-improvement` |
+| **Worker** | [Python orchestrator](../automation/orchestrator.py), with [explicit task scope](../automation/tasks.json) |
 | **Companions** | `EXECUTION-PLAN-DEEP-REVIEW.md` (findings source), `MRC-COVERAGE-REVIEW.md`, `GAP-ANALYSIS.md`, `PROGRESS.md`, `AUTONOMY-RUNLOG.md` (cycle log) |
 
 ---
 
 ## 1. Purpose
 
-This plan is the single ordered backlog for improving the JSIG maintenance-playbook
-repository. It consolidates (a) the open findings of `EXECUTION-PLAN-DEEP-REVIEW.md`,
-(b) the control-coverage gap re-derivation (90 of 197 baseline-selected base controls
-not yet covered by any MRC), (c) the Stub→Guide upgrade program for the network and
-master card sets, and (d) tooling/hygiene items — into one prioritized, verifiable
-queue that both interactive sessions and the scheduled autonomous worker consume.
+This plan records the original findings, proposed workstreams and approvals. Its historical counts, next IDs, schedules and unchecked items do not authorize new work. Only the orchestrator task list controls automated selection.
 
-Scope boundary: **repository content only** (cards, scripts, reviews, reference
-extraction, tooling). No live systems, no ticketing tools, no external services
-beyond pushing this workspace branch (AGENTS.md rule 6).
+Scope is public repository planning content only. No live system or ticketing actions.
 
 ## 2. Ground rules (non-negotiable — from `AGENTS.md`)
 
@@ -39,8 +31,7 @@ beyond pushing this workspace branch (AGENTS.md rule 6).
 3. **Keep `manifest.txt` current** (rule 3): LC_ALL=C sorted, no duplicates, every
    tracked file on disk. Verify each insert position empirically; never regenerate
    the manifest wholesale from disk.
-4. **`PROGRESS.md` tracks implementation status only** (rule 4). Planning artifacts
-   live in this plan and the review documents.
+4. **`PROGRESS.md` tracks public planning changes only** (rule 4). Keep real status, evidence and owner assignments in an authorized system outside this repository.
 5. **Planning-only** (rule 6): no configuration of real systems, no tickets, no
    actions against live infrastructure. Building/expanding reference and planning
    content in-repo is pre-approved; anything else escalates.
@@ -52,11 +43,9 @@ beyond pushing this workspace branch (AGENTS.md rule 6).
    PowerShell companion in `execution-plan/mrc-cards/scripts/` per that
    directory's README; `N/A` only for inherently manual/judgment tasks; both script
    README indexes and the card README Script column stay in sync.
-8. **Verification gates**: a cycle is not "done" until §5.4 gates pass on everything
-   it changed. Unverified work is reported as such in the run log, never committed
-   as complete.
+8. **Verification:** follow the [current operator guide](../automation/README.md). Do not report unverified work as complete.
 
-## 3. Current-state snapshot (2026-12-22)
+## 3. Historical snapshot (2026-12-22)
 
 **Built and tracked:**
 
@@ -178,61 +167,13 @@ under `reference/JSIG-source/`, update `EXTRACTION-LOG.md` +
 | U3 | 77 generated scripts never verified to function | Q22 | Tracked `scripts/verify_scripts.ps1`: 77/77 parse PASS, PSScriptAnalyzer 0 Errors, per-script status table committed, honest runtime-verification caveat |
 | U4 | Report generation below corporate standards (fluff / LLM-isms) | Q23 | `REPORT-STANDARD.md` + generator/template-level fixes (handbooks, ISV report, SAMPLE) + worst-offenders card-prose audit list |
 
-## 5. Autonomous operations protocol (the hourly cycle)
+## 5. Retired autonomous operations protocol
 
-### 5.1 Cycle steps
-
-1. **Orient** — `git status`, `git pull --ff-only`; read the newest `AUTONOMY-RUNLOG.md`
-   entry and this plan's §6 queue.
-2. **Health-check** — run the tracked checkers (E1, landed as Q1). If a previous run
-   left the tree broken, repairing it **is** this cycle's item (top priority).
-3. **Work** — take the top un-checked §6 item. One item per commit; after shipping an
-   item, if <40 minutes have elapsed since cycle start and unchecked items remain, take
-   the next item. Never start a new item after T+40 min (T = cycle start); by T+55 min
-   be done — ship, record, exit. The 1-hour ExecutionTimeLimit is a backstop, not a
-   target. Follow §2 ground rules and each item's acceptance criteria.
-4. **Verify** — run every §5.4 gate that applies to the changes made.
-5. **Record** — append a run-log entry per item shipped (template in `AUTONOMY-BRIEF.md`); update
-   `manifest.txt` for any file added/renamed/removed (rule 3); touch `PROGRESS.md`
-   only for implementation-status changes (rule 4).
-6. **Ship** — `git add` the specific paths touched; commit `autonomy: <Q#> — <summary>`;
-   `git push origin agent/continuous-improvement`. Never force-push; never push `main`.
-
-### 5.2 Never list
-
-- Fabricate citations, cadences, control text, URLs, or Pass results.
-- Touch live systems, ticketing tools, or any external service beyond pushing this
-  workspace branch (rule 6).
-- Add host-specific, CUI, or program-identifying data anywhere in the repo.
-- Push to `main`, force-push, delete branches, merge branches, or open PRs.
-- Work escalation-only items (E3, WS-F) or re-litigate resolved ones (AU-6/AC-19
-  workbooks — intentionally excluded; do not generate them).
-- Commit `__pycache__`, logs, temp files, or anything outside the cycle item's scope.
-- Regenerate `mrc-cards/README.md` via its stale regenerator path (hand-maintained).
-
-### 5.3 Escalation triggers (log to `AUTONOMY-RUNLOG.md` → `## Blockers`, then stop)
-
-- Item scope ambiguous, or acceptance criteria cannot be met honestly.
-- Required source material is not in `reference/` (PDFs, credentials, org-specific data).
-- A §5.4 gate fails and cannot be fixed within the cycle.
-- Discovery of prior-run damage that cannot be safely repaired in one cycle.
-- Any impulse to touch an escalation-only item.
-
-### 5.4 Verification gates (commands)
-
-| Gate | Check |
-|------|-------|
-| Manifest | `py execution-plan/tools/check_manifest.py` → LC_ALL=C sorted, 0 duplicates, every entry on disk |
-| Links | `py execution-plan/tools/check_links.py` → 0 broken relative links (sole exception: the documented placeholder in `runbooks/_AUTHORING-BRIEF.md`) |
-| Cadence | `py execution-plan/tools/check_cadence.py` → 0 drift (header prose vs §1 table vs §6) across all cards |
-| Scripts | PowerShell parser syntax check on every `.ps1` changed in the cycle |
-| Generators | If a `build_*.py` or its inputs changed: re-run → diff contains only intended changes |
-| Tree | `git status` clean after commit; push exit code 0 |
+The old pi-driven hourly loop, chained commits, Markdown queue and run-log edits are retired. See the [operator brief](../AUTONOMY-BRIEF.md) for migration and the [operator guide](../automation/README.md) for current validation and failure handling. Earlier references to cycle timing and §5 gates are historical.
 
 ## 6. Ordered work queue
 
-The worker consumes the top unchecked item; items marked † are escalation-only and
-must never be auto-worked.
+Historical record only. Preserve the approvals and escalation-only items below. Do not select tasks from these checkboxes.
 
 - [x] **Q1** (WS-E1) Promote checkers to tracked tools: `check_links.py`, `check_manifest.py`, `check_cadence.py` + `tools/README.md` rows + manifest entries — **done 2026-12-22** (verified: manifest PASS 740 entries; cadence PASS 210 cards / 0 drift; links reports exactly the 17 known pre-existing issues)
 - [x] **Q2** (WS-A1) Fix the 5 link-depth bugs via generators + direct card edits; regenerate INDEXes — **done 2026-12-22** (verified: links 17→12 broken — all 5 depth bugs resolve; remaining 12 are the known Q6 Learn citations; manifest PASS 744; cadence PASS 210 cards / 0 drift; regenerated INDEXes differ only in the AGENTS.md link line)
@@ -254,34 +195,8 @@ must never be auto-worked.
 
 ## 7. Sub-agent dispatch
 
-Orca orchestration is the intended multi-agent layer for parallelizing workstreams.
-**As of 2026-12-22 the Orca CLI is installed, verified, and this repo is registered**
-(Orca v1.4.232; CLI at `C:\Users\Administrator\AppData\Local\Programs\orca\resources\bin\orca.exe`,
-also on the user PATH; workspace repo id `297468c6-da50-48bb-821d-079ad9557caa`). The
-earlier "not installed" finding was a PATH issue: the installer does not add the CLI
-dir to PATH, and the app self-registers it only while running — long-lived sessions
-started before that keep a stale PATH. Load the version-matched guide with
-`orca skills get orca-cli --json` before Orca operations. Dispatch rules: at most 2
-sub-agents per cycle, parallel-safe items only, results reviewed before the next
-cycle (see AUTONOMY-BRIEF.md "Sub-agents").
-
-The parallelization map:
-
-- **Parallel-safe**: WS-A (A1/A3 touch disjoint files), WS-B (B1/B2/B3 disjoint),
-  WS-E1/E2 — dispatchable as separate workers with disjoint path ownership.
-- **Serial by ID allocation**: WS-C and WS-D (append-only ID scheme + shared
-  generator/README/manifest files → one worker at a time).
-- **Coordinator**: one worker owns `manifest.txt`, both script READMEs, and
-  `mrc-cards/README.md` merges; others branch and hand off.
+The legacy Orca dispatch procedure is retired. The current worker requests one Draft at a time and does not delegate repository access to pi.
 
 ## 8. Risks & guardrails
 
-| Risk | Guardrail |
-|------|-----------|
-| Autonomous drift / repeated bad work | One item per commit + T+40/T+55 hard stops; §5.4 gates; run log reviewed by human |
-| Fabricated citations or cadences | §2 rules 1–2; link + manifest gates; Q6's verify-before-save requirement |
-| Scope creep into live systems | §5.2 never-list; rule 6; workspace is a separate repo, `main` untouched |
-| Public-repo exposure | No host-specific/CUI data (§5.2); ISV evidence excluded; E3 escalation |
-| Conflicts with human edits | `pull --ff-only` aborts on divergence; specific-path `git add` only |
-| Repo bloat from cycles | Logs live outside the repo (`C:\Projects\jsig-agent-logs`, rotated); binaries never rewritten by tooling |
-| Queue exhaustion | When §6's explicit items empty, worker advances standing scopes in priority order (WS-C A2 tier → WS-D upgrades → Q23 card-prose tightening); never invents scope outside this plan |
+Keep scope limited to the task list, retain explicit documentation gaps and require human review for policy decisions. Do not fall back to historical workstreams when the queue is exhausted.

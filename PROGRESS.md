@@ -1,20 +1,20 @@
-# Implementation Progress Tracker
+# Public planning progress
 
-Use this file to track real-world progress standing up the JSIG maintenance program described in `MAINTENANCE-PLAN.md`. Keep the plan itself (`MAINTENANCE-PLAN.md`) stable as the reference; log actual status, dates, and owners here.
+Track repository changes and unresolved planning questions here. Keep actual deployment status, dates, names, evidence and approvals in a separate authorized system. The phase table is a blank template, not a report on any environment.
 
-Last updated: 2026-12-20 (built Wave 2: 22 new Guide cards MRC-OPS-035…056 + 21 companion scripts from `MRC-COVERAGE-REVIEW.md` Part B + `OPERATIONAL-MAINTENANCE-REVIEW.md` Part 2; ops family now complete at 84 cards / 210 total. Follow-up: fixed an OPS-078 `GUIDE_CARDS` omission that had overwritten its Guide card with a generator stub — re-authored from the candidate spec and corrected both indexes.)
+The [card matrix](execution-plan/mrc-cards/README.md) tracks 232 tasks (132 master, 84 operational, 16 network). The [crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md) resolves 154 distinct control IDs. Older 160-card handbook editions are stale and omit 72 tasks.
 
-## Phase status (mirrors MAINTENANCE-PLAN.md §6 Getting-Started Sequencing)
+## Phase template (MAINTENANCE-PLAN.md §6)
 
 | Phase | Description | Status | Owner | Notes |
 |---|---|---|---|---|
-| 0 | Roles appointed in writing (ISSM, ISSO, SA, NA, SCA, FSO, Privacy Officer, Training Manager) | Not started | | |
-| 1 | Baseline configuration & account management stood up (CM-2/CM-6, AC-2) | Not started | | |
-| 2 | Audit logging & retention operational (AU family) | Not started | | |
-| 3 | Vulnerability/patch management cadence operational (SI-2, RA-5) | Not started | | |
-| 4 | Contingency & incident response plans tested (CP, IR) | Not started | | |
-| 5 | Independent assessment / continuous monitoring cadence established (CA family) | Not started | | |
-| 6 | Full 110-task master calendar operational across all 26 families | Not started | | |
+| 0 | Roles appointed in writing | | | |
+| 1 | Baseline configuration and account management established | | | |
+| 2 | Audit logging and retention established | | | |
+| 3 | Vulnerability and patch management cadence established | | | |
+| 4 | Contingency and incident response plans tested | | | |
+| 5 | Independent assessment and continuous monitoring established | | | |
+| 6 | 132-task master calendar operational | | | |
 
 ## Reference-completeness tracker (mirrors EXTRACTION-LOG.md / EXTRACTION-LIMITATIONS.md)
 
@@ -32,9 +32,8 @@ Last updated: 2026-12-20 (built Wave 2: 22 new Guide cards MRC-OPS-035…056 + 2
 | Section 2 RMF Process | Extracted (mostly complete) | See `reference/JSIG-source/section-2-rmf-process.md`; some 2.4–2.7 continuation may be incomplete |
 
 ## Open questions / decisions needed
-
-- [ ] Confirm which GRC tool, ticketing system, or calendar will operationalize the 110-task master calendar (`MAINTENANCE-PLAN.md` §4).
-- [ ] Reconcile `MAINTENANCE-PLAN.md`'s 110-task master calendar against the real JSIG ODP values now available in `reference/JSIG-source/chapter-3-*-family.md` (e.g. AU-1/AT-1 "at least annually" is now confirmed verbatim) — not yet started; likely a separate phase since it may ripple into `RACI-MATRIX.md`, `role_task_index.json`, and the 17 role runbooks that cite specific ODP values. Scope with the user before starting.
+- [ ] Define generic handoff requirements for the 132-task master calendar (`MAINTENANCE-PLAN.md` §4). Select tools and assign owners outside this repository.
+- [ ] Scope a review of calendar cadences against the extracted JSIG ODPs before changing any defaults. Check downstream RACI, task index and role runbook impacts.
 - [ ] Assign real named owners to each role in `playbooks/roles/` (currently generic role titles only).
 
 ## Change log
