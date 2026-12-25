@@ -186,13 +186,14 @@ class TestProcess(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             pi = Path(tmp).resolve() / "pi.cmd"
             pi.touch()
-            with patch.dict(os.environ, JSIG_PI_CMD=str(pi), JSIG_PI_MODEL="provider/model"), \
+            with patch.dict(os.environ, JSIG_PI_CMD=str(pi)), \
+                    patch.object(runner.strata, "resolve", return_value="qwen4-test"), \
                     patch.object(runner, "command") as cmd:
-                runner.model("text & echo %PATH%", Path(tmp))
+                runner.model("text & echo %PATH%", Path(tmp), Mock())
             self.assertEqual("text & echo %PATH%", cmd.call_args.kwargs["prompt"])
             self.assertNotIn("text & echo %PATH%", cmd.call_args.args)
             for flag in ("--print", "--no-tools", "--no-extensions", "--no-session",
-                         "--no-skills", "--no-context-files", "provider/model"):
+                         "--no-skills", "--no-context-files", "--provider", "Strata", "qwen4-test"):
                 self.assertIn(flag, cmd.call_args.args)
 
     def test_timeout(self):

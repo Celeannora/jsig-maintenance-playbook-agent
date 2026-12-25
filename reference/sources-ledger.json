@@ -1,9 +1,9 @@
 {
   "generated_by": "reference/research/_research_scripts/build_sources_ledger.py",
-  "total_unique_urls": 439,
-  "cited_in_deliverables_count": 206,
+  "total_unique_urls": 442,
+  "cited_in_deliverables_count": 209,
   "surfaced_only_count": 233,
-  "raw_citation_occurrences_nondeduped": 3114,
+  "raw_citation_occurrences_nondeduped": 3117,
   "sources": [
     {
       "url": "https://advisera.com/27001academy/blog/2018/11/05/raci-matrix-for-iso-27001-implementation-project/",
@@ -1674,6 +1674,32 @@
       "status": "cited"
     },
     {
+      "url": "https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "automation/README.md"
+      ],
+      "anchor_text": [
+        "Strata serves its resident model"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "automation/README.md"
+      ],
+      "anchor_text": [
+        "Strata response"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
       "url": "https://github.com/PagerDuty/incident-response-docs/blob/master/docs/during/security_incident_response.md",
       "domain": "github.com",
       "cited_in_deliverables": [
@@ -1698,6 +1724,19 @@
       ],
       "anchor_text": [
         "PSScriptAnalyzer"
+      ],
+      "surfaced_in_research": [],
+      "research_titles": [],
+      "status": "cited"
+    },
+    {
+      "url": "https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md",
+      "domain": "github.com",
+      "cited_in_deliverables": [
+        "automation/README.md"
+      ],
+      "anchor_text": [
+        "Pi registry"
       ],
       "surfaced_in_research": [],
       "research_titles": [],

@@ -12,6 +12,8 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+import strata
+
 ROOT = Path(__file__).resolve().parents[1]
 BRANCH = "agent/continuous-improvement"
 REF = "refs/heads/" + BRANCH
@@ -140,16 +142,15 @@ def gates(root, log, phase):
         log("gate_pass", phase=phase, script=script, output=out[-1000:])
 
 
-def model(prompt, logs):
+def model(prompt, logs, log):
     roaming = os.getenv("APPDATA") or r"C:\Users\Administrator\AppData\Roaming"
     pi = Path(os.getenv("JSIG_PI_CMD") or Path(roaming) / "npm/pi.cmd")
     require(pi.is_absolute() and pi.is_file(), "pi launcher missing; set JSIG_PI_CMD")
     args = [str(pi), "--print", "--no-session", "--no-tools", "--no-extensions",
             "--no-skills", "--no-context-files", "--no-prompt-templates", "--no-themes"]
-    chosen = os.getenv("JSIG_PI_MODEL")
-    if chosen:
-        require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_./:@+-]*", chosen), "invalid model")
-        args.extend(["--model", chosen])
+    chosen = strata.resolve()
+    log("model_selected", provider="Strata", model=chosen)
+    args.extend(["--provider", "Strata", "--model", chosen])
     with tempfile.TemporaryDirectory(dir=logs) as cwd:
         return command(cwd, *args, prompt=prompt, timeout=900)
 
@@ -234,7 +235,8 @@ def cycle(root, logs, dry, log, review_only=False):
             log("review_due", completed_pairs=pairs)
             task = None
     if task is None:
-        return review.run(root, logs, base, dry, log, git, model, clean, now, pairs)
+        return review.run(root, logs, base, dry, log, git,
+                          lambda prompt, directory: model(prompt, directory, log), clean, now, pairs)
     item = task["id"]
     require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
     log("selected", task=item, base=base)
@@ -247,10 +249,9 @@ def cycle(root, logs, dry, log, review_only=False):
     feedback = ""
     for attempt in (1, 2):
         with detached(root, logs, base) as work:
-            log("attempt", task=item, number=attempt,
-                model=os.getenv("JSIG_PI_MODEL") or "current profile")
+            log("attempt", task=item, number=attempt)
             # Infrastructure failures must not drain the queue during an outage.
-            answer = model(worker.build_prompt(work, task, feedback), logs)
+            answer = model(worker.build_prompt(work, task, feedback), logs, log)
             require(answer.strip(), "empty model response")
             try:
                 tree = prepare(work, worker, task, answer, log)
@@ -274,7 +275,18 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
     parser.add_argument("--review-only", action="store_true",
                         help="evaluate a committed public excerpt without sync or card writes")
+    parser.add_argument("--check-model", action="store_true",
+                        help="check Pi registration against Strata metadata without inference")
     args = parser.parse_args()
+    if args.check_model:
+        if args.dry_run or args.review_only:
+            parser.error("--check-model is standalone")
+        try:
+            print("Strata/" + strata.resolve())
+        except strata.SelectionError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        return 0
     default = Path(r"C:\Projects\jsig-agent-logs") if os.name == "nt" else ROOT.parent / "jsig-agent-logs"
     logs = Path(os.getenv("JSIG_LOG_DIR") or default).resolve()
     require(not logs.is_relative_to(ROOT), "logs must be outside checkout")

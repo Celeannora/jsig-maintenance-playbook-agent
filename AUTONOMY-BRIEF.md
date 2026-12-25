@@ -12,5 +12,6 @@ After each pair of completed Drafts, one firing evaluates a project instead. Whe
 - **Scope:** public planning material only. No live system actions, tickets, evidence, secrets, role assignments or policy decisions.
 - **Human review:** strict JSON, wording checks and citation checks do not prove technical accuracy or policy compliance. Verify every Draft against its sources before use. No device CLI commands or live activity are authorized.
 - **Operator check:** run `py -3 automation/orchestrator.py --dry-run` from the repository root to check the current checkout and task selection without fetching, invoking pi, committing or pushing. See [the operator guide](automation/README.md) for setup, logs and recovery.
+- **Live model selection:** each attempt checks Strata's loaded model against the scheduled account's Pi registry. Run `py -3 automation/orchestrator.py --check-model` separately for a [metadata-only diagnostic](automation/README.md#check-the-loaded-strata-model). No inference or model-selection variable is required for this check.
 
 [Improvement plan §6](execution-plan/IMPROVEMENT-PLAN.md#6-ordered-work-queue) and [the legacy run log](AUTONOMY-RUNLOG.md) preserve the decision history. Neither is an executable queue.

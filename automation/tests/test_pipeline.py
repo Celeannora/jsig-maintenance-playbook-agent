@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from test_worker import VALID, reset_stub
+from test_strata import Q4, Q8, fixture
 
 ROOT = Path(__file__).resolve().parents[2]
 BRANCH = "agent/continuous-improvement"
@@ -30,6 +31,10 @@ from pathlib import Path
 import sys
 home = Path(__file__).parent
 assert {'--print', '--no-session', '--no-tools', '--no-extensions'} <= set(sys.argv)
+assert sys.argv[sys.argv.index('--provider')+1] == 'Strata'
+selected = sys.argv[sys.argv.index('--model')+1]
+with (home / 'models').open('a') as stream:
+    print(selected, file=stream)
 prompt = sys.stdin.read()
 assert 'MRC-NET-003' in prompt or 'Read-only planning review:' in prompt
 with (home / 'calls').open('a') as stream:
@@ -55,10 +60,12 @@ class PipelineTest(unittest.TestCase):
         self.repo = self.base / "test checkout"
         self.origin = self.base / "origin.git"
         self.logs = self.base / "logs"
+        self.server = fixture(self, self.base)
         pi = self.base / ("pi.cmd" if os.name == "nt" else "pi")
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "JSIG_"))}
         self.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                         GIT_ALLOW_PROTOCOL="file", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
+                        HOME=str(self.base), USERPROFILE=str(self.base),
                         JSIG_PI_CMD=str(pi), JSIG_LOG_DIR=str(self.logs))
         (self.base / "fake.py").write_text(FAKE, encoding="utf-8")
         if os.name == "nt":
@@ -140,6 +147,7 @@ class PipelineTest(unittest.TestCase):
         result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"event": "review_complete"', result.stdout)
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual(self.git("rev-parse", BRANCH, cwd=self.origin), head)
         self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
@@ -154,6 +162,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
         self.assertIn('"event": "review_selected"', preview.stdout)
         self.assertFalse((self.base / "calls").exists())
+        self.assertFalse(self.server.requests)
         self.assertEqual(before, state.read_bytes() if state.exists() else None)
         (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
         result = self.invoke(*cmd)
@@ -164,6 +173,8 @@ class PipelineTest(unittest.TestCase):
 
     def test_invalid_response(self):
         rows = self.cycle("not a JSON response", 1)
+        self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, Q8])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
         self.assertEqual((self.base / "calls").read_text().splitlines(), ["called", "called"])
         self.assertEqual(sum(r["event"] == "rejected" for r in rows), 2)
         self.assertEqual(rows[-1]["event"], "failed")

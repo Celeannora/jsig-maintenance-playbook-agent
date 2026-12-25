@@ -20,8 +20,8 @@ authorization to perform the procedure. Reviews never expand the write scope.
 2. Under the scheduled account, provide Windows PowerShell 5.1, Git, the
    Python launcher (`py.exe -3`, Python 3.12 recommended) and a trusted
    pi installation. Live runs need a configured Git identity, noninteractive
-   Git access to the work branch. Verify Qwen4 is the scheduled account's
-   default pi model unless you explicitly set a model selector. Keep these
+   Git access to the work branch and the account's existing Pi Strata
+   provider. No model environment variable or Pi default change is needed. Keep these
    settings and credentials outside the repository. Do not put secrets in
    task arguments. Check the account's environment, not just your own shell.
    Target the `@mariozechner/pi-coding-agent` 0.73.1 CLI contract: confirm
@@ -39,6 +39,42 @@ authorization to perform the procedure. Reviews never expand the write scope.
    start a new instance** and the one-hour execution limit. Re-enable only
    after live delivery is authorized. This repository does not register
    or change the Windows task.
+
+## Check the loaded Strata model
+
+From the repository root under the scheduled account, run:
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --check-model
+```
+
+This standalone diagnostic reads the standard [Pi registry](https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md)
+at `~/.pi/agent/models.json` and queries the configured Strata server. It prints
+only the selected `Strata/<registered-id>` on success, for example
+`Strata/qwen4-35b-a3b-ud-q4_k_xl` or `Strata/qwen4-35b-a3b-ud-q8_k_xl`.
+It does not start Pi, load a model, run inference, write logs or touch Git.
+It is not an offline check. Both dry-run modes remain offline.
+
+Before **every** Draft or review attempt, including retries, the launcher
+reads `providers.Strata.baseUrl` and `models[].id` again. It requests
+`GET /v1/models` directly from that HTTP(S) base ending in `/v1`, with no
+redirects or proxies. The [Strata response](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290)
+must identify one loaded text model. Image output and unloaded entries are
+not selectable. An exact registered Qwen4 ID wins; otherwise a unique
+explicitly linked registered Qwen4 alias must match the quantization when
+reported. There is no partial ID matching, default selection or model swap.
+Pi receives `--provider Strata --model <registered-id>`. Check the
+`model_selected` log event for the choice on each live attempt.
+
+If selection fails, check the account's registry, the loaded model and
+Strata's endpoint. A family name alone cannot distinguish two quantizations.
+The launcher neither guesses nor falls back to another provider. A metadata
+failure stops the firing without quarantining the card or moving the review
+cursor. If challenged with HTTP 401, it can retry the same endpoint with
+the existing literal provider API key only over HTTPS or loopback. The
+diagnostic does not execute key commands or resolve environment references.
+Keep the loaded model stable during a run: [Strata serves its resident model](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706),
+so metadata selection cannot lock a concurrent server-side swap.
 
 ## Offline acceptance checks
 
@@ -119,10 +155,12 @@ and stages only allowed paths in a disposable worktree, including an entry in
 The runner checks for branch movement, pushes only to the work branch,
 checks the remote SHA and fast-forwards the scheduled checkout.
 
-| Account environment variable | Meaning |
+The existing launcher and log defaults work without setting any variables.
+The following optional overrides do not control model selection.
+
+| Optional account override | Meaning |
 |---|---|
 | `JSIG_PI_CMD` | Absolute launcher path, normally `%APPDATA%\npm\pi.cmd`. No embedded arguments. |
-| `JSIG_PI_MODEL` | Optional approved provider/model selector. If unset, verify pi's account default before scheduling. |
 | `JSIG_LOG_DIR` | Private writable directory outside the checkout, default `C:\Projects\jsig-agent-logs` on Windows. Use the same location for all runs of this checkout so locking and quarantine state are shared. |
 
 ## Inspect and recover

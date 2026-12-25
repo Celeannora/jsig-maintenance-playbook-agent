@@ -6,8 +6,8 @@ Auto-generated running index of every external web source touched anywhere in th
 python3 reference/research/_research_scripts/build_sources_ledger.py
 ```
 
-**Total unique external URLs tracked: 439**
-- Cited inline in a final deliverable (README, MAINTENANCE-PLAN, control families, playbooks, execution-plan, references): **206**
+**Total unique external URLs tracked: 442**
+- Cited inline in a final deliverable (README, MAINTENANCE-PLAN, control families, playbooks, execution-plan, references): **209**
 - Surfaced during research (search results / fetched for evaluation) but not directly cited in a final deliverable: **233**
 
 ### Reconciliation note
@@ -120,8 +120,11 @@ These are the sources actually backing a claim somewhere in the shipped repo con
 | github.com | [https://github.com/Celeannora/jsig-maintenance-playbook-agent/tree/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/reference/research](https://github.com/Celeannora/jsig-maintenance-playbook-agent/tree/2d7676a64894f4827853dd2ed1a5e1576a4a2ecb/reference/research) | original collection scripts | README.md |
 | github.com | [https://github.com/GSA/fedramp-tailored/blob/master/_guidance/controls/SI-3.md](https://github.com/GSA/fedramp-tailored/blob/master/_guidance/controls/SI-3.md) | FedRAMP Tailored SI-3 "at least weekly" scan-frequency guidance; FedRAMP Tailored SI-3 guidance; GSA FedRAMP Tailored SI-3 Guidance; GSA FedRAMP Tailo | execution-plan/mrc-cards/master/MRC-003.md; execution-plan/mrc-cards/master/MRC-023.md; reference/research/operational-maintenance-schedules-research.md |
 | github.com | [https://github.com/LimberDuck/nessus-cheat-sheet/blob/main/nessus-cheat-sheet.adoc](https://github.com/LimberDuck/nessus-cheat-sheet/blob/main/nessus-cheat-sheet.adoc) | nessus-cheat-sheet (server/status, server/properties, plugin feed date format) | execution-plan/mrc-cards/ops/MRC-OPS-024.md |
+| github.com | [https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706) | Strata serves its resident model | automation/README.md |
+| github.com | [https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290) | Strata response | automation/README.md |
 | github.com | [https://github.com/PagerDuty/incident-response-docs/blob/master/docs/during/security_incident_response.md](https://github.com/PagerDuty/incident-response-docs/blob/master/docs/during/security_incident_response.md) | PagerDuty security incident response checklist | reference/research/operational-runbook-and-artifact-standards.md |
 | github.com | [https://github.com/PowerShell/PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) | PSScriptAnalyzer | execution-plan/mrc-cards/scripts/README.md |
+| github.com | [https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md](https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md) | Pi registry | automation/README.md |
 | github.com | [https://github.com/byteben/Dell](https://github.com/byteben/Dell) | byteben/Dell | execution-plan/initial-system-validation/research_dell_bios.md |
 | github.com | [https://github.com/fkie-cad/nvd-json-data-feeds](https://github.com/fkie-cad/nvd-json-data-feeds) | fkie-cad/nvd-json-data-feeds | execution-plan/tools/README.md |
 | github.com | [https://github.com/flemmingss/RemoteDellBIOSConfiguration](https://github.com/flemmingss/RemoteDellBIOSConfiguration) | flemmingss/RemoteDellBIOSConfiguration | execution-plan/initial-system-validation/research_dell_bios.md |
