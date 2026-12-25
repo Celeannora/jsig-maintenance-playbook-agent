@@ -23,14 +23,17 @@ reference/          Control-family index, JSIG extractions, offline references a
 playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
 MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 132-task master calendar, roles matrix
 execution-plan/     RACI matrix, role runbooks, 232 maintenance requirement cards (MRC), supporting tooling
-automation/         Scheduled Draft runner and read-only project reviews
+.pi/extensions/     Interactive Pi session command: /jsig
+automation/         Draft runner and read-only project reviews
 templates/          Blank change control request forms
 PROGRESS.md         Public planning history and open questions
 AGENTS.md           Guidance for AI coding and planning agents working in this repository
 manifest.txt        Flat file inventory
 ```
 
-The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. See the [operator brief](AUTONOMY-BRIEF.md) for scheduled drafting and ongoing project reviews. The [active backlog](execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog) groups unfinished work and human decisions.
+The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. The [active backlog](execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog) groups unfinished work and human decisions.
+
+**Before opening interactive Pi at the repository root**, disable the legacy Windows task and read the [Pi session guide](automation/README.md). The trusted extension starts an hourly timer automatically. Its first live run is due after one hour and can publish a Draft without another prompt. See the [operator brief](AUTONOMY-BRIEF.md) for scope and stop controls.
 
 ## Planning resources
 

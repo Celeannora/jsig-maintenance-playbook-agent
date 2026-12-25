@@ -1,14 +1,21 @@
-# Scheduled maintenance: operator brief
+# Pi session maintenance: operator brief
 
-**Legacy launcher: stop now.** If a launcher asks pi to read this brief and perform a cycle, exit without making changes. Do not edit, commit, push, launch a replacement process or update the run log. Let the next scheduled firing use the new wrapper. If the old prompt repeats, have the operator check the installed launcher.
+**Legacy prompt: stop now.** If a launcher asks Pi to read this brief and perform a cycle, exit without making changes. Do not edit, commit, push, launch a replacement process or update the run log. The extension, not a prompt, runs the timer.
+
+## Run from interactive Pi
+
+Disable the legacy Windows task and wait for any active run to finish. Never run both launchers. Follow the [Pi session guide](automation/README.md) to review and trust `.pi/extensions/jsig.ts`, then open interactive Pi at the exact repository root. The hourly timer starts automatically, without a start command or confirmation. The first live run is due **after one hour**, not at launch, and can commit and push a Draft to `agent/continuous-improvement`.
+
+- **Check:** `/jsig status` shows session status. `/jsig dry-run` runs an offline check without disabling the timer.
+- **Stop:** `/jsig stop` cancels future cycles for this session only. Wait for active work to finish. Reloading, switching sessions or reopening Pi at the root starts a new one-hour countdown. Keep Pi open for recurring work.
 
 ## Current workflow
 
-The wrapper runs [the Python orchestrator](automation/orchestrator.py). It selects at most one eligible network card from [the task list](automation/tasks.json), MRC-NET-003 through MRC-NET-016. It can draft a ready Stub or revise a designated Draft without demoting it.
+The session timer runs [the Python orchestrator](automation/orchestrator.py). It selects at most one eligible network card from [the task list](automation/tasks.json), MRC-NET-003 through MRC-NET-016. It can draft a ready Stub or revise a designated Draft without demoting it.
 
 Tool-less Pi asks Strata's resident text model to write a sourced procedure. Python checks the candidate, then a fresh model call reviews it against the task criteria and evidence. Correctable defects allow up to two targeted revisions, each subject to the same checks. Python alone controls Git. A passing review allows a Draft only.
 
-After each pair of completed Drafts, or when no card is eligible, the scheduler checks the [read-only rotation](automation/review.py). Completed coverage can leave the worker idle without calling a model. Suggestions stay outside Git for human review. They cannot approve proposals, create tasks, edit files or expand the queue.
+After each pair of completed Drafts, or when no card is eligible, the runner checks the [read-only rotation](automation/review.py). Completed coverage can leave the worker idle without calling a model. Suggestions stay outside Git for human review. They cannot approve proposals, create tasks, edit files or expand the queue.
 
 - **Source limits:** use the network calendar, local references and approved precedents. Flag missing Cisco platform documentation or local policy. Never infer backup requirements from review frequency, invent commands or certify a Guide.
 - **Scope:** public planning material only. No live system actions, tickets, evidence, secrets, role assignments or policy decisions.
