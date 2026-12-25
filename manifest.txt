@@ -1,5 +1,6 @@
 .github/workflows/verify.yml
 .gitignore
+.pi/extensions/jsig.ts
 AGENTS.md
 AUTONOMY-BRIEF.md
 AUTONOMY-RUNLOG.md
@@ -22,6 +23,7 @@ automation/tests/test_handbook.py
 automation/tests/test_inference.py
 automation/tests/test_operations.py
 automation/tests/test_orchestrator.py
+automation/tests/test_pi_extension.py
 automation/tests/test_pipeline.py
 automation/tests/test_preview_store.py
 automation/tests/test_quality.py
