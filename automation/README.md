@@ -68,8 +68,9 @@ at `~/.pi/agent/models.json`. Keep this HTTP(S) endpoint ending in `/v1`
 stable. Before every author, quality review and advisory call, including
 preview and retries, the launcher requests `GET /v1/models` directly, without
 redirects or proxies. The [Strata response](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290)
-must identify exactly one text model. If the model list lacks load status,
-the launcher checks `/health` for matching confirmation. It does not load,
+must identify exactly one loaded text model. If that row lacks `status` or
+`owned_by`, even with `loaded: true`, `/health` must confirm the Strata service,
+loaded state and exact same model ID. The launcher does not load,
 unload or switch models. It never falls back to a different provider.
 
 Each Pi call gets a temporary directory under the private log directory.
@@ -96,18 +97,22 @@ quality check without publication.
 A discovery failure stops the run without quarantining a card or advancing
 the review cursor. Check the sanitized error under the scheduled account:
 
-- **Missing provider or invalid endpoint:** verify the scheduled account's
+- **`Cannot read Strata configuration in Pi models.json`:** verify the scheduled account's
   `models.json` has one `Strata` provider and the expected `/v1` base.
-- **Metadata unreachable or refused:** check Strata availability and direct
-  access. Authentication requires a supported literal credential over HTTPS
-  or loopback, not shell commands or environment references.
+- **`Strata metadata redirect refused` or `Strata TLS verification failed`:**
+  check the direct endpoint and certificate trust. Do not disable verification.
+- **`Strata authentication rejected`:** authentication requires a supported
+  literal credential over HTTPS or loopback, not shell commands or environment
+  references. Remote plain HTTP uses a placeholder, never the configured key.
   Do not copy credentials, configuration or raw server replies into logs.
-- **Missing or ambiguous loaded model:** wait for the model change to finish.
-  Confirm the server reports one loaded text model, not just aliases or a
-  catalog of available downloads.
-- **Unsafe model ID:** check the canonical ID exposed by Strata. Use a
-  Pi-compatible identifier, not a display name containing spaces or flags.
-  Adding an alias to Pi is not a workaround for an unsafe served ID.
+- **`No loaded Strata text model` or `Ambiguous Strata metadata: multiple text models`:**
+  wait for the model change to finish. Confirm one loaded text model, not just
+  aliases or a catalog of downloads. For a health mismatch, check that both
+  endpoints describe the same instance.
+- **`Unsafe Strata model ID`:** use a canonical ID with one or two slash-separated
+  segments, each 1–128 ASCII characters starting with a letter or digit.
+  Only letters, digits, dots, underscores and hyphens are allowed within a
+  segment. Consecutive dots and a `Strata/` prefix are not accepted.
 
 ## Offline acceptance checks
 
