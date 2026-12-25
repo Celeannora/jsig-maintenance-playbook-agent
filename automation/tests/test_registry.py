@@ -55,6 +55,27 @@ class RegistryTests(unittest.TestCase):
         self.command("card_registry", "--check")
         self.assertEqual(before, {p: p.read_bytes() for p in self.cards.rglob("*.md")})
 
+    def test_generators_use_registry_base_under_path_alias(self):
+        # A second spelling, like Windows short temp paths, without requiring
+        # symlink privileges. Each generator must produce the expected index key.
+        alias = self.tools / ".." / "tools"
+        script = """
+import runpy, sys
+from pathlib import Path
+tools = Path(sys.argv[1])
+sys.path.insert(0, str(tools))
+import card_registry
+records = card_registry.load_registry()
+for family, (_, _, name) in card_registry.FAMILIES.items():
+    module = runpy.run_path(str(tools / (name + ".py")))
+    index = card_registry.CARDS / family / "INDEX.md"
+    if index not in module["outputs"](records):
+        sys.exit(name + " missing canonical index " + str(index))
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script, str(alias)],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_unregistered_card_and_ownership_mismatch_stop_before_writes(self):
         unknown = self.cards / "master/MRC-999.md"
         unknown.write_bytes(b"Do not delete")

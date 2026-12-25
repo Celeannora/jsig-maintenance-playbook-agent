@@ -50,11 +50,11 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(__file__))
+TOOLS_DIR = str(Path(__file__).resolve().parent)
+sys.path.insert(0, TOOLS_DIR)
 import card_registry as registry
 from build_mrc_cards import load_patterns  # noqa: E402
 
-TOOLS_DIR = os.path.dirname(__file__)
 EXEC_PLAN_DIR = os.path.dirname(TOOLS_DIR)
 
 CALENDAR_OUT = os.path.join(EXEC_PLAN_DIR, "OPERATIONAL-TASKING.md")
