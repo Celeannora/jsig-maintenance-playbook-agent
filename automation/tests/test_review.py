@@ -30,13 +30,13 @@ class ReviewTests(unittest.TestCase):
         self.log = Mock()
         self.base = runner.git(ROOT, "rev-parse", "HEAD")
 
-    def run_review(self, dry=False, git=None):
+    def run_review(self, dry=False, git=None, now=runner.now, pairs=None):
         def fixture(root, cmd, *args):
             if cmd == "ls-tree":
                 return "100644 blob abc\tREADME.md\0"
             return "Open item: assign a reviewer"
         review.run(ROOT, self.logs, self.base, dry, self.log, git or fixture, self.model,
-                   lambda root: self.base, runner.now)
+                   lambda root: self.base, now, pairs)
         return review.load(ROOT, self.logs)
 
     def test_inventory_and_rotation_on_real_committed_docs(self):
@@ -155,6 +155,92 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("README.md@0", missed["missed"])
         self.assertFalse(missed["findings"])
         self.assertFalse(self.run_review()["missed"])
+
+    def test_post_queue_rotation_idle_and_fresh_lenses(self):
+        def clock():
+            return "2026-01-01T00:00:00+00:00"
+
+        first = self.run_review(now=clock)
+        self.run_review(now=clock)
+        state = self.run_review(now=clock)
+        self.assertEqual(state["novel_total"], 1)
+        self.assertEqual(state["last"]["duplicates"], 1)
+        self.assertEqual(len({call.args[0].split("Focus: ")[1].split(". Advisory")[0]
+                              for call in self.model.call_args_list}), 3)
+        before = self.path.read_bytes()
+        self.run_review(dry=True, now=clock, pairs=5)
+        self.assertEqual(self.path.read_bytes(), before)
+        idle = self.run_review(now=clock, pairs=5)
+        self.assertEqual(idle["pairs"], 5)
+        self.assertEqual(self.log.call_args.args[0], "review_idle")
+        self.assertEqual(self.model.call_count, 3)
+        resumed = self.run_review(now=lambda: "2026-01-08T00:00:00+00:00")
+        self.assertEqual(self.model.call_count, 4)
+        self.assertNotEqual(resumed["last"]["focus"], first["last"]["focus"])
+        self.assertEqual(resumed["findings"], first["findings"])
+
+    def test_changed_blob_reopens_and_moved_evidence_deduplicates(self):
+        for _ in range(3):
+            state = self.run_review()
+        original = state["findings"]
+        row = "Open item: assign a reviewer"
+
+        def fixture(root, cmd, *args):
+            return "100644 blob def\tREADME.md\0" if cmd == "ls-tree" else "New task: check signoff\n" + row
+
+        new = dict(ITEM, quote="New task", issue="Missing signoff")
+        self.model.return_value = json.dumps({"findings": [new, dict(ITEM, line=2)]})
+        state = self.run_review(git=fixture)
+        self.assertEqual(state["last"]["count"], 1)
+        self.assertEqual(state["last"]["duplicates"], 1)
+        self.assertEqual(state["novel_total"], 2)
+        self.assertEqual(state["findings"]["planning-and-reporting"]["README.md:1"],
+                         original["planning-and-reporting"]["README.md:1"])
+        self.assertIn("already flagged (skip): 2: Open item", self.model.call_args.args[0])
+
+    def test_interleaves_long_files_and_discovers_unfinished_work(self):
+        def fixture(root, cmd, *args):
+            if cmd == "ls-tree":
+                return ("100644 blob abc\tREADME.md\0"
+                        "100644 blob def\texecution-plan/README.md\0"
+                        "100644 blob 123\treference/new-tool/README.md\0")
+            return {"abc": "x" * 18000, "def": "Guide\n- [ ] Verify review handoff",
+                    "123": "Pending owner selection"}[args[-1]]
+
+        self.model.return_value = EMPTY
+        states = [self.run_review(git=fixture) for _ in range(5)]
+        self.assertEqual([s["last"]["path"] for s in states],
+                         ["README.md", "reference/new-tool/README.md", "execution-plan/README.md",
+                          "reference/new-tool/README.md", "README.md"])
+        self.assertGreater(states[-1]["last"]["offset"], 0)
+        self.assertIn("possible unfinished work on lines 2.", self.model.call_args_list[2].args[0])
+        shrunk = self.run_review()
+        self.assertEqual(list(shrunk["documents"]), ["README.md"])
+        self.assertEqual(list(shrunk["projects"]), ["planning-and-reporting"])
+
+    def test_capacity_never_overwrites_human_decisions(self):
+        state = review.load(ROOT, self.logs)
+        saved = {"README.md:2": {"quote": "Decision record", "needs_human_decision": True}}
+        state["findings"]["planning-and-reporting"] = saved
+        review.save(self.path, state)
+        with patch.object(review, "MAX_FINDINGS", 1):
+            result = self.run_review()
+        self.assertEqual(result["findings"], state["findings"])
+        self.assertEqual(result["last"]["overflow"], 1)
+        self.assertEqual(result["last"]["count"], 0)
+        self.log.assert_any_call("review_capacity", overflow=1, limit=1)
+
+    def test_migration_and_bounded_misses(self):
+        state = review.load(ROOT, self.logs)
+        state["projects"]["planning-and-reporting"] = {"next": "README.md", "offset": 5}
+        state["missed"] = {"older@0": {}, "recent@0": {}}
+        review.save(self.path, state)
+        self.model.return_value = "malformed"
+        with patch.object(review, "MAX_MISSED", 2), self.assertRaisesRegex(RuntimeError, "cursor advanced"):
+            self.run_review()
+        result = review.load(ROOT, self.logs)
+        self.assertEqual(result["last"]["offset"], 5)
+        self.assertEqual(list(result["missed"]), ["recent@0", "README.md@5"])
 
     def test_outage_and_failed_save_preserve_cursor(self):
         self.run_review()

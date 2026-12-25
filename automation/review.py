@@ -1,5 +1,7 @@
 """Read one committed public planning excerpt; persist advisory results outside Git."""
 
+from datetime import datetime, timedelta
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,7 +15,16 @@ FOCI = (
     "Missing steps, unclear handoffs, ambiguous owners and stopping conditions",
     "Evidence quality, acceptance criteria and unsupported policy or cadence claims",
     "Process simplification, internal consistency and usability for a new operator",
+    "Unresolved dependencies, explicitly deferred work and what would unblock it",
+    "Exceptions, failure recovery and evidence needed before a human can close a gap",
+    "Contradictory requirements, stale assumptions and testable completion criteria",
 )
+PASSES = 3
+COOLDOWN = timedelta(days=7)
+MAX_FINDINGS = 1000
+MAX_MISSED = 128
+OPEN_WORK = re.compile(r"\[ \]|\b(?:TODO|TBD|FIXME|unresolved|pending|blocked|deferred|stub)\b"
+                       r"|\b(?:open questions?|decision needed|not yet|needs review)\b", re.I)
 ROLES = (
     "AO Agency-Component-Head CCP CIO CISO DAO General-Users ISO ISSE ISSM ISSO "
     "Information-Owner-Steward MBO PSO Privileged-Users Risk-Executive-Function SCA"
@@ -146,20 +157,35 @@ def context(project, name, docs, files, lines, read):
     return "\n".join(snippets)
 
 
+def evidence_id(row):
+    """Line identity survives movement; no additional source text in state."""
+    return hashlib.sha256(" ".join(row.split()).encode()).hexdigest()
+
+
 def overlapping(existing, name, lines):
     """Only re-send evidence still present in this excerpt, never raw log/state text."""
     matches = {}
+    by_row = {item["evidence_id"]: item for item in existing.values()
+              if item.get("path") == name and "evidence_id" in item}
     for n, row in lines.items():
         previous = existing.get(f"{name}:{n}", {})
+        if "evidence_id" in previous:
+            previous = {}
+        matched = by_row.get(evidence_id(row))
+        previous = matched or previous
         quote = previous.get("quote")
         if isinstance(quote, str) and 8 <= len(quote) <= 200 and quote in row:
             matches[n] = quote
+        elif matched:
+            # Only whitespace changed. Reuse visible text, not stale quotations.
+            matches[n] = row[:80]
     return matches
 
 
 def prompt(project, path, question, focus, siblings, lines, snippets="", prior=None):
     numbered = "\n".join(f"{n}: {line}" for n, line in lines.items())
     previous = "; ".join(f"{n}: {q[:80]}" for n, q in list((prior or {}).items())[:4])
+    signals = [str(n) for n, row in lines.items() if OPEN_WORK.search(row)]
     return f"""Read-only planning review: {path}
 {MISSION}
 Project: {project}. {question}
@@ -181,6 +207,8 @@ just its topic. Use only the primary excerpt for evidence. Schema:
 category: workflow|evidence|consistency|policy|usability. confidence (evidence)
 and priority (impact): low|medium|high. Prose: 8-400 characters per field.
 Use true if an authorized person must decide, not merely verify.
+Check possible unfinished work on lines {', '.join(signals[:10]) or 'not flagged'}.
+Markers alone are not findings. Identify the blocker and a verifiable next step.
 Prior evidence already flagged (skip): {previous or 'none'}
 Related snippets (context only, partial):
 {snippets or 'none'}
@@ -248,16 +276,79 @@ def load(root, logs):
             {"cycle": 1, "next": "", "projects": {}, "findings": {}, "missed": {}, "pairs": 0})
 
 
+def select(state, projects, files, stamp):
+    """Round-robin at both levels; one small cursor per current document."""
+    order = list(projects)
+    start = order.index(state["next"]) if state["next"] in projects else 0
+    active = {p for _, paths in projects.values() for p in paths}
+    state["documents"] = {p: d for p, d in state.get("documents", {}).items() if p in active}
+    state["projects"] = {p: d for p, d in state["projects"].items() if p in projects}
+    for index in range(start, start + len(order)):
+        project = order[index % len(order)]
+        docs = projects[project][1]
+        cursor = state["projects"].get(project, {})
+        first = docs.index(cursor["next"]) if cursor.get("next") in docs else 0
+        for pos in range(first, first + len(docs)):
+            name = docs[pos % len(docs)]
+            doc = state["documents"].get(name)
+            if not doc or doc["blob"] != files[name]:
+                # Migrate the old single-document cursor once, but never resume
+                # in the middle of changed text with a stale character offset.
+                offset = cursor.get("offset", 0) if not doc and cursor.get("next") == name else 0
+                doc = dict(blob=files[name], offset=offset, passes=0, lens=docs.index(name) % PASSES)
+            if doc.get("until") and datetime.fromisoformat(doc["until"]) > stamp:
+                continue
+            state["documents"][name] = doc
+            state["cycle"] += index // len(order)
+            return project, name, doc
+    return None
+
+
+def retain(state, details, items, lines):
+    """Never overwrite a decision or silently evict a finding to make room."""
+    existing = state["findings"].get(details["project"], {})
+    total = sum(map(len, state["findings"].values()))
+    state.setdefault("novel_total", total)
+    added = duplicates = overflow = 0
+    for item in items:
+        n = item["line"]
+        ref = f"{details['path']}:{n}"
+        if overlapping(existing, details["path"], {n: lines[n]}):
+            duplicates += 1
+        elif total + added >= MAX_FINDINGS:
+            overflow += 1
+        else:
+            identity = evidence_id(lines[n])
+            if ref in existing:
+                ref += "@" + identity
+            existing[ref] = {**details, **item, "evidence_id": identity}
+            state["findings"][details["project"]] = existing
+            added += 1
+    state["novel_total"] += added
+    return added, duplicates, overflow
+
+
 def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
     state = load(root, logs)
     tree = git(root, "ls-tree", "-rz", base)
     projects, files = inventory(tree)
     order = list(projects)
-    project = state["next"] if state["next"] in projects else order[0]
+    stamp = datetime.fromisoformat(now())
+    selected = select(state, projects, files, stamp)
+    if not selected:
+        # Do not block the card queue on an already-covered pair milestone.
+        if not dry and pairs is not None and pairs != state["pairs"]:
+            if clean(root) != base:
+                raise RuntimeError("checkout changed during review")
+            state["pairs"] = pairs
+            save(logs / "review-state.json", state)
+        log("review_idle", next_due=min(d["until"] for d in state["documents"].values()))
+        if dry:
+            log("dry_run_complete", review=None, prompt_chars=0)
+        return
+    project, name, doc = selected
     question, docs = projects[project]
-    cursor = state["projects"].get(project, {})
-    name = cursor.get("next") if cursor.get("next") in docs else docs[0]
-    offset = cursor["offset"] if cursor.get("next") == name else 0
+    offset = doc["offset"]
     text = git(root, "cat-file", "blob", files[name])
     if name in SECTIONS:
         # Keep the current section's source line numbers, never send the history.
@@ -271,7 +362,7 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
             offset = section.start()
     lines, following = excerpt(text, offset)
     cycle = state["cycle"]
-    focus = FOCI[(cycle - 1) % len(FOCI)]
+    focus = FOCI[(doc["lens"] + doc["passes"]) % len(FOCI)]
     siblings = docs[:12]
     if project == "tools-and-templates":
         siblings += re.findall(r"100(?:644|755) blob [a-f0-9]+\t(templates/CCR-(?:Facilities|Hardware|Network|Other-General|Security|Software)\.docx)\0", tree)
@@ -301,7 +392,7 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
         # Process errors and timeouts propagate without advancing the cursor.
         reply = model(request, logs)
         try:
-            items = [item for item in validate(reply, lines) if item["line"] not in prior]
+            items = validate(reply, lines)
             break
         except (ValueError, RecursionError):
             log("review_rejected", attempt=attempt, path=name)
@@ -310,16 +401,24 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
         raise RuntimeError("checkout changed during review")
     details["reviewed_at"] = now()
     key = f"{name}@{offset}"
+    count, duplicates, overflow = None, 0, 0
+    state["missed"].pop(key, None)
     if items is None:
         state["missed"][key] = details
+        while len(state["missed"]) > MAX_MISSED:
+            state["missed"].pop(next(iter(state["missed"])))
     else:
-        state["missed"].pop(key, None)
-        for item in items:
-            ref = f"{name}:{item['line']}"
-            state["findings"].setdefault(project, {})[ref] = {**details, **item}
-    state["last"] = dict(details, count=None if items is None else len(items))
-    next_doc = name if following else docs[(docs.index(name) + 1) % len(docs)]
-    state["projects"][project] = dict(next=next_doc, offset=following)
+        count, duplicates, overflow = retain(state, details, items, lines)
+    state["last"] = dict(details, count=count, duplicates=duplicates, overflow=overflow)
+    doc["offset"] = following
+    doc.pop("until", None)
+    if not following:
+        doc["passes"] += 1
+        if doc["passes"] == PASSES:
+            doc.update(passes=0, lens=(doc["lens"] + PASSES) % len(FOCI),
+                       until=(stamp + COOLDOWN).isoformat())
+    next_doc = docs[(docs.index(name) + 1) % len(docs)]
+    state["projects"][project] = dict(next=next_doc, offset=state["documents"].get(next_doc, {}).get("offset", 0))
     if pairs is not None:
         state["pairs"] = pairs
     index = order.index(project) + 1
@@ -329,4 +428,7 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
     if items is None:
         log("review_missed", **details)
         raise RuntimeError("review missed after two invalid replies; cursor advanced")
-    log("review_complete", **details, count=len(items), next_project=state["next"])
+    if overflow:
+        log("review_capacity", overflow=overflow, limit=MAX_FINDINGS)
+    log("review_complete", **details, count=count, duplicates=duplicates,
+        novel_total=state["novel_total"], next_project=state["next"])
