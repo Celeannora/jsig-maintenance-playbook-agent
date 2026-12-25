@@ -17,7 +17,7 @@ def approval(answer, task):
         "decision": "ACCEPT",
         "criteria": [
             {"id": key, "result": "PASS",
-             "evidence": next(s["action"] for s in steps if key in s["criteria"])}
+             "evidence": next(f"{i}.action" for i, s in enumerate(steps, 1) if key in s["criteria"])}
             for key in worker.criteria(task)
         ],
         "findings": [], "unresolved_dependencies": [],
@@ -69,9 +69,34 @@ class QualityTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.validate(**changes)
 
+    def test_legacy_quotes_and_field_references(self):
+        self.reply["criteria"][0]["evidence"] = "Compare backup events"
+        self.reply["criteria"][1]["evidence"] = "2.decision"
+        self.assertIsNone(self.validate())
+        for invalid in ("1.decision", "0.action", "2.criteria", "9.capture", "2.action "):
+            self.reply["criteria"][1]["evidence"] = invalid
+            with self.assertRaises(ValueError):
+                self.validate()
+
+    def test_minor_polish_needs_explicit_accept_and_all_pass(self):
+        minor = dict(FINDING, severity="MINOR", location="1.action")
+        del minor["quote"]
+        self.assertIsNone(self.validate(findings=[minor]))
+        for updates in ({"decision": "REVISE"}, {"findings": [minor | {"location": "3.action"}]},
+                        {"findings": [minor | {"quote": "Review router"}]},
+                        {"unresolved_dependencies": ["Missing evidence"]}):
+            with self.assertRaises(ValueError) as error:
+                self.validate(**({"findings": [minor]} | updates))
+            self.assertNotIsInstance(error.exception, quality.Revise)
+        with self.assertRaises(quality.Revise):
+            self.validate(decision="REVISE", findings=[minor | {"severity": "BLOCKER"}])
+        self.reply["criteria"][0]["result"] = "FAIL"
+        with self.assertRaises(ValueError):
+            self.validate(findings=[minor])
+
     def test_revise_is_specific_and_defer_is_distinct(self):
         self.reply["criteria"][0]["result"] = "FAIL"
-        with self.assertRaisesRegex(ValueError, "C1 FAIL.*Compare the event timestamps"):
+        with self.assertRaisesRegex(quality.Revise, "C1 FAIL.*Compare the event timestamps"):
             self.validate(decision="REVISE", findings=[FINDING])
         self.reply["criteria"][0]["result"] = "UNVERIFIABLE"
         with self.assertRaisesRegex(quality.Defer, "Missing local policy"):

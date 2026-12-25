@@ -19,7 +19,7 @@ VALID = json.dumps({"steps": [
     {"action": "Record the latest attempt outcome separately from the last successful backup timestamp for each router.",
      "expected": "Failed, partial and skipped attempts never count as successful backups.",
      "capture": "Job identifier, outcome and both timestamps.",
-     "decision": "Escalate missing history or unexplained loss immediately and never pass unverified coverage.",
+     "decision": "Escalate missing history or unexplained loss immediately upon discovery. Leave incomplete evidence unverified and never pass it.",
      "criteria": ["C2", "C4"], "source_ids": ["S2"]},
     {"action": "Compare the last success with the approved local backup schedule, not the weekly review cadence.",
      "expected": "The last successful backup meets the approved recency policy.",
@@ -27,9 +27,9 @@ VALID = json.dumps({"steps": [
      "decision": "Flag stale records and mark recency unverified when policy is absent.",
      "criteria": ["C3"], "source_ids": ["S2"]},
     {"action": "Reconcile approved router change tickets with successful backups where policy requires a post-change backup.",
-     "expected": "Each applicable change has a timely backup or an outstanding deadline.",
+     "expected": "A successful backup after the effective change and by the deadline satisfies the requirement.",
      "capture": "Change identifier, effective time, backup reference and deadline.",
-     "decision": "Track pending items separately and escalate overdue backups.",
+     "decision": "Without a success mark pending before the deadline and overdue after it. Escalate missed deadlines even after late success. Missing timing evidence stays unverified.",
      "criteria": ["C5"], "source_ids": ["S2"]},
     {"action": "Verify exception approval and expiry against each router discrepancy.",
      "expected": "Every exception is authorized, in scope and current.",
@@ -189,8 +189,18 @@ class WorkerTests(unittest.TestCase):
             worker.apply_response(self.root, task, reply)
         reply = reply.replace('"C1"', '"C1", "C7"').replace(
             "protected device.", "protected device. Check configuration and rule-set coverage separately.")
+        with self.assertRaisesRegex(ValueError, "C7"):
+            worker.apply_response(self.root, task, reply)
+        reply = reply.replace('"C2"', '"C2", "C7"').replace(
+            "both timestamps.", "both timestamps and coverage decision per type.")
         worker.apply_response(self.root, task, reply)
         worker.verify_result(self.root, task)
+
+    def test_complete_backup_decisions(self):
+        for omitted in ("incomplete", "immediately upon discovery", "satisfies", "pending",
+                        "overdue", "late", "missed", "Missing timing evidence stays unverified"):
+            with self.subTest(omitted=omitted), self.assertRaisesRegex(ValueError, "C[45]"):
+                worker._steps(VALID.replace(omitted, "other"), self.task)
 
     def test_blocked_and_excluded(self):
         self.assertIsNone(worker.select_task(self.root, set(worker.IDS)))

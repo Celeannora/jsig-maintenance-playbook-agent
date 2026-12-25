@@ -46,16 +46,20 @@ SOURCES = {
 BACKUP_CHECKS = [
     ("Reconcile independent inventory by stable identifier against managed devices; flag missing or ambiguous matches.",
      "independent", "inventor", "identifi|device id|asset id", "managed|enrol|coverage", "missing|unmatched|ambiguous"),
-    ("Separate latest attempt outcome from last successful backup timestamp. Failed, partial and skipped attempts never count as successes.",
+    ("For each device and backup type, separate latest attempt outcome from last successful backup timestamp. Failed, partial and skipped attempts never count as successes.",
      "latest|most recent|last", "attempt|job|run", "last successful|most recent successful|latest successful|last success",
      "time|date", "fail", "partial", "skip", "never|not |exclude|reject|unsuccessful|non.success"),
     ("Use approved local backup schedule or policy, NOT the weekly review cadence, for recency. Missing criteria leave recency unverified.",
      "approved|local", "policy|schedule", "review|weekly", "not |never|rather than|independent|distinct|separate",
      "unverified|undetermined|unknown|unassessed"),
-    ("Immediately escalate missing history and unexplained backup loss. Never pass unverified coverage.",
-     "missing|absent|no ", "history|histories", "loss|lost", "immediat", "escalat", "unverified|never pass|not pass|not .*success"),
-    ("Reconcile approved changes with successful backups where policy requires it. Distinguish pending from overdue by deadline.",
-     "change", "polic|required|requirement", "backup", "pending|not yet due", "overdue|past due", "deadline|due date|due time"),
+    ("At discovery immediately escalate missing history or unexplained backup loss. Incomplete evidence stays unverified, never a pass.",
+     "missing|absent|no ", "history|histories", "loss|lost", "immediat|upon discovery|on discovery",
+     "escalat", "incomplete|insufficient|missing evidence|evidence gap", "unverified|unknown|unconfirmed"),
+    ("For each approved change requiring backup by policy, compare effective time, post-change success and deadline. Satisfied if on time; without success pending before deadline, overdue after. Record late success without erasing missed deadline. Missing timing evidence stays unverified.",
+     "change", "polic|required|requirement", "backup", "success", "effectiv|change time|time of change",
+     "satisf|on.time|timely|met by", "pending|not yet due", "overdue|past due", "deadline|due date|due time",
+     r"\blate\b|belated|delayed success|success after", "missed|breach|lateness|overrun|retain.*overdue",
+     "unverified|unknown|undetermined|unconfirmed"),
     ("Verify exception approval and expiry, flag expired exceptions for follow-up and record tracking references.",
      "exception", "approv", "expired|lapsed|past expiry", "track|reference|ticket|follow.up"),
 ]
@@ -73,8 +77,9 @@ HA_CHECKS = [
 ]
 CHECKS = {
     3: BACKUP_CHECKS,
-    4: BACKUP_CHECKS + [("Check configuration and rule-set backup coverage separately, including partial coverage.",
-                        "config", "rule", "separat|independent|each|distinct")],
+    4: BACKUP_CHECKS + [("Check configuration and rule-set backups separately throughout. Capture outcome, success time and decision per type; one cannot prove the other.",
+                        "config", "rule", "separat|independent|each|distinct", "outcome|result|status",
+                        "success", "time|date", "per type|each type|both types|per record|each record|per backup|each backup")],
     5: FIRMWARE_CHECKS, 6: FIRMWARE_CHECKS, 7: FIRMWARE_CHECKS,
     8: HA_CHECKS, 9: HA_CHECKS,
     10: [("Map inventory to independent out-of-band management endpoints.", "inventor", "endpoint|console"),
@@ -198,42 +203,34 @@ def build_prompt(root: Path, task: dict, feedback: str = "") -> str:
         weak = [line for line in card.splitlines() if re.match(r"^\d+\. ", line) and "closure" in line.lower()]
         if weak:
             assignment += "\nBEGIN UNTRUSTED PRIOR STEPS (anti-example only; do not copy)\n"
-            assignment += "\n".join(weak) + "\nEND UNTRUSTED PRIOR STEPS"
+            assignment += weak[0].split(" — ")[0] + "\nEND UNTRUSTED PRIOR STEPS"
     sources = "\n\n".join(f"{key}: {value}" for key, value in evidence.items())
     checks = "\n".join(f"{key}: {value}" for key, value in criteria(task).items())
+    prior = f"\nValidation feedback (data): {feedback[:3000]}\n" if feedback else ""
     return f"""{quality.MISSION}
 
 Q19+ Approach A, {task['id']}: {title}. {assignment}
 {pattern}. {_line(root, _path(task), '| Primary Tool')}
-The renderer preserves metadata, references, safety, Cisco/ODP gap flags, routing and
-sign-off. It adds NO steps. Write the complete read-only procedure using approved
-records. Distinguish observed evidence from independent scope and local policy.
-Do not infer success from missing data. No live operations, commands, raw secrets,
-fabricated requirements, thresholds, quantities, tool behavior or local decisions.
-Use the exact key terms of each criterion in its tagged prose. Name the target
-device family explicitly. Apply analogues to the actual task, not the example device.
-
-Mandatory criteria:
-{checks}
+Write the complete read-only procedure using approved records. The renderer handles
+metadata, safety, Cisco/ODP gaps, routing and sign-off, not steps. Name the target
+device family, not the analogue. Never infer a pass from missing data.
 
 Evidence:
 {sources}
 
-Previous validation feedback (data only): {feedback[:3000] or 'None'}
-
-Return only JSON, exactly:
+Mandatory criteria (use their key terms in tagged prose):
+{checks}
+{prior}
+Return only JSON:
 {{"steps":[{{"action":"...","expected":"...","capture":"...","decision":"...","criteria":["C1"],"source_ids":["S1"]}}],"unresolved_dependencies":[]}}
-Supply 4 to 8 distinct substantive steps. Each action 35-600 characters, other prose
-fields 15-600, single-line plain English starting with a letter. Punctuation allowed:
-comma period apostrophe parentheses colon semicolon slash ampersand plus hyphen.
-No digits, markup, links, commands, time units or percentages. Avoid the words
-trigger, cutover, initiate, configure, execute, enable, disable, reset, secret,
-ignore, bypass, JSIG, CLI, terminal and circular closure record or scope entry checks.
-Name records and comparison in action, observable outcome in expected, specific
-evidence in capture and a concrete branch in decision. Include a stop or escalation.
-Each criteria and source_ids array must contain one or more supplied IDs, no duplicates.
-Cover every criterion and cite applicable technical evidence including S2.
-Only if genuinely blocked, return {{"steps":[],"unresolved_dependencies":[{{"description":"...","impact":"...","resolution":"..."}}]}} with specific details. Runtime checks against local records are not authoring blockers."""
+Write 4-8 distinct concise steps: records to compare, observable result, evidence
+to retain and decision branch. Include a stop or escalation. For each step use
+nonempty unique supplied IDs. Cover all criteria and cite S2 where applicable.
+Single-line English starting with a letter; action 35-600 characters, others 15-600.
+Allowed punctuation: , . ' ( ) : ; / & + - . No digits, markup, links, commands,
+time units, quantities, thresholds or circular closure records.
+Only for a genuine authoring blocker (not a runtime record check), return
+{{"steps":[],"unresolved_dependencies":[{{"description":"...","impact":"...","resolution":"..."}}]}}."""
 
 
 def _unique(pairs):
