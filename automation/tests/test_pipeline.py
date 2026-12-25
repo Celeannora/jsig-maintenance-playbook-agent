@@ -234,7 +234,8 @@ class BacklogTest(Checkout):
 
     def verdict(self, decision="ACCEPT"):
         from test_change_critic import approval as change_approval
-        (self.base / "reply").write_text(change_approval("0" * 16, decision), encoding="utf-8")
+        reply = change_approval("0" * 16, decision, self.job["recipe"])
+        (self.base / "reply").write_text(reply, encoding="utf-8")
 
     def fire(self, *flags, expected_exit=0):
         logs = set(self.logs.glob("run-*.log"))
