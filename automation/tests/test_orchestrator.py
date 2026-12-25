@@ -1,6 +1,6 @@
 """Offline integration tests: disposable Git repos, stand-in gates and worker."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 import os
@@ -11,11 +11,15 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import inference
 import orchestrator as runner
+import preview_store
 import quality
 
 
 def apply(root, task, answer):
+    if answer == "malformed":
+        raise json.JSONDecodeError("invalid JSON", answer, 0)
     if answer == "bad":
         raise ValueError("bad answer")
     (root / "card").write_text(answer)
@@ -32,7 +36,7 @@ class TestCycle(unittest.TestCase):
         self.root = parent / "scheduled checkout"
         self.logs = parent / "logs"
         bare = parent / "origin.git"
-        self.logs.mkdir()
+        self.logs.mkdir(mode=0o700)
         self.root.mkdir()
         runner.git(parent, "init", "--bare", str(bare))
         self.git("init", "-b", runner.BRANCH)
@@ -101,7 +105,7 @@ class TestCycle(unittest.TestCase):
 
     def test_judge_rewrite_and_rejudge_before_shipping(self):
         self.model.side_effect = ["first", "revise", "second", "pass"]
-        self.validate.side_effect = [ValueError("missing evidence"), None]
+        self.validate.side_effect = [quality.Revise("missing evidence"), None]
         self.cycle()
         self.worker.build_prompt.assert_called_once()
         self.repair.assert_called_once_with("test", "first", "missing evidence")
@@ -111,14 +115,86 @@ class TestCycle(unittest.TestCase):
         self.assertEqual("second", (self.root / "card").read_text())
         self.assertEqual(self.base, self.git("rev-parse", "HEAD^"))
 
-    def test_judge_never_bypassed(self):
-        self.validate.side_effect = ValueError("not approved")
+    def test_repeated_revisions_quarantine_after_two_rewrites(self):
+        self.validate.side_effect = quality.Revise("not approved")
         with self.assertRaisesRegex(RuntimeError, "quarantined"):
+            self.cycle()
+        self.assertEqual(self.model.call_count, 6)
+        self.assertEqual(self.repair.call_count, 2)
+        self.assertEqual(self.validate.call_count, 3)
+        self.assertIn("MRC-NET-003", json.loads((self.logs / "quarantine.json").read_text()))
+        self.unchanged()
+
+    def test_invalid_author_exhausts_two_format_repairs(self):
+        self.model.return_value = "malformed"
+        with self.assertRaisesRegex(RuntimeError, "quarantined"):
+            self.cycle()
+        self.assertEqual(self.model.call_count, 3)
+        self.assertEqual(self.worker.apply_response.call_count, 3)
+        self.assertEqual(self.repair.call_count, 2)
+        self.validate.assert_not_called()
+        self.assertIn("MRC-NET-003", json.loads((self.logs / "quarantine.json").read_text()))
+        self.unchanged()
+
+    def test_format_retries_shared_across_author_length_and_critic(self):
+        self.model.side_effect = ["malformed", "first", inference.Truncated("cut", "served-test"),
+                                  "invalid verdict"]
+        self.validate.side_effect = ValueError("invalid verdict")
+        with self.assertRaisesRegex(RuntimeError, "invalid critic response"):
             self.cycle()
         self.assertEqual(self.model.call_count, 4)
         self.repair.assert_called_once()
-        self.assertEqual(self.validate.call_count, 2)
+        self.validate.assert_called_once()
+        self.assertFalse((self.logs / "quarantine.json").exists())
         self.unchanged()
+
+    def test_malformed_critic_retries_same_candidate(self):
+        self.model.side_effect = ["first", "invalid", "still invalid", "pass"]
+        self.validate.side_effect = [ValueError("format"), ValueError("format"), None]
+        self.cycle()
+        self.assertEqual([c.args[:2] for c in self.validate.call_args_list], [
+            ("invalid", "first"), ("still invalid", "first"), ("pass", "first")])
+        self.worker.apply_response.assert_called_once()
+        self.repair.assert_not_called()
+        self.assertEqual("first", (self.root / "card").read_text())
+
+    def test_malformed_critic_exhaustion_does_not_quarantine(self):
+        self.validate.side_effect = ValueError("invalid verdict")
+        with self.assertRaises(RuntimeError):
+            self.cycle()
+        self.assertEqual(self.model.call_count, 4)
+        self.assertEqual(self.validate.call_count, 3)
+        self.worker.apply_response.assert_called_once()
+        self.repair.assert_not_called()
+        self.assertFalse((self.logs / "quarantine.json").exists())
+        self.unchanged()
+
+    def test_truncation_retries_expanded_with_same_model_then_stops(self):
+        for stage in ("author", "critic"):
+            with self.subTest(stage=stage):
+                self.model.reset_mock()
+                failure = inference.Truncated("cut short", "served-test")
+                prefix = ["first"] if stage == "critic" else []
+                self.model.side_effect = prefix + [failure] * 3
+                with self.assertRaises(RuntimeError):
+                    self.cycle()
+                calls = self.model.call_args_list[len(prefix):]
+                self.assertEqual(len(calls), 3)
+                self.assertFalse(calls[0].kwargs.get("expanded", False))
+                for retry in calls[1:]:
+                    self.assertTrue(retry.kwargs["expanded"])
+                    self.assertEqual(retry.kwargs["expected_model"], "served-test")
+                self.repair.assert_not_called()
+                self.assertFalse((self.logs / "quarantine.json").exists())
+                self.unchanged()
+
+    def test_truncation_can_recover_without_author_rewrite(self):
+        self.model.side_effect = ["first", inference.Truncated("cut", "served-test"), "pass"]
+        self.cycle()
+        self.worker.apply_response.assert_called_once()
+        self.validate.assert_called_once_with("pass", "first", self.worker.select_task.return_value)
+        self.repair.assert_not_called()
+        self.assertEqual("first", (self.root / "card").read_text())
 
     def test_defer_stops_immediately(self):
         state = self.logs / "quarantine.json"
@@ -145,19 +221,64 @@ class TestCycle(unittest.TestCase):
 
     def test_preview_rejected_shows_only_checked_diff_without_state_changes(self):
         self.worker._queue.return_value["tasks"] = [{"status": "done"}] * 2
-        self.model.side_effect = ["first", "private verdict", "bad"]
-        self.validate.side_effect = ValueError("C1 FAIL: " + "x" * 500 + " Fix: cite the scope.\x1b")
+        self.model.side_effect = ["first", "private verdict", "bad", "bad"]
+        self.validate.side_effect = quality.Revise("C1 FAIL: " + "x" * 500 + " Fix: cite the scope.\x1b")
         output = StringIO()
         with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "preview not approved"):
             self.cycle(preview=True)
         self.assertIn("NOT APPROVED", output.getvalue())
         self.assertIn("+first", output.getvalue())
         self.assertNotIn("private verdict", output.getvalue())
-        self.assertIn("C1 FAIL", output.getvalue())
-        self.assertIn("Fix: cite the scope.", output.getvalue())
+        self.assertNotIn("Fix: cite the scope.", output.getvalue())
         self.assertNotIn("\x1b", output.getvalue())
         self.assertNotIn("x" * 201, output.getvalue())
-        self.assertEqual(list(self.logs.iterdir()), [])
+        self.assertFalse((self.logs / "quarantine.json").exists())
+        self.assertFalse((self.logs / "review-state.json").exists())
+        self.assertFalse((self.logs / preview_store.FILENAME).exists())
+        self.unchanged()
+
+    def test_promote_replays_approved_tree_without_new_inference(self):
+        self.model.side_effect = ["first", "pass"]
+        with redirect_stdout(StringIO()):
+            self.cycle(preview=True)
+        self.unchanged()
+        path = self.logs / preview_store.FILENAME
+        approved = json.loads(path.read_text())
+        self.assertEqual(approved["base"], self.base)
+        self.model.reset_mock()
+        self.model.side_effect = AssertionError("promotion must not invoke inference")
+        self.validate.reset_mock()
+        runner.cycle(self.root, self.logs, False, self.log, promote=True)
+        self.model.assert_not_called()
+        self.validate.assert_called_once_with("pass", "first", self.worker.select_task.return_value)
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), approved["tree"])
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.base)
+        self.assertEqual(runner.clean(self.root), runner.remote_head(self.root))
+        self.assertFalse(path.exists())
+
+    def test_admin_modes_standalone_no_work_or_model(self):
+        task = "MRC-NET-003"
+        state = self.logs / "quarantine.json"
+        state.write_text(json.dumps({task: {"base": self.base, "time": runner.now(),
+                                            "reason": "missing source"}}))
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(self.logs)):
+            for args in (["--list-quarantine"], ["--stats"], ["--release-quarantine", task]):
+                output = StringIO()
+                with patch.object(sys, "argv", ["runner", *args]), redirect_stdout(output):
+                    self.assertEqual(runner.main(), 0)
+                self.assertTrue(output.getvalue().strip())
+                if args[0] == "--list-quarantine":
+                    self.assertIn(task, output.getvalue())
+            self.assertEqual(json.loads(state.read_text()), {})
+            for args in (["--promote-preview", "--preview"], ["--stats", "--dry-run"],
+                         ["--list-quarantine", "--release-quarantine", task]):
+                with patch.object(sys, "argv", ["runner", *args]), redirect_stderr(StringIO()), \
+                        self.assertRaises(SystemExit) as error:
+                    runner.main()
+                self.assertEqual(error.exception.code, 2)
+            cycle.assert_not_called()
+        self.model.assert_not_called()
         self.unchanged()
 
     def test_preview_exhausted_skips_project_review(self):
@@ -183,7 +304,7 @@ class TestCycle(unittest.TestCase):
         self.unchanged()
 
     def test_gate_and_scope_rejections_quarantine_then_skip(self):
-        self.model.side_effect = ["broken", "extra"]
+        self.model.side_effect = ["broken", "extra", "extra"]
         with self.assertRaisesRegex(RuntimeError, "quarantined"):
             self.cycle()
         self.unchanged()
@@ -193,7 +314,7 @@ class TestCycle(unittest.TestCase):
         self.model.side_effect = ['{"findings":[]}']
         self.cycle()
         self.worker.select_task.assert_called_with(self.root, {"MRC-NET-003"})
-        self.assertEqual(3, self.model.call_count)
+        self.assertEqual(4, self.model.call_count)
         self.assertIn("Read-only planning review", self.model.call_args.args[0])
         self.unchanged()
 
@@ -268,47 +389,32 @@ class TestCycle(unittest.TestCase):
 
 
 class TestProcess(unittest.TestCase):
-    def test_model_uses_stdin_only(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            pi = Path(tmp).resolve() / "pi.cmd"
-            pi.touch()
-            with patch.dict(os.environ, JSIG_PI_CMD=str(pi), PI_CODING_AGENT_DIR="original"), \
-                    patch.object(runner.strata, "profile", return_value=(
-                        "served-test", {"FIXTURE_TOKEN": "child-only"})) as profile, \
-                    patch.object(runner, "command") as cmd:
-                runner.model("text & echo %PATH%", Path(tmp), Mock())
-                self.assertEqual(os.environ["PI_CODING_AGENT_DIR"], "original")
-            agent, = profile.call_args.args
-            self.assertEqual(cmd.call_args.kwargs["child_env"], {
-                "PI_CODING_AGENT_DIR": str(agent), "FIXTURE_TOKEN": "child-only"})
-            self.assertEqual(cmd.call_args.args[0].parent, agent.parent)
-            self.assertNotEqual(cmd.call_args.args[0], agent)
-            self.assertFalse(agent.parent.exists())
-            self.assertNotIn("child-only", cmd.call_args.args)
-            self.assertEqual("text & echo %PATH%", cmd.call_args.kwargs["prompt"])
-            self.assertNotIn("text & echo %PATH%", cmd.call_args.args)
-            for flag in ("--print", "--no-tools", "--no-extensions", "--no-session",
-                         "--no-skills", "--no-context-files", "--provider", "Strata", "served-test"):
-                self.assertIn(flag, cmd.call_args.args)
+    def test_model_forwards_execution_hooks_and_limits(self):
+        logs, log = Path("logs"), Mock()
+        with patch.object(inference, "model", return_value="answer") as invoke:
+            self.assertEqual(runner.model("text", logs, log), "answer")
+            invoke.assert_called_once_with("text", logs, log, runner.command, runner.require,
+                                           timeout=600, expanded=False, expected_model=None)
+            runner.model("retry", logs, log, timeout=19, expanded=True, expected_model="served-test")
+            invoke.assert_called_with("retry", logs, log, runner.command, runner.require,
+                                      timeout=19, expanded=True, expected_model="served-test")
 
-    def test_profile_cleanup_on_failure(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            pi = root / "pi.cmd"
-            pi.touch()
-            with patch.dict(os.environ, JSIG_PI_CMD=str(pi)), \
-                    patch.object(runner.strata, "profile") as profile, \
-                    patch.object(runner, "command", side_effect=TimeoutError) as cmd:
-                profile.side_effect = runner.strata.SelectionError("metadata unavailable")
-                with self.assertRaises(runner.strata.SelectionError):
-                    runner.model("assignment", root, Mock())
-                cmd.assert_not_called()
-                self.assertEqual(list(root.iterdir()), [pi])
-                profile.side_effect = None
-                profile.return_value = ("served-test", {})
-                with self.assertRaises(TimeoutError):
-                    runner.model("assignment", root, Mock())
-                self.assertEqual(list(root.iterdir()), [pi])
+    def test_budget_stops_before_excess_call_or_elapsed_deadline(self):
+        with patch.object(runner, "model", return_value="ok") as invoke, \
+                patch.object(runner.time, "monotonic", return_value=0) as clock:
+            budget = runner.Budget()
+            for _ in range(runner.MAX_CALLS):
+                budget.ask("prompt", Path("logs"), Mock())
+            with self.assertRaisesRegex(RuntimeError, "call budget"):
+                budget.ask("prompt", Path("logs"), Mock())
+            budget = runner.Budget()
+            clock.return_value = runner.MAX_SECONDS - 15
+            budget.ask("prompt", Path("logs"), Mock())
+            self.assertEqual(invoke.call_args.kwargs["timeout"], 15)
+            clock.return_value = runner.MAX_SECONDS
+            with self.assertRaises(TimeoutError):
+                budget.ask("prompt", Path("logs"), Mock())
+            self.assertEqual(invoke.call_count, runner.MAX_CALLS + 1)
 
     def test_child_environment_is_not_global_or_logged(self):
         script = ("import os, sys; print(os.environ['TEST_PI_CHILD']); "
