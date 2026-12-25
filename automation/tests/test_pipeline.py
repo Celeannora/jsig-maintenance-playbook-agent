@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BRANCH = "agent/continuous-improvement"
 ITEM = "MRC-NET-003"
 CARD = f"execution-plan/mrc-cards/network-infra/{ITEM}.md"
+REPORT = "reference/crosswalk/COMPLETION_REPORT.md"
+OPEN_ITEM = "Validation exceptions must be resolved before release. Owner: unassigned."
 
 # Run the actual CLI, substituting a disposable local origin for the production
 # allowlist only in this child interpreter. No test mode in the live runner.
@@ -75,8 +77,19 @@ reply = (home / 'reply').read_text(encoding='utf-8')
 if role == 'judge':
     assert json.dumps(reply) in prompt
     reply = (home / 'verdict').read_text(encoding='utf-8')
+    binding = json.loads(reply).get('review_id')
+    if binding:
+        assert binding in prompt
+    if (home / 'stale-verdict').exists() and role not in prior:
+        reply = (home / 'stale-verdict').read_text(encoding='utf-8')
     if (home / 'malformed-once').exists() and role not in prior:
         reply = 'not a critic verdict'
+elif role == 'project':
+    expected = ['code-quality', 'report-quality'][prior.count('project')]
+    assert 'Track: ' + expected in prompt
+    for finding in json.loads(reply)['findings']:
+        assert finding['quote'] in prompt
+        assert 'steelman' in prompt and 'counterexample' in prompt
 # Even valid-looking JSON must not be accepted after a token limit.
 limited = (home / 'truncate-once').exists() and not prior
 message = {'role': 'assistant', 'provider': 'Strata', 'model': selected,
@@ -142,6 +155,10 @@ class PipelineTest(unittest.TestCase):
             if self._testMethodName == "test_promote_refuses_wrong_task":
                 # Unblocking NET-004 must select a different task, not an empty queue.
                 reset_stub(self.repo, 4)
+        if self._testMethodName == "test_review_only_bypasses_sync_and_queue":
+            # An intentionally unresolved handoff in the disposable report only.
+            report = self.repo / REPORT
+            report.write_bytes((OPEN_ITEM + "\n").encode() + report.read_bytes())
         tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
         (self.base / "verdict").write_text(approval(VALID, tasks[0]), encoding="utf-8")
         self.logs.mkdir()
@@ -341,6 +358,25 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
         self.assertNotIn(ITEM, json.loads((self.logs / "quarantine.json").read_text()))
 
+    def test_stale_approval_retries_critic_before_publication(self):
+        self.server.replies.extend(self.server.replies[:1])
+        # Identical evidence and criteria, but signed off on different candidate bytes.
+        stale = approval(VALID + " ", {"id": ITEM, "status": "revise"})
+        other = json.loads(stale)
+        current = json.loads((self.base / "verdict").read_text(encoding="utf-8"))
+        self.assertNotEqual(other.pop("review_id"), current.pop("review_id"))
+        self.assertEqual(other, current)
+        (self.base / "stale-verdict").write_text(stale, encoding="utf-8")
+        rows = self.cycle(VALID, 0)
+        self.assertEqual((self.base / "calls").read_text().splitlines(),
+                         ["author", "judge", "judge"])
+        events = [r["event"] for r in rows]
+        self.assertEqual(events.count("verified"), 1)
+        self.assertEqual([r["stage"] for r in rows if r["event"] == "format_retry"], ["critic"])
+        self.assertLess(events.index("format_retry"), events.index("judge_pass"))
+        self.assertLess(events.index("judge_pass"), events.index("committed"))
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
+
     def test_bad_review_never_publishes(self):
         self.server.replies *= 2
         (self.base / "verdict").write_text('{"decision":"ACCEPT"}', encoding="utf-8")
@@ -377,7 +413,38 @@ class PipelineTest(unittest.TestCase):
         (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
         result = self.invoke(*cmd)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(state.read_text(encoding="utf-8"))["last"]["base"], self.before)
+        first = json.loads(state.read_text(encoding="utf-8"))["last"]
+        self.assertEqual(first["base"], self.before)
+        self.assertEqual(first["track"], "code-quality")
+
+        finding = dict(line=1, quote=OPEN_ITEM, category="workflow", priority="high",
+                       confidence="high", needs_human_decision=True,
+                       issue="The release handoff does not have an assigned owner.",
+                       steelman="The release gate explicitly requires resolution first.",
+                       counterexample="Two reviewers can each expect the other to clear the exception.",
+                       next_step="Assign the release exception to an accountable reviewer.",
+                       acceptance_criteria="The release record names one owner and a due date.",
+                       review_need="The release lead must choose the accountable reviewer.")
+        (self.base / "reply").write_text(json.dumps({"findings": [finding]}), encoding="utf-8")
+        second = self.invoke(*cmd)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        last = json.loads(state.read_text(encoding="utf-8"))["last"]
+        self.assertEqual((last["track"], last["path"], last["count"]), ("report-quality", REPORT, 1))
+
+        def log_snapshot():
+            return {p: p.read_bytes() for p in self.logs.rglob("*") if p.is_file()}
+
+        saved = log_snapshot()
+        report = self.invoke(sys.executable, "-B", "automation/orchestrator.py", "--quality-report")
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        self.assertIn("## Code", report.stdout)
+        self.assertIn("## Reports", report.stdout)
+        self.assertIn("### Human decisions", report.stdout)
+        self.assertIn(f"{REPORT}:1", report.stdout)
+        self.assertNotIn(finding["counterexample"], report.stdout)
+        self.assertEqual(log_snapshot(), saved)
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["project", "project"])
+        self.assertEqual(len(self.server.requests), 2)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
         self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
 
