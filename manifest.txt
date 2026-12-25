@@ -10,8 +10,11 @@ automation/orchestrator.py
 automation/run-autonomous-check.ps1
 automation/run-hidden.vbs
 automation/tasks.json
+automation/tests/test_crosswalk.py
+automation/tests/test_handbook.py
 automation/tests/test_orchestrator.py
 automation/tests/test_pipeline.py
+automation/tests/test_registry.py
 automation/tests/test_tooling.py
 automation/tests/test_worker.py
 automation/worker.py
@@ -388,6 +391,7 @@ execution-plan/runbooks/_EXECUTION-PATTERNS.md
 execution-plan/templates/AUDIT-ARTIFACT-TEMPLATE.md
 execution-plan/templates/ESCALATION-MATRIX.md
 execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md
+execution-plan/tools/HANDBOOK.md
 execution-plan/tools/README.md
 execution-plan/tools/build_control_language_crosswalk.py
 execution-plan/tools/build_control_title_index.py
@@ -415,6 +419,7 @@ execution-plan/tools/nessus_intake/.gitkeep
 execution-plan/tools/nessus_intake/plugin_list.example.txt
 execution-plan/tools/nessus_reference_builder.py
 execution-plan/tools/render_mrc_handbook.py
+execution-plan/tools/requirements-handbook.txt
 execution-plan/tools/start_here.py
 execution-plan/tools/stig_intake/.gitkeep
 execution-plan/tools/stig_reference_builder.py

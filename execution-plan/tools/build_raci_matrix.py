@@ -128,7 +128,8 @@ EXECUTING_LABEL_TO_ROLE = {
 
 
 def parse_calendar():
-    lines = open(CALENDAR_FILE, encoding="utf-8").read().splitlines()
+    with open(CALENDAR_FILE, encoding="utf-8") as calendar:
+        lines = calendar.read().splitlines()
     in_table = False
     rows = []
     for line in lines:
