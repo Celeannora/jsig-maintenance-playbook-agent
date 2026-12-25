@@ -35,13 +35,15 @@ pdf`) is gitignored, since it is purely a rendered-from-the-.docx artifact.
 After regenerating, re-commit the refreshed .docx -- don't leave a stale
 copy in source control.
 """
+import argparse
 import os
 import re
 import sys
-from datetime import date
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from docx import Document
-from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
@@ -56,7 +58,7 @@ CARDS_ROOT = os.path.join(EXEC_PLAN_DIR, "mrc-cards")
 # Nexus palette (light mode) -- see design-foundations skill
 # ---------------------------------------------------------------------------
 COLOR_TEXT = RGBColor(0x28, 0x25, 0x1D)
-COLOR_TEXT_MUTED = RGBColor(0x7A, 0x79, 0x74)
+COLOR_TEXT_MUTED = RGBColor(0x62, 0x61, 0x5C)
 COLOR_PRIMARY = RGBColor(0x01, 0x69, 0x6F)
 COLOR_PRIMARY_HOVER = RGBColor(0x0C, 0x4E, 0x54)
 COLOR_BORDER = "D4D1CA"
@@ -70,7 +72,7 @@ FAMILIES = [
         "prefix": "MRC-",
         "index": "INDEX.md",
         "title": "JSIG Master Calendar",
-        "subtitle": "Maintenance Requirement Card Handbook \u2014 110 JSIG-Driven Tasks",
+        "subtitle": "Maintenance Requirement Card Handbook \u2014 {count} JSIG-Driven Tasks",
         "out": "MRC-HANDBOOK-MASTER.docx",
         "source_note": "Generated from execution-plan/mrc-cards/master/*.md, produced by "
                         "execution-plan/tools/build_mrc_cards.py from MAINTENANCE-PLAN.md \u00a74.",
@@ -81,7 +83,7 @@ FAMILIES = [
         "prefix": "MRC-NET-",
         "index": "INDEX.md",
         "title": "Network Infrastructure Tasking",
-        "subtitle": "Maintenance Requirement Card Handbook \u2014 16 Switch/Router/Firewall Health Tasks",
+        "subtitle": "Maintenance Requirement Card Handbook \u2014 {count} Switch/Router/Firewall Health Tasks",
         "out": "MRC-HANDBOOK-NETWORK-INFRA.docx",
         "source_note": "Generated from execution-plan/mrc-cards/network-infra/*.md, produced by "
                         "execution-plan/tools/build_network_infra_tasking.py from "
@@ -93,7 +95,7 @@ FAMILIES = [
         "prefix": "MRC-OPS-",
         "index": "INDEX.md",
         "title": "Operational Tasking",
-        "subtitle": "Maintenance Requirement Card Handbook \u2014 34 Non-JSIG Functional/Health Tasks",
+        "subtitle": "Maintenance Requirement Card Handbook \u2014 {count} Non-JSIG Functional/Health Tasks",
         "out": "MRC-HANDBOOK-OPS.docx",
         "source_note": "Generated from execution-plan/mrc-cards/ops/*.md, produced by "
                         "execution-plan/tools/build_operational_tasking.py from "
@@ -120,7 +122,7 @@ def add_inline_runs(paragraph, text, base_size=10.5, color=None, muted_ok=True):
         elif chunk.startswith("[") and "](" in chunk:
             m = re.match(r"\[([^\]]+)\]\(([^)]+)\)", chunk)
             label = m.group(1) if m else chunk
-            run = paragraph.add_run(label)
+            run = paragraph.add_run(label.strip("`"))
             run.italic = True
             if muted_ok:
                 run.font.color.rgb = COLOR_TEXT_MUTED
@@ -194,7 +196,6 @@ def render_table(doc, header, rows):
             val = r[i] if i < len(r) else ""
             p = cells[i].paragraphs[0]
             add_inline_runs(p, val, base_size=10)
-    doc.add_paragraph().paragraph_format.space_after = Pt(4)
     return table
 
 
@@ -209,7 +210,7 @@ def set_table_borders(table):
         el.set(qn("w:space"), "0")
         el.set(qn("w:color"), COLOR_BORDER)
         borders.append(el)
-    tblPr.append(borders)
+    tblPr.insert_element_before(borders, "w:tblLayout", "w:tblLook")
 
 
 def shade_cell(cell, hex_color):
@@ -227,7 +228,7 @@ def add_bookmark(paragraph, name, bmk_id):
     start.set(qn("w:name"), name)
     end = OxmlElement("w:bookmarkEnd")
     end.set(qn("w:id"), str(bmk_id))
-    paragraph._p.insert(0, start)
+    paragraph._p.insert(1, start)  # after paragraph properties
     paragraph._p.append(end)
 
 
@@ -241,13 +242,13 @@ def add_internal_hyperlink(paragraph, text, anchor):
     rpr.append(color)
     u = OxmlElement("w:u")
     u.set(qn("w:val"), "single")
-    rpr.append(u)
     sz = OxmlElement("w:sz")
     sz.set(qn("w:val"), "21")
     rpr.append(sz)
+    rpr.append(u)
     rFonts = OxmlElement("w:rFonts")
     rFonts.set(qn("w:ascii"), "Calibri")
-    rpr.append(rFonts)
+    rpr.insert(0, rFonts)
     run_el.append(rpr)
     t = OxmlElement("w:t")
     t.text = text
@@ -281,8 +282,11 @@ def render_body_lines(doc, lines):
             i += 1
             continue
         if re.match(r"^\d+\.\s+", stripped):
-            p = doc.add_paragraph(style="List Number")
-            add_inline_runs(p, re.sub(r"^\d+\.\s+", "", stripped))
+            # Word's shared List Number style continues across unrelated cards.
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.65)
+            p.paragraph_format.first_line_indent = Cm(-0.65)
+            add_inline_runs(p, stripped)
             i += 1
             continue
         if stripped.startswith("**") and stripped.endswith("**") and stripped.count("**") == 2:
@@ -312,6 +316,7 @@ def set_base_styles(doc):
 
 def add_heading(doc, text, level=1, size=16, color=None, space_before=12, space_after=6):
     p = doc.add_paragraph()
+    p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(space_after)
     run = p.add_run(text)
@@ -322,16 +327,38 @@ def add_heading(doc, text, level=1, size=16, color=None, space_before=12, space_
     return p
 
 
+def load_cards(family):
+    """Validate the local index only: master also links to other families."""
+    folder = Path(family["dir"])
+    files = sorted(p.name for p in folder.glob("MRC-*.md"))
+    index = (folder / family["index"]).read_text(encoding="utf-8")
+    pattern = rf"^\|\s*\[({re.escape(family['prefix'])}\d{{3}})\]\(\1\.md\)"
+    indexed = [f"{key}.md" for key in re.findall(pattern, index, re.MULTILINE)]
+    if not files or sorted(indexed) != files:
+        raise ValueError(f"{folder}: index mismatch (empty, duplicate or missing cards): "
+                         f"{sorted(set(files) ^ set(indexed))}")
+    cards = []
+    for name in files:
+        path = folder / name
+        title, note, sections = split_sections(path.read_text(encoding="utf-8"))
+        if not title.startswith(path.stem + " ") or not sections:
+            raise ValueError(f"{path}: missing or mismatched title or sections")
+        cards.append((title, note, sections))
+    return cards
+
+
+def stable_docx(doc):
+    """Remove ZIP wall-clock timestamps; preserve every native Word part."""
+    raw, result = BytesIO(), BytesIO()
+    doc.save(raw)
+    with ZipFile(raw) as source, ZipFile(result, "w") as output:
+        for name in sorted(source.namelist()):
+            output.writestr(ZipInfo(name), source.read(name), compress_type=ZIP_DEFLATED)
+    return result.getvalue()
+
+
 def build_handbook(family):
-    card_dir = family["dir"]
-    prefix = family["prefix"]
-    files = sorted(
-        f for f in os.listdir(card_dir)
-        if f.startswith(prefix) and f.endswith(".md")
-    )
-    if not files:
-        print(f"  no cards found in {card_dir}, skipping")
-        return None
+    parsed_cards = load_cards(family)
 
     doc = Document()
     section = doc.sections[0]
@@ -362,7 +389,7 @@ def build_handbook(family):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
-    run = p.add_run(family["subtitle"])
+    run = p.add_run(family["subtitle"].format(count=len(parsed_cards)))
     run.font.size = Pt(14)
     run.font.color.rgb = COLOR_TEXT_MUTED
     run.font.name = "Calibri"
@@ -370,7 +397,7 @@ def build_handbook(family):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(40)
-    run = p.add_run(f"Generated {date.today().isoformat()} \u00b7 {len(files)} cards")
+    run = p.add_run(f"{len(parsed_cards)} cards")
     run.font.size = Pt(10.5)
     run.font.color.rgb = COLOR_TEXT_MUTED
     run.font.name = "Calibri"
@@ -403,59 +430,55 @@ def build_handbook(family):
     add_heading(doc, "Table of Contents", size=20, space_before=0)
     doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
-    parsed_cards = []
-    for fname in files:
-        path = os.path.join(card_dir, fname)
-        with open(path, encoding="utf-8") as f:
-            md_text = f.read()
-        title, blockquote, sections = split_sections(md_text)
-        parsed_cards.append((fname, title, blockquote, sections))
-
-    for i, (fname, title, _bq, _sections) in enumerate(parsed_cards):
+    for i, (title, _bq, _sections) in enumerate(parsed_cards):
         anchor = f"card_{i}"
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(3)
         add_internal_hyperlink(p, title, anchor)
 
-    doc.add_page_break()
-
     # ---- Cards ----
-    for i, (fname, title, blockquote, sections) in enumerate(parsed_cards):
+    for i, (title, blockquote, sections) in enumerate(parsed_cards):
         anchor = f"card_{i}"
         heading_p = add_heading(doc, title, size=17, space_before=0, space_after=10)
+        heading_p.paragraph_format.page_break_before = True
         add_bookmark(heading_p, anchor, i)
 
         if blockquote:
             p = doc.add_paragraph()
             p.paragraph_format.space_after = Pt(12)
-            run = p.add_run(blockquote)
-            run.italic = True
-            run.font.size = Pt(8.5)
-            run.font.color.rgb = COLOR_TEXT_MUTED
-            run.font.name = "Calibri"
+            add_inline_runs(p, blockquote, base_size=9, color=COLOR_TEXT_MUTED)
 
         for section_name, body_lines in sections.items():
             add_heading(doc, section_name, size=12.5, color=COLOR_PRIMARY_HOVER,
                         space_before=14, space_after=4)
             render_body_lines(doc, body_lines)
 
-        if i < len(parsed_cards) - 1:
-            doc.add_page_break()
-
-    out_path = os.path.join(card_dir, family["out"])
-    doc.save(out_path)
-    return out_path, len(files)
+    return stable_docx(doc), len(parsed_cards)
 
 
-def main():
-    print(f"Rendering MRC handbooks from {CARDS_ROOT}")
-    for family in FAMILIES:
-        print(f"- {family['key']} ...")
-        result = build_handbook(family)
-        if result:
-            out_path, count = result
-            print(f"  wrote {out_path} ({count} cards)")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Render MRC handbooks from indexed Markdown cards.")
+    parser.add_argument("--check", action="store_true", help="fail on missing/stale DOCX without writing")
+    args = parser.parse_args(argv)
+    try:
+        # Validate and render all families before replacing any handbook.
+        books = [(Path(f["dir"]) / f["out"], *build_handbook(f)) for f in FAMILIES]
+        stale = False
+        for path, data, count in books:
+            if path.is_file() and path.read_bytes() == data:
+                status = "current"
+            elif args.check:
+                status = "missing or stale"
+                stale = True
+            else:
+                path.write_bytes(data)
+                status = "wrote"
+            print(f"{status}: {path} ({count} cards)")
+        return int(stale)
+    except (OSError, ValueError) as exc:
+        print(f"Handbook error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
