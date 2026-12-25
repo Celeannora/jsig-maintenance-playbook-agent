@@ -23,7 +23,6 @@ reference/          Control-family index, JSIG extractions, offline references a
 playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
 MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 132-task master calendar, roles matrix
 execution-plan/     RACI matrix, role runbooks, 232 maintenance requirement cards (MRC), supporting tooling
-.pi/extensions/     Interactive Pi session command: /jsig
 automation/         Draft runner and read-only project reviews
 templates/          Blank change control request forms
 PROGRESS.md         Public planning history and open questions
@@ -33,7 +32,7 @@ manifest.txt        Flat file inventory
 
 The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. The [active backlog](execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog) groups unfinished work and human decisions.
 
-**Before opening interactive Pi at the repository root**, disable the legacy Windows task and read the [Pi session guide](automation/README.md). The trusted extension starts an hourly timer automatically. Its first live run is due after one hour and can publish a Draft without another prompt. See the [operator brief](AUTONOMY-BRIEF.md) for scope and stop controls.
+**Run maintenance manually** from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` on Windows or substitute `python3` for `py -3` on Linux. Running without flags is live and can commit and push a Draft. Read the [operator brief](AUTONOMY-BRIEF.md) and [local runner guide](automation/README.md) first.
 
 ## Planning resources
 
@@ -52,7 +51,7 @@ The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 1
 
 ## Operational workflow
 
-For a master task, compare the calendar row in `MAINTENANCE-PLAN.md` §4 with the role runbook, [RACI matrix](execution-plan/RACI-MATRIX.md) and [control crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md). Check the current Markdown card and local approvals before relying on any procedure. The 232-card Word handbooks are [point-in-time snapshots](execution-plan/tools/HANDBOOK.md). Scheduled Draft changes update Markdown, not the handbooks.
+For a master task, compare the calendar row in `MAINTENANCE-PLAN.md` §4 with the role runbook, [RACI matrix](execution-plan/RACI-MATRIX.md) and [control crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md). Check the current Markdown card and local approvals before relying on any procedure. The 232-card Word handbooks are [point-in-time snapshots](execution-plan/tools/HANDBOOK.md). Draft changes update Markdown, not the handbooks.
 
 For variance examples and escalation guidance, see [the execution guide](execution-plan/README.md) and [escalation matrix](execution-plan/templates/ESCALATION-MATRIX.md). Do not generate real operational records in this checkout.
 

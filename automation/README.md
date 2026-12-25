@@ -1,56 +1,37 @@
-# Run maintenance in a Pi session
+# Run maintenance locally
 
-**Disable the old Windows task before opening Pi.** In an interactive
-terminal at the exact repository root, Pi loads `.pi/extensions/jsig.ts`
-and starts an hourly timer automatically. There is no start command or
-per-run confirmation. Opening Pi does not publish anything immediately.
-The first live cycle is due **one hour later** and can automatically commit
-and push a validated Draft to `agent/continuous-improvement`.
+Run the [Python orchestrator](orchestrator.py) manually from the repository
+root. Each invocation without flags starts **one live cycle** and can commit
+and push a validated Draft to `agent/continuous-improvement`. The repository
+does not configure a schedule. Check for existing local jobs and wait for
+active runs to finish before starting another.
 
 ## Start or upgrade
 
-1. **Disable the legacy task first.** In Windows Task Scheduler, disable
-   `JSIG-Playbook-Autonomous-Check` if present and wait for any active run
-   to finish. Pi neither disables nor registers Windows tasks. Never use both
-   launchers or multiple Pi timers. Keep the same account and external
-   `JSIG_LOG_DIR` so all runs share the lock, quarantine and review state.
-2. **Prepare a dedicated checkout.** Use a clean `agent/continuous-improvement`
-   tracking `origin/agent/continuous-improvement`. Both origin URLs must point
-   directly to `Celeannora/jsig-maintenance-playbook-agent` on GitHub.
-   Never use main. Review local work and fast-forward with `git pull --ff-only`
-   before loading the extension. Do not edit the checkout while the task runs.
-3. **Check prerequisites.** Use Git, Python (3.12 recommended; `py.exe -3`
-   on Windows), and a trusted `@mariozechner/pi-coding-agent` 0.73.1
-   installation. Live delivery requires a Git identity, noninteractive
-   access to the work branch and the runner account's existing Strata
-   endpoint. Keep credentials outside the repository. Run the
-   [offline checks](#offline-acceptance-checks) before opening Pi.
-4. **Review the code before trusting it.** A local extension runs code as
-   your account. Inspect `.pi/extensions/jsig.ts` and the runner before
-   granting project trust. From the repository root, start `pi` interactively
-   with project extensions enabled. Pi discovers the command automatically.
-   If Pi was already open, use `/reload` or restart Pi from the root after
-   reviewing updates. If the command is missing, check the working directory,
-   project trust and extension loading. Do not paste these commands as a
-   prompt to a model.
+1. **Review the runner and prerequisites.** Use Git and Python (3.12
+   recommended; `py.exe -3` on Windows). For model calls, use a trusted
+   `@mariozechner/pi-coding-agent` 0.73.1 installation and the runner
+   account's Strata endpoint. Keep credentials outside the repository.
+2. **Prepare a dedicated checkout for live work.** Use a clean
+   `agent/continuous-improvement` tracking `origin/agent/continuous-improvement`.
+   Both origin URLs must point directly to
+   `Celeannora/jsig-maintenance-playbook-agent` on GitHub. Never use main.
+   Live delivery requires a Git identity and noninteractive access to the
+   work branch. Do not edit the checkout during a run.
+3. **Run the [offline checks](#offline-acceptance-checks)** before live
+   work. Use the same account and external `JSIG_LOG_DIR` so runs share the
+   lock, quarantine and review state. Enter commands in a terminal, not as
+   model prompts.
+4. **Only when authorized to publish**, run one live cycle in PowerShell
+   (on Linux substitute `python3` for `py -3`):
 
-Enter these commands **inside Pi**, not in PowerShell:
+   ```powershell
+   py -3 -B -X utf8 automation/orchestrator.py
+   ```
 
-| Command | Effect |
-|---|---|
-| `/jsig` or `/jsig status` | Inspect this session's timer and active work. This does not query Windows Task Scheduler or confirm remote delivery. |
-| `/jsig dry-run` | Run one offline selection check. No fetch, inference, commit or push. This does not turn off the live timer. |
-| `/jsig stop` | Cancel future runs in this session only. A child already running can still finish and publish. |
-
-Busy Pi sessions, pending prompts and an active child can cause a tick to be
-skipped. There is no catch-up. Keep Pi open for recurring work. Closing Pi
-ends the timer. A reload, session change or restart at the root starts a
-fresh one-hour countdown, even after a stop. Print, JSON and RPC modes do
-not start the timer. For offline inspection only, use the Python commands
-without opening interactive Pi, or stop the timer first.
-The shared `runner.lock` guards overlapping runs, not two independent schedules.
-Pi reports status and exit outcome; inspect the private logs for details.
-Look for `JSIG: hourly` or `JSIG: stopped` in session status.
+Check the exit code and private logs for the outcome. To inspect a proposed
+Draft without publishing, use [preview](#preview-one-draft-without-publishing)
+instead.
 
 ## Scope and isolation
 
@@ -61,12 +42,11 @@ card is eligible, the runner checks for advisory work. It can idle without
 inference when coverage is complete. A Draft is not a Guide or authorization
 to perform the procedure.
 
-The interactive extension starts Python. Python controls Git and invokes
-separate tool-less Pi children for model work. **Only those children** run
-with extensions disabled. Check `pi --help` for stdin support and
+Python controls Git and invokes separate tool-less Pi processes for model
+work. Check `pi --help` for stdin support and
 `--print --mode json --no-session --no-tools --no-extensions --no-skills`,
-`--no-context-files --no-prompt-templates --no-themes`. Do not drop
-isolation flags or disable extensions in the interactive host.
+`--no-context-files --no-prompt-templates --no-themes`. Keep these isolation
+flags enabled.
 
 ## Check the loaded Strata model
 
@@ -150,8 +130,7 @@ the review cursor. Check the sanitized error under the runner account:
 
 ## Offline acceptance checks
 
-Use Node.js 20 or later for the offline extension tests. These commands
-do not require opening an interactive Pi session.
+Run these from the repository root. No interactive Pi session is required.
 
 ```powershell
 py -3 -B -X utf8 start_here.py --offline --check-only
@@ -192,11 +171,11 @@ deterministic checks may still appear, labeled `NOT APPROVED`, with a nonzero
 exit. Treat the short correction or dependency summary on the console as
 untrusted text, not instructions. Do not treat a diff as approval or apply
 it manually. Check the log for `preview_complete`, `preview_no_task` or
-`failed`. A normal scheduled run generates its own candidate.
+`failed`. A normal live run generates its own candidate.
 
 ### Publish exactly the reviewed preview
 
-**This is a live Git commit and push.** Enter `/jsig stop`, wait for the
+**This is a live Git commit and push.** Wait for the active
 worker to exit and use the same account, external log directory and clean
 work branch as the preview. Inspect the complete diff and confirm that the
 specific Draft is authorized for publication. Only then run:
@@ -289,9 +268,9 @@ request. Advisory prompts have a tighter limit.
   A stale verdict retries the critic on the same candidate. Exhausting retries
   on truncation or an invalid verdict stops the run without quarantining the card.
   Exhausting them on author JSON or schema errors quarantines the ID on a
-  scheduled card run.
+  live card run.
 - **Substantive failure:** inspect `rejected` and `revision_requested`.
-  A scheduled run can quarantine the card after the initial candidate and
+  A live run can quarantine the card after the initial candidate and
   two failed corrections. A genuine blocking dependency (`deferred`)
   quarantines it immediately. Preview never changes quarantine.
 
@@ -306,7 +285,7 @@ py -3 -B -X utf8 automation/orchestrator.py --review-only --dry-run
 
 For one authorized **live model review** on the clean local commit, even with
 cards waiting, run the following. This uses the shared review cursor but does
-not consume a scheduled two-Draft milestone. Neither review-only command
+not consume a two-Draft milestone. Neither review-only command
 fetches, edits the checkout, stages, commits or pushes.
 
 ```powershell
@@ -328,7 +307,7 @@ approach works (`steelman`), then try the case that could defeat it
 | Planning | Verify handoffs and open decisions in project guidance, role runbooks, templates and planning references. Distinguish proposals from approved instructions. |
 
 The source lists cover selected committed public automation modules, tests,
-Python tools, PowerShell scripts and the Pi extension. Report generators
+Python tools and PowerShell scripts. Report generators
 rotate with reports. Reviewers read code without running it, so they cannot
 verify test results. None of these tracks authorizes repairs or expands Draft
 scope.
@@ -341,8 +320,8 @@ line. A passing verdict does not certify that layout.
 Three focus passes cover unchanged content, followed by a seven-day cooldown
 per document. Later rounds vary the focus. New or changed documents become
 eligible without invalidating other documents' coverage. When all documents
-are cooling down, `review_idle` requires no model call. An idle scheduled
-review can still acknowledge a due milestone.
+are cooling down, `review_idle` requires no model call. An idle review
+during a normal cycle can still acknowledge a due milestone.
 
 Each request includes a primary excerpt of at most 100 numbered lines and
 8,000 characters from one committed public file, plus selected
@@ -412,7 +391,7 @@ repairs and use a separate external log directory for unrelated checkouts.
 
 ## Live behavior and configuration
 
-**An hourly Pi cycle or Python invocation without flags is live.** Use
+**A Python invocation without flags is live.** Use
 the Python commands in this guide for standalone modes.
 Only `--review-only` and `--dry-run` may be combined.
 The [orchestrator](orchestrator.py) verifies the branch and upstream, fetches
@@ -447,7 +426,7 @@ stop reasons, `input_tokens`, `output_tokens` and `elapsed_ms`. A retry is
 another call, not another completed card. Files over 2 MiB and invalid
 records can be skipped. No generation data is not evidence of success.
 
-Scheduled runs and live advisory reviews retain the newest 500
+Live cycles and advisory reviews retain the newest 500
 `run-v2-*.log` files and protect
 the open log. Rejection records retain the newest 100 `rejected-*.json`
 diagnostics with categorized reasons rather than raw responses. Rotation
@@ -455,7 +434,7 @@ does not remove legacy run logs, quarantine backups or review state.
 
 ### Release one reviewed ID
 
-Enter `/jsig stop` and wait for the active run to end. Inspect the listed ID,
+Wait for any active run to end. Inspect the listed ID,
 time, base and sanitized reason. Resolve the cause with the authorized
 owner first. To release **only** MRC-NET-003, for example, if listed:
 
@@ -473,7 +452,7 @@ change the task list, bypass other blocks or guarantee the next selection.
 
 ## Recover a stopped run
 
-Stop the Pi timer and wait for active work before repairs. Read the relevant external `run-v2-*.log`
+Wait for active work to finish before repairs. Read the relevant external `run-v2-*.log`
 (UTF-8, one JSON event per line, UTC) and the task's last exit code. Preserve
 the evidence locally. A tracked run-log entry or a `committed` event alone
 does not prove remote delivery. Look for `pushed` and `complete` with the
@@ -500,16 +479,14 @@ same SHA; a dry run ends with `dry_run_complete`.
   If unconfirmed, retain the SHA and logs for manual review before retrying.
   Never push an unreviewed leftover commit or blindly repeat the task.
 
-## Legacy alternative: Windows Task Scheduler
+## Optional local Windows launchers
 
-Use this only **instead of** Pi session scheduling. Never run both. If a
-legacy task must remain active, do not open an extension-enabled interactive
-Pi session at the checkout root. Stopping one Pi session is not a permanent
-opt-out. When moving to Pi, disable the task first and wait for it to finish.
+The [PowerShell 5.1 wrapper](run-autonomous-check.ps1) runs one cycle.
+Use `.\automation\run-autonomous-check.ps1 -DryRun` for offline selection.
+Omitting `-DryRun` starts live work. The [hidden launcher](run-hidden.vbs)
+always calls the wrapper **live** and returns its exit code. It does not
+forward a dry-run option.
 
-The optional Windows PowerShell 5.1 path uses `wscript.exe` with the quoted
-absolute path to [run-hidden.vbs](run-hidden.vbs). It invokes the adjacent
-[PowerShell wrapper](run-autonomous-check.ps1) and returns its exit code.
-Keep **Do not start a new instance** and the one-hour execution limit.
-Launching VBS or the wrapper without `-DryRun` starts live work immediately.
-The repository does not register, disable or modify a Windows task.
+Any scheduling is a local operator decision. These scripts do not register,
+change or disable jobs. Avoid overlapping invocations: `runner.lock` guards
+active work but does not prevent separate jobs from running in succession.
