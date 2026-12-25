@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 
+import quality
+
 
 QUEUE = "automation/tasks.json"
 PLAN = "execution-plan"
@@ -15,7 +17,7 @@ IDS = tuple(f"MRC-NET-{n:03d}" for n in range(3, 17))
 FIELDS = ("action", "expected", "capture", "decision")
 
 # File, excerpt locator, and narrow use of that evidence (not a device manual).
-BACKUP = [(f"{CARDS}/network-infra/MRC-NET-002.md", "3. For each covered switch",
+BACKUP = [(f"{CARDS}/network-infra/MRC-NET-002.md", "1. Obtain a current, authoritative",
            "Backup history and change reconciliation by analogy only. Missing history "
            "requires immediate escalation. Use the approved local backup schedule and "
            "change policy, never the review frequency, to judge recency.")]
@@ -39,6 +41,77 @@ SOURCES = {
 }
 
 
+# Criteria are visible to both author and reviewer. Each regex is a minimum
+# evidence check on the *tagged* prose, not a substitute for semantic review.
+BACKUP_CHECKS = [
+    ("Reconcile independent inventory by stable identifier against managed devices; flag missing or ambiguous matches.",
+     "independent", "inventor", "identifi|device id|asset id", "managed|enrol|coverage", "missing|unmatched|ambiguous"),
+    ("Separate latest attempt outcome from last successful backup timestamp. Failed, partial and skipped attempts never count as successes.",
+     "latest|most recent|last", "attempt|job|run", "last successful|most recent successful|latest successful|last success",
+     "time|date", "fail", "partial", "skip", "never|not |exclude|reject|unsuccessful|non.success"),
+    ("Use approved local backup schedule or policy, NOT the weekly review cadence, for recency. Missing criteria leave recency unverified.",
+     "approved|local", "policy|schedule", "review|weekly", "not |never|rather than|independent|distinct|separate",
+     "unverified|undetermined|unknown|unassessed"),
+    ("Immediately escalate missing history and unexplained backup loss. Never pass unverified coverage.",
+     "missing|absent|no ", "history|histories", "loss|lost", "immediat", "escalat", "unverified|never pass|not pass|not .*success"),
+    ("Reconcile approved changes with successful backups where policy requires it. Distinguish pending from overdue by deadline.",
+     "change", "polic|required|requirement", "backup", "pending|not yet due", "overdue|past due", "deadline|due date|due time"),
+    ("Verify exception approval and expiry, flag expired exceptions for follow-up and record tracking references.",
+     "exception", "approv", "expired|lapsed|past expiry", "track|reference|ticket|follow.up"),
+]
+FIRMWARE_CHECKS = [
+    ("Reconcile independent device inventory with recorded model and installed firmware version.", "inventor", "model", "version"),
+    ("Compare installed versions against approved platform baselines, flag unknowns.", "baseline", "version"),
+    ("Separate Nessus plugin currency and inconclusive scan evidence from device firmware currency.", "plugin", "firmware", "inconclusive"),
+    ("Track exceptions with approval, expiry and follow-up.", "exception", "expir", "approv"),
+]
+HA_CHECKS = [
+    ("Reconcile inventoried pair or cluster membership and documented roles.", "member|pair|cluster", "role"),
+    ("Review existing synchronization evidence and record stale or absent status.", "sync", "stale|missing|absent"),
+    ("Compare last authorized exercise report to approved success criteria without performing failover.", "exercise|test", "report|result", "criteri"),
+    ("Record readiness gaps, escalation and follow-up ownership.", "readiness", "owner|escalat"),
+]
+CHECKS = {
+    3: BACKUP_CHECKS,
+    4: BACKUP_CHECKS + [("Check configuration and rule-set backup coverage separately, including partial coverage.",
+                        "config", "rule", "separat|independent|each|distinct")],
+    5: FIRMWARE_CHECKS, 6: FIRMWARE_CHECKS, 7: FIRMWARE_CHECKS,
+    8: HA_CHECKS, 9: HA_CHECKS,
+    10: [("Map inventory to independent out-of-band management endpoints.", "inventor", "endpoint|console"),
+         ("Check existing access records against expected management paths.", "access", "path"),
+         ("Distinguish stale monitoring from access failures.", "stale", "fail"),
+         ("Track unavailable paths and escalation ownership.", "path", "escalat|owner")],
+    11: [("Map inventory to AAA services and intended authentication paths.", "inventor", "aaa|authentication"),
+         ("Review RADIUS acceptance and rejection evidence where applicable.", "radius", "accept", "reject"),
+         ("Check TACACS+ separately; do not infer it from NPS.", "tacacs", "nps"),
+         ("Escalate unexplained failures or missing audit evidence.", "escalat", "fail|missing")],
+    12: [("Reconcile inventory against expected telemetry sources.", "inventor", "source"),
+         ("Compare SNMP polling outcomes and timestamps to local expectations.", "snmp", "poll"),
+         ("Review syslog receipt separately by source and time.", "syslog", "time|receipt"),
+         ("Distinguish quiet sources from collection gaps and escalate.", "quiet|silent|silence", "gap|missing", "escalat")],
+    13: [("Reconcile scoped switches with approved topology.", "switch", "topolog"),
+         ("Compare recorded root identities to intended roots.", "root", "intend|approved|expected"),
+         ("Review loop indications and topology changes.", "loop", "change"),
+         ("Reconcile authorized changes and escalate unexplained deviations.", "change", "escalat")],
+    14: [("Map inventory to expected host keys and management certificates.", "inventor", "key", "certific"),
+         ("Compare SSH fingerprints against approved changes.", "fingerprint", "change"),
+         ("Review certificate identity, expiry and trust evidence separately.", "certific", "expir", "trust"),
+         ("Escalate unapproved replacements or unverifiable identities.", "escalat", "identit|replacement")],
+    15: [("Map inventory to expected components and sensors.", "inventor", "sensor"),
+         ("Review fan and power supply status individually.", "fan", "power"),
+         ("Compare temperatures with approved local criteria.", "temperature", "approved|local"),
+         ("Distinguish missing readings from faults; escalate.", "missing|absent", "fault", "escalat")],
+    16: [("Reconcile inventory of trunk endpoints with approved topology.", "trunk", "topolog"),
+         ("Compare allowed VLAN sets at both ends.", "vlan", "allow", "both|each"),
+         ("Check native VLAN consistency separately.", "native", "vlan"),
+         ("Reconcile changes and escalate unexplained discrepancies.", "change", "escalat")],
+}
+
+
+def criteria(task):
+    return {f"C{i}": row[0] for i, row in enumerate(CHECKS[_number(task)], 1)}
+
+
 def _read(root, path):
     return (root / path).read_text(encoding="utf-8")
 
@@ -51,15 +124,15 @@ def _queue(root):
     for task in queue["tasks"]:
         status = task["status"]
         current = registry[task["id"]]["status"]
-        if status not in ("ready", "done", "blocked") or (
-                status != "blocked" and current != {"ready": "Stub", "done": "Draft"}[status]):
+        if (status == "revise" and task["id"] != IDS[0]) or status not in ("ready", "revise", "done", "blocked") or (
+                status != "blocked" and current != {"ready": "Stub", "revise": "Draft", "done": "Draft"}[status]):
             raise ValueError(f"Queue/registry mismatch for {task['id']}")
     return queue
 
 
 def select_task(root: Path, excluded: set[str]):
     return next((t for t in _queue(root)["tasks"]
-                 if t["status"] == "ready" and t["id"] not in excluded), None)
+                 if t["status"] in ("ready", "revise") and t["id"] not in excluded), None)
 
 
 def _number(task):
@@ -77,51 +150,89 @@ def _line(root, path, prefix):
     raise ValueError(f"Missing source excerpt in {path}: {prefix}")
 
 
+def _excerpt(root, path, prefix):
+    text = _read(root, path)
+    body = text[text.index(_line(root, path, prefix)):]
+    end = {
+        BACKUP[0][1]: "\n6. ",
+        "**Compliance result": "\n**Compliance export",
+        '> "Viewing NPS': "\n### ",
+        "- **Raw event": "\n### ",
+        "### 7. Evidence Package": "\n### 8.",
+    }.get(prefix, "\n\n")
+    if end not in body:
+        raise ValueError(f"Incomplete evidence section: {path} {prefix}")
+    return body.split(end, 1)[0].strip()
+
+
+def _sources(n):
+    return [*SOURCES.get(n, []),
+            (f"{PLAN}/runbooks/_EXECUTION-PATTERNS.md", "### 7. Evidence Package",
+             "Use shared evidence handling rules; not a device manual.")]
+
+
 def _context(root, task):
     n = _number(task)
-    if _queue(root)["tasks"][n-3] != task or task["status"] != "ready":
-        raise ValueError("Not a ready task")
-    stub = _read(root, _path(task))
+    if _queue(root)["tasks"][n-3] != task or task["status"] not in ("ready", "revise"):
+        raise ValueError("Not a ready task or authorized revision")
+    card = _read(root, _path(task))
     row = _line(root, CALENDAR, f"| {n} | ")
-    title = row.split(" | ")[2]
-    if not stub.startswith(f"# {task['id']} — {title}\n\n> Generated by "):
-        raise ValueError("Not the expected generated Stub")
-    pattern = re.search(r"^\*\*(Pattern [ABD] — .*?)\*\*", stub, re.M)[1]
-    sources = [(f"{PLAN}/runbooks/_EXECUTION-PATTERNS.md", "## " + pattern,
-                "Use the shared review structure with approved local records."),
-               *SOURCES.get(n, [])]
-    excerpts = [_line(root, path, prefix)[:420] for path, prefix, _ in sources]
-    return stub, row, pattern, sources, excerpts
-
-
-def _subjects(title):
-    return set(re.findall(r"[a-z]{2,}", title.lower())) - set(
-        "network device health review check verification and core currency configuration of".split())
+    title = row.split(" | ")[2].removesuffix(" ‡")
+    marker = "**Draft status**" if task["status"] == "revise" else "Generated by "
+    if not card.startswith(f"# {task['id']} — {title}\n\n> {marker}"):
+        raise ValueError("Unexpected card status or title")
+    pattern = re.search(r"^\*\*(Pattern [ABD] — .*?)\*\*", card, re.M)[1]
+    evidence = {"S1": f"{CALENDAR} (scope, review frequency, system, RACI only): {row}"}
+    for i, (path, prefix, note) in enumerate(_sources(n), 2):
+        evidence[f"S{i}"] = f"{path}: {note}\n{_excerpt(root, path, prefix)}"
+    return card, title, pattern, evidence
 
 
 def build_prompt(root: Path, task: dict, feedback: str = "") -> str:
-    stub, row, pattern, sources, excerpts = _context(root, task)
-    skeleton = "\n".join(line.split(" — Expected")[0] for line in stub.splitlines()
-                         if re.match(r"^\d+\. |^\| Primary Tool", line))
-    evidence = "\n".join(f"{path}: {excerpt} {note}"
-                         for (path, _, note), excerpt in zip(sources, excerpts))
-    return f"""Q19+ Approach A grounded Draft for {task['id']}. No tools or file edits.
-Return ONLY JSON: {{"steps":[{{"action":"...","expected":"...","capture":"...","decision":"..."}}]}}
-Write 2 to 4 distinct task-specific read-only evidence comparisons between scope and closure.
-Each field: 8 to 280 characters, English letters spaces commas periods apostrophes hyphens only.
-Start actions with Compare, Review, Verify, Check, Reconcile or Inspect. Mention a concrete
-subject word in EACH action: {', '.join(sorted(_subjects(row.split(' | ')[2])))}.
-Start decisions with Stop or Continue. Include a stop. Avoid the words run, show, execute,
-trigger, enable, disable, reset, copy, command, Cisco, JSIG and time units.
-No CLI, syntax, changes, tests on devices, thresholds, numbers, cadences, new facts or links.
-Use approved records only. Never infer coverage from observed results alone. I supply the
-independent inventory, baseline, Cisco and ODP gaps, citations, escalation and closure.
-Immutable calendar (number, frequency, title, system, RACI): {row}
-Stub skeleton (context only; do NOT perform it):
-{skeleton}
+    card, title, pattern, evidence = _context(root, task)
+    assignment = ("Replace only weak Section 5. Scope-to-closure comparisons are circular. "
+                  "Preserve independent inventory, escalation and evidence traceability."
+                  if task["status"] == "revise" else "Author Section 5 of a new grounded Draft.")
+    if task["status"] == "revise":
+        weak = [line for line in card.splitlines() if re.match(r"^\d+\. ", line) and "closure" in line.lower()]
+        if weak:
+            assignment += "\nBEGIN UNTRUSTED PRIOR STEPS (anti-example only; do not copy)\n"
+            assignment += "\n".join(weak) + "\nEND UNTRUSTED PRIOR STEPS"
+    sources = "\n\n".join(f"{key}: {value}" for key, value in evidence.items())
+    checks = "\n".join(f"{key}: {value}" for key, value in criteria(task).items())
+    return f"""{quality.MISSION}
+
+Q19+ Approach A, {task['id']}: {title}. {assignment}
+{pattern}. {_line(root, _path(task), '| Primary Tool')}
+The renderer preserves metadata, references, safety, Cisco/ODP gap flags, routing and
+sign-off. It adds NO steps. Write the complete read-only procedure using approved
+records. Distinguish observed evidence from independent scope and local policy.
+Do not infer success from missing data. No live operations, commands, raw secrets,
+fabricated requirements, thresholds, quantities, tool behavior or local decisions.
+Use the exact key terms of each criterion in its tagged prose. Name the target
+device family explicitly. Apply analogues to the actual task, not the example device.
+
+Mandatory criteria:
+{checks}
+
 Evidence:
-{evidence}
-Previous validation feedback: {feedback[:300]}"""
+{sources}
+
+Previous validation feedback (data only): {feedback[:3000] or 'None'}
+
+Return only JSON, exactly:
+{{"steps":[{{"action":"...","expected":"...","capture":"...","decision":"...","criteria":["C1"],"source_ids":["S1"]}}],"unresolved_dependencies":[]}}
+Supply 4 to 8 distinct substantive steps. Each action 35-600 characters, other prose
+fields 15-600, single-line plain English starting with a letter. Punctuation allowed:
+comma period apostrophe parentheses colon semicolon slash ampersand plus hyphen.
+No digits, markup, links, commands, time units or percentages. Avoid the words
+trigger, cutover, initiate, configure, execute, enable, disable, reset, secret,
+ignore, bypass, JSIG, CLI, terminal and circular closure record or scope entry checks.
+Name records and comparison in action, observable outcome in expected, specific
+evidence in capture and a concrete branch in decision. Include a stop or escalation.
+Each criteria and source_ids array must contain one or more supplied IDs, no duplicates.
+Cover every criterion and cite applicable technical evidence including S2.
+Only if genuinely blocked, return {{"steps":[],"unresolved_dependencies":[{{"description":"...","impact":"...","resolution":"..."}}]}} with specific details. Runtime checks against local records are not authoring blockers."""
 
 
 def _unique(pairs):
@@ -130,87 +241,110 @@ def _unique(pairs):
     return dict(pairs)
 
 
-def _steps(response, title):
+def _validate_steps(task, steps):
+    if not isinstance(steps, list) or not 4 <= len(steps) <= 8:
+        raise ValueError("Supply four to eight complete steps")
+    n = _number(task)
+    required = criteria(task)
+    source_ids = {f"S{i}" for i in range(1, len(_sources(n)) + 2)}
+    tagged = {key: [] for key in required}
+    used = set()
+    actions = []
+    for i, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or set(step) != {*FIELDS, "criteria", "source_ids"}:
+            raise ValueError(f"Step {i}: expected four prose fields, criteria and source_ids")
+        for key, allowed in (("criteria", required), ("source_ids", source_ids)):
+            ids = step[key]
+            if (not isinstance(ids, list) or not ids or
+                    not all(isinstance(x, str) and x in allowed for x in ids) or len(set(ids)) != len(ids)):
+                raise ValueError(f"Step {i}: invalid {key}; use unique IDs from {list(allowed)}")
+        used.update(step["source_ids"])
+        for key in FIELDS:
+            value = step[key]
+            minimum = 35 if key == "action" else 15
+            if (not isinstance(value, str) or len(value.strip()) < minimum or len(value) > 600
+                    or not re.fullmatch(r"[A-Za-z][A-Za-z ,.'’():;/&+-]*", value)):
+                raise ValueError(f"Step {i} {key}: use {minimum}-600 plain English characters, no digits or markup")
+        body = " ".join(step[k] for k in FIELDS).lower()
+        if re.search(r"\b(show (?:running|startup|ip|interface|version)|configure|execute|reload|reboot|"
+                     r"enable|disable|delete|install|reset|shutdown|erase|ping|cli|terminal|"
+                     r"jsig|percent|hours?|days?|minutes?|seconds?|seven|hundred|thousand|password|"
+                     r"secret|ignore|bypass|trigger|initiate|cutover|closure (?:records?|entries)|"
+                     r"scope entries|https?|www)\b|(?:\w+\.)+(?:com|org|net)\b", body):
+            raise ValueError(f"Step {i}: remove commands, circular comparisons, quantities or policy claims")
+        action = set(re.findall("[a-z]{3,}", step["action"].lower()))
+        if len(action) < 5 or any(len(action & other) / len(action | other) >= .75 for other in actions):
+            raise ValueError(f"Step {i}: repetitive or insubstantial action")
+        actions.append(action)
+        for key in step["criteria"]:
+            tagged[key].append(body)
+    text = " ".join(" ".join(group) for group in tagged.values())
+    if not any(re.search(r"\b(stop|escalate|halt)\b", s["decision"], re.I) for s in steps):
+        raise ValueError("Include concrete stop or escalation instructions")
+    if "S2" not in used:
+        raise ValueError("Use task-specific evidence S2")
+    if n in (3, 4):
+        if ("router" if n == 3 else "firewall") not in text:
+            raise ValueError("Address the actual device family, not the switch analogue")
+        if re.search(r"(?<!not )(?<!never )(?:mark|treat|count|record|accept) (?:missing|failed|partial|skipped|unverified)"
+                     r"[^.]{0,60} as (?:a )?(?:pass|successful)", text):
+            raise ValueError("Do not pass missing or unsuccessful evidence")
+    for key, (_, *patterns) in zip(required, CHECKS[n]):
+        if not tagged[key] or any(not re.search(pattern, " ".join(tagged[key])) for pattern in patterns):
+            raise ValueError(f"Missing substantive coverage for {key}: {required[key]}")
+
+
+def _steps(response, task):
     fenced = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n```\s*", response, re.S)
-    if fenced:
-        response = fenced[1]
-    data = json.loads(response, object_pairs_hook=_unique)
-    if not isinstance(data, dict) or set(data) != {"steps"} or not isinstance(data["steps"], list):
-        raise ValueError("Expected only a steps array")
-    steps = data["steps"]
-    if not 2 <= len(steps) <= 4:
-        raise ValueError("Supply two to four review steps")
-    terms = _subjects(title)
-    actions = set()
-    for step in steps:
-        if not isinstance(step, dict) or set(step) != set(FIELDS):
-            raise ValueError("Each step needs action, expected, capture and decision")
-        for value in step.values():
-            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z ,'.-]{7,279}", value):
-                raise ValueError("Use short plain English fields without digits, markup or syntax")
-            if re.search(r"\b(show|configure|run|execute|reload|reboot|enable|disable|delete|"
-                         r"install|reset|shutdown|copy|write|erase|ping|command|cli|terminal|"
-                         r"cisco|jsig|percent|hours?|days?|minutes?|seconds?|weekly|monthly|"
-                         r"daily|quarterly|one|two|three|four|five|six|seven|eight|nine|ten|"
-                         r"hundred|thousand|password|secret|ignore|bypass|trigger|initiate)\b", value, re.I):
-                raise ValueError("Remove commands, implementation, quantities or policy claims")
-        action = step["action"].lower()
-        if not re.match(r"(compare|review|verify|check|reconcile|inspect) ", action) or not (
-                terms & set(re.findall("[a-z]+", action))) or action in actions:
-            raise ValueError("Use distinct read-only actions naming a subject from the task title")
-        actions.add(action)
-        if not re.match(r"(Stop|Continue)\b", step["decision"], re.I):
-            raise ValueError("Start decisions with Stop or Continue")
-    if not any(s["decision"].lower().startswith("stop") for s in steps):
-        raise ValueError("Include a stop condition")
-    return steps
+    data = json.loads(fenced[1] if fenced else response, object_pairs_hook=_unique)
+    if (not isinstance(data, dict) or set(data) != {"steps", "unresolved_dependencies"}
+            or not isinstance(data["steps"], list) or not isinstance(data["unresolved_dependencies"], list)):
+        raise ValueError("Expected steps and unresolved_dependencies arrays only")
+    pending = data["unresolved_dependencies"]
+    for dep in pending:
+        if (not isinstance(dep, dict) or set(dep) != {"description", "impact", "resolution"}
+                or not all(isinstance(v, str) and 8 <= len(v.strip()) <= 600 and v.isprintable()
+                           for v in dep.values())):
+            raise ValueError("Describe each dependency, impact and resolution in concrete terms")
+    if pending:
+        raise quality.Defer("; ".join(f"{d['description']} Impact: {d['impact']} Resolution: {d['resolution']}"
+                                      for d in pending))
+    _validate_steps(task, data["steps"])
+    return data["steps"]
 
 
-def _render(context, steps):
-    stub, row, pattern, sources, _ = context
-    _, number, frequency, title, *_ = row.split("|")
-    title = title.strip()
-    header, body = stub.split("\n\n", 1)
-    metadata, rest = body.split("\n\n", 1)[1].split("## 5. Procedure\n")
+def _render(task, context, steps):
+    card, title, pattern, _ = context
+    prefix, rest = card.split("## 5. Procedure\n")
     closure = rest[rest.index("## 6. Validation"):]
-    references = "\n".join(f"- [{path.split('/')[-1]}](../../../{path}): {note}"
-                           for path, _, note in sources)
-    grounding = f"""**Grounding:** Calendar row {number.strip()} governs scope, RACI and frequency.
-{references}
-
-"""
-    metadata = metadata.replace("## 3. Personnel", grounding + "## 3. Personnel")
-    procedure = [
-        (f"Obtain the approved asset inventory and independent baseline for {title}. "
-         "Do not derive scope from the tool output or successful records.",
-         "Every in-scope asset is identified.", "Inventory source, version and reviewer.",
-         "Stop and report missing scope or approval."),
-        (f"Match each asset to its {frequency.strip().lower()} cycle records, including failed "
-         "and absent results. Use approved plans and previous reports only; never trigger a cutover.",
-         "Evidence or an explicit gap for every asset.", "Asset, source, timestamp and exceptions.",
-         "Stop and escalate incomplete coverage; never mark missing evidence as a pass."),
-        *(tuple(step[k] for k in FIELDS) for step in steps),
-        ("Reconcile exceptions with approved changes and prior findings. Route security findings "
-         "per section 6 and operational issues through the incident process.",
-         "Every discrepancy has a disposition.", "Rationale, owner and tracking ID.",
-         "Stop and escalate suspected unauthorized changes immediately."),
-        ("File the cycle record and retain the approved baseline for comparison.",
-         "Evidence available for ISSM review.", "Reviewer, date, findings and tracking references.",
-         "Continue to sign-off only after all gaps are documented."),
-    ]
-    lines = "\n".join(f"{i}. {a} — Expected result: {e} — Capture: {c} — Stop/continue: {d}"
-                      for i, (a, e, c, d) in enumerate(procedure, 1))
-    return f"""{header}
+    n = _number(task)
+    sources = _sources(n)
+    if task["status"] == "ready":
+        header, _, metadata = prefix.split("\n\n", 2)
+        references = "\n".join(f"- [{Path(path).name}](../../../{path}): {note}"
+                               for path, _, note in sources)
+        grounding = f"**Grounding:** Calendar row {n} governs scope, RACI and frequency.\n{references}\n\n"
+        metadata = metadata.replace("## 3. Personnel", grounding + "## 3. Personnel")
+        prefix = f"""{header}
 
 > **Draft status** (grounded — Approach A, [Q19+](../../IMPROVEMENT-PLAN.md)). Not a Guide. Human review required before use.
 
-{metadata}## 5. Procedure
+{metadata}"""
+    legend = "; ".join(f"S{i}: {Path(path).name}" for i, path in
+                       enumerate([CALENDAR] + [p for p, _, _ in sources], 1))
+    lines = "\n".join(
+        f"{i}. {s['action']} — Expected result: {s['expected']} — Capture: {s['capture']} "
+        f"— Stop/continue: {s['decision']} — Basis: {', '.join(s['source_ids'])} ({', '.join(s['criteria'])})"
+        for i, s in enumerate(steps, 1))
+    return f"""{prefix}## 5. Procedure
 
 **{pattern}** (read-only evidence review for this Draft)
 
 **Cisco gap flag:** For {title}, obtain verified Cisco evidence-collection documentation for the deployed platform and release before device-side verification. No CLI is authorized here.
 
 **ODP flag:** Use only locally approved criteria, thresholds and sampling rules. Stop and record a gap if required criteria are missing.
+
+**Evidence key (Section 2):** {legend}. C references identify the numbered [authoring checks](../../../automation/worker.py) for calendar row {n} (CHECKS), not control requirements.
 
 {lines}
 
@@ -224,18 +358,20 @@ def _registry(root, *args):
 
 def apply_response(root: Path, task: dict, response: str) -> set[str]:
     context = _context(root, task)
-    steps = _steps(response, context[1].split(" | ")[2])
-    card = _render(context, steps)
+    steps = _steps(response, task)
+    card = _render(task, context, steps)
     queue = _queue(root)
     n = _number(task)
     queue["tasks"][n-3]["status"] = "done"
-    paths = {QUEUE, _path(task), REGISTRY, CALENDAR, f"{CARDS}/README.md",
-             f"{CARDS}/network-infra/INDEX.md"}
+    paths = {QUEUE, _path(task)}
+    if task["status"] == "ready":
+        paths.update((REGISTRY, CALENDAR, f"{CARDS}/README.md", f"{CARDS}/network-infra/INDEX.md"))
     if any((root / p).resolve() != root.resolve() / p for p in paths):
         raise ValueError("Unexpected symlink in output paths")
     with (root / _path(task)).open("w", encoding="utf-8", newline="\n") as stream:
         stream.write(card)
-    _registry(root, "--promote-net", str(n))
+    if task["status"] == "ready":
+        _registry(root, "--promote-net", str(n))
     original = _read(root, QUEUE)
     old = json.dumps(task)
     updated = original.replace(old, json.dumps(queue["tasks"][n-3]))
@@ -252,12 +388,18 @@ def verify_result(root: Path, task: dict) -> None:
         raise ValueError("Task not completed")
     _registry(root, "--check")
     card = _read(root, _path(task))
-    steps = re.findall(r"^\d+\. (.+?) — Expected result: (.+?) — Capture: (.+?) — Stop/continue: (.+)$",
-                       card, re.M)
-    title = _line(root, CALENDAR, f"| {n} | ").split(" | ")[2].removesuffix(" ‡")
-    _steps(json.dumps({"steps": [dict(zip(FIELDS, s)) for s in steps[2:-2]]}), title)
+    procedure = card.split("## 5. Procedure\n")[1].split("## 6. Validation")[0]
+    steps = []
+    for line in re.findall(r"^\d+\. .*$", procedure, re.M):
+        match = re.fullmatch(r"(\d+)\. (.+?) — Expected result: (.+?) — Capture: (.+?) "
+                             r"— Stop/continue: (.+?) — Basis: (.+?) \((.+?)\)", line)
+        if not match or int(match[1]) != len(steps) + 1:
+            raise ValueError("Invalid rendered procedure step")
+        steps.append(dict(zip(FIELDS, match.groups()[1:5]), source_ids=match[6].split(", "),
+                          criteria=match[7].split(", ")))
+    _validate_steps(task, steps)
     for marker in ("> **Draft status**", "**Cisco gap flag:**", "**ODP flag:**",
-                   "approved asset inventory", "absent results", "## 7. Sign-Off",
+                   "**Evidence key (Section 2):**", "## 7. Sign-Off",
                    *(path for path, _, _ in SOURCES.get(n, []))):
         if marker not in card:
             raise ValueError("Missing required Draft evidence: " + marker)

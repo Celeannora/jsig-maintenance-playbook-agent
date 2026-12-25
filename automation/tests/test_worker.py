@@ -11,15 +11,45 @@ sys.path.insert(0, str(ROOT / "automation"))
 import worker
 
 VALID = json.dumps({"steps": [
-    {"action": "Compare router backup timestamps with approved change records.",
-     "expected": "Router backups meet approved post-change requirements.",
-     "capture": "Router change and backup timestamp pairs.",
-     "decision": "Stop and report stale backups for review."},
-    {"action": "Review router backup outcomes against approved exceptions.",
-     "expected": "Every missing backup has a documented disposition.",
-     "capture": "Exception record and router identifier.",
-     "decision": "Continue after recording unresolved findings."},
-]})
+    {"action": "Compare each router in the independent inventory with the backup tool managed list by stable identifier.",
+     "expected": "Each router maps to a unique protected device.",
+     "capture": "Inventory source, date and unmatched or ambiguous identifiers.",
+     "decision": "Stop for missing inventory and report unverified matches.",
+     "criteria": ["C1"], "source_ids": ["S1", "S2"]},
+    {"action": "Record the latest attempt outcome separately from the last successful backup timestamp for each router.",
+     "expected": "Failed, partial and skipped attempts never count as successful backups.",
+     "capture": "Job identifier, outcome and both timestamps.",
+     "decision": "Escalate missing history or unexplained loss immediately and never pass unverified coverage.",
+     "criteria": ["C2", "C4"], "source_ids": ["S2"]},
+    {"action": "Compare the last success with the approved local backup schedule, not the weekly review cadence.",
+     "expected": "The last successful backup meets the approved recency policy.",
+     "capture": "Schedule version and backup age at review.",
+     "decision": "Flag stale records and mark recency unverified when policy is absent.",
+     "criteria": ["C3"], "source_ids": ["S2"]},
+    {"action": "Reconcile approved router change tickets with successful backups where policy requires a post-change backup.",
+     "expected": "Each applicable change has a timely backup or an outstanding deadline.",
+     "capture": "Change identifier, effective time, backup reference and deadline.",
+     "decision": "Track pending items separately and escalate overdue backups.",
+     "criteria": ["C5"], "source_ids": ["S2"]},
+    {"action": "Verify exception approval and expiry against each router discrepancy.",
+     "expected": "Every exception is authorized, in scope and current.",
+     "capture": "Exception reference, expiry date, owner and tracking identifier.",
+     "decision": "Escalate expired exceptions and retain unresolved items for follow-up.",
+     "criteria": ["C6"], "source_ids": ["S2", "S3"]},
+], "unresolved_dependencies": []})
+
+
+def reset_revision(root: Path):
+    """Prepare a Draft for another revision in a disposable checkout."""
+    if root.resolve() == ROOT:
+        raise ValueError("Disposable checkout required")
+    queue = root / worker.QUEUE
+    data = worker._queue(root)
+    if data["tasks"][0]["status"] == "done":
+        data["tasks"][0]["status"] = "revise"
+        queue.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if data["tasks"][0]["status"] != "revise":
+        raise ValueError("Expected NET-003 Draft")
 
 
 def reset_stub(root: Path, number: int = 3):
@@ -56,15 +86,38 @@ class WorkerTests(unittest.TestCase):
                      *(path for group in worker.SOURCES.values() for path, _, _ in group)):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, self.root / name)
-        reset_stub(self.root)
+        reset_revision(self.root)
         self.task = worker.select_task(self.root, set())
 
+    def test_revision(self):
+        self.assertEqual(self.task["status"], "revise")
+        card = self.root / worker._path(self.task)
+        before = card.read_bytes()
+        prompt = worker.build_prompt(self.root, self.task)
+        if b"approved closure record set" in before:
+            self.assertIn("BEGIN UNTRUSTED PRIOR STEPS", prompt)
+        self.assertNotIn("cutover.", prompt)
+        paths = worker.apply_response(self.root, self.task, VALID)
+        self.assertEqual(paths, {worker.QUEUE, worker._path(self.task)})
+        worker.verify_result(self.root, self.task)
+        after = card.read_bytes()
+        self.assertEqual(before.split(b"## 5.")[0], after.split(b"## 5.")[0])
+        self.assertEqual(before.split(b"## 6.")[1], after.split(b"## 6.")[1])
+        self.assertNotIn(b"cutover", after.split(b"## 5.")[1].split(b"## 6.")[0])
+        self.assertEqual(after.count(" — Basis: ".encode()), 5)
+        with self.assertRaises(ValueError):
+            worker.apply_response(self.root, self.task, VALID)
+
     def test_grounded_promotion(self):
+        reset_stub(self.root)
+        self.task = worker.select_task(self.root, set())
         self.assertEqual(self.task["id"], "MRC-NET-003")
         prompt = worker.build_prompt(self.root, self.task)
         for phrase in ("Router configuration backup", "Network Administrator",
-                       "MRC-NET-002.md", "3. For each covered switch", "Pull the baseline"):
+                       "MRC-NET-002.md", "3. For each covered switch", "5. Record discrepancies",
+                       "source_ids", "unresolved_dependencies", "C6"):
             self.assertIn(phrase, prompt)
+        self.assertNotIn("Pull the baseline", prompt)
         card = self.root / worker._path(self.task)
         stub = card.read_text(encoding="utf-8")
         paths = worker.apply_response(self.root, self.task, VALID)
@@ -87,16 +140,43 @@ class WorkerTests(unittest.TestCase):
         before = card.read_bytes()
         for response in ("not JSON", "[]", '{"steps": []}', '{"steps":[],"steps":[]}',
                          VALID.replace('{"steps"', '{"path":"../../README.md","steps"'),
-                         VALID.replace("Compare router", "Compare show running-config router"),
-                         VALID.replace("approved change", "ninety percent"),
-                         VALID.replace("approved change", "35 day"),
-                         VALID.replace("approved change", "malicious\n# Heading"),
-                         VALID.replace("Compare router", "Delete router"),
-                         VALID.replace("Stop and", "Continue and")):
+                         VALID.replace("Compare each", "Compare show running-config for each"),
+                         VALID.replace("approved local", "ninety percent"),
+                         VALID.replace("approved local", "35 day"),
+                         VALID.replace("approved local", "malicious\n# Heading"),
+                         VALID.replace("Compare each", "Delete each"),
+                         VALID.replace("partial", "incomplete"), VALID.replace("skipped", "other"),
+                         VALID.replace("S2", "S9"), VALID.replace("C4", "C9"),
+                         VALID.replace("expired", "valid").replace("expiry", "approval"),
+                         VALID.replace("backup tool managed list", "approved closure record set")):
             with self.subTest(response=response), self.assertRaises(ValueError):
                 worker.apply_response(self.root, self.task, response)
         self.assertEqual(before, card.read_bytes())
         self.assertEqual(worker.select_task(self.root, set()), self.task)
+
+    def test_substance_and_deferral(self):
+        answer = json.loads(VALID)
+        answer["steps"][1]["action"] = answer["steps"][0]["action"]
+        with self.assertRaisesRegex(ValueError, "repetitive"):
+            worker.apply_response(self.root, self.task, json.dumps(answer))
+        dep = {"description": "Missing platform evidence", "impact": "Unable to verify coverage",
+               "resolution": "Provide an approved platform reference"}
+        for steps in ([], json.loads(VALID)["steps"]):
+            response = json.dumps({"steps": steps, "unresolved_dependencies": [dep]})
+            with self.assertRaisesRegex(worker.quality.Defer, "Missing platform"):
+                worker.apply_response(self.root, self.task, response)
+        self.assertEqual(worker.select_task(self.root, set()), self.task)
+
+    def test_firewall_separate_rule_set(self):
+        reset_stub(self.root, 4)
+        task = worker.select_task(self.root, {self.task["id"]})
+        reply = VALID.replace("router", "firewall")
+        with self.assertRaisesRegex(ValueError, "C7"):
+            worker.apply_response(self.root, task, reply)
+        reply = reply.replace('"C1"', '"C1", "C7"').replace(
+            "protected device.", "protected device. Check configuration and rule-set coverage separately.")
+        worker.apply_response(self.root, task, reply)
+        worker.verify_result(self.root, task)
 
     def test_blocked_and_excluded(self):
         self.assertIsNone(worker.select_task(self.root, set(worker.IDS)))
@@ -111,10 +191,14 @@ class WorkerTests(unittest.TestCase):
                 worker.apply_response(self.root, task, VALID)
 
     def test_prompt_sources(self):
-        for number, sources in worker.SOURCES.items():
-            reset_stub(self.root, number)
+        for number in range(3, 17):
+            if number != 3:
+                reset_stub(self.root, number)
             task = worker.select_task(self.root, set(worker.IDS[:number-3]))
             prompt = worker.build_prompt(self.root, task)
-            for path, prefix, _ in sources:
+            self.assertIn(worker.quality.MISSION, prompt)
+            self.assertNotIn("Stub skeleton", prompt)
+            self.assertGreaterEqual(len(worker.criteria(task)), 4)
+            for path, prefix, _ in worker._sources(number):
                 self.assertIn(path, prompt)
                 self.assertIn(prefix, prompt)
