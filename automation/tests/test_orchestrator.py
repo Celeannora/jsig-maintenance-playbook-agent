@@ -130,6 +130,7 @@ class TestCycle(unittest.TestCase):
             self.assertEqual(self.model.call_count, calls)
             self.repair.assert_not_called()
             self.assertIn("unresolved dependency", json.loads(state.read_text())["MRC-NET-003"]["reason"])
+            self.assertEqual(json.loads(state.read_text())["MRC-NET-003"]["summary"], "no source")
             state.unlink()
             self.unchanged()
 
@@ -145,13 +146,17 @@ class TestCycle(unittest.TestCase):
     def test_preview_rejected_shows_only_checked_diff_without_state_changes(self):
         self.worker._queue.return_value["tasks"] = [{"status": "done"}] * 2
         self.model.side_effect = ["first", "private verdict", "bad"]
-        self.validate.side_effect = ValueError("not approved")
+        self.validate.side_effect = ValueError("C1 FAIL: " + "x" * 500 + " Fix: cite the scope.\x1b")
         output = StringIO()
         with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "preview not approved"):
             self.cycle(preview=True)
         self.assertIn("NOT APPROVED", output.getvalue())
         self.assertIn("+first", output.getvalue())
         self.assertNotIn("private verdict", output.getvalue())
+        self.assertIn("C1 FAIL", output.getvalue())
+        self.assertIn("Fix: cite the scope.", output.getvalue())
+        self.assertNotIn("\x1b", output.getvalue())
+        self.assertNotIn("x" * 201, output.getvalue())
         self.assertEqual(list(self.logs.iterdir()), [])
         self.unchanged()
 

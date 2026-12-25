@@ -238,6 +238,16 @@ def preview_diff(work, base, tree):
     return "".join(c if c.isprintable() or c in "\n\t" else "?" for c in diff)
 
 
+def triage(feedback):
+    """One plain-text reason and, if available, one actionable follow-up."""
+    text = " ".join("".join(c if c.isprintable() else " " for c in feedback).split())
+    for marker in ("Missing: ", "Resolution: ", "Fix: "):
+        prefix, found, detail = text.partition(marker)
+        if found:
+            return (prefix[:200].strip() + " " + marker + detail.split("; ")[0][:220]).strip()
+    return text[:320]
+
+
 def cycle(root, logs, dry, log, review_only=False, preview=False):
     require(not preview or not (dry or review_only), "--preview is standalone")
     base = clean(root) if dry or review_only or preview else sync(root, log)
@@ -290,7 +300,8 @@ def cycle(root, logs, dry, log, review_only=False, preview=False):
             require(answer.strip(), "empty model response")
             try:
                 tree = prepare(work, worker, task, answer, log)
-            except quality.Defer:
+            except quality.Defer as exc:
+                feedback = str(exc)
                 reason = "author reported an unresolved dependency"
                 log("deferred", task=item, reason=reason)
                 break
@@ -306,7 +317,8 @@ def cycle(root, logs, dry, log, review_only=False, preview=False):
                 try:
                     require(quality.validate_review(verdict, answer, task) is None,
                             "unexpected reviewer result")
-                except quality.Defer:
+                except quality.Defer as exc:
+                    feedback = str(exc)
                     reason = "critic reported an unresolved dependency"
                     log("deferred", task=item, reason=reason)
                     break
@@ -325,14 +337,17 @@ def cycle(root, logs, dry, log, review_only=False, preview=False):
                     return
             log("rejected", task=item, reason=reason)
             if attempt == 1:
+                if preview:
+                    print("Revision requested (untrusted):", triage(feedback), flush=True)
                 prompt = quality.repair_prompt(original, answer, feedback)
     if preview:
+        print("Not approved (untrusted feedback):", triage(feedback), flush=True)
         if candidate is not None:
             require(clean(root) == base, "checkout changed during preview")
             print(f"NOT APPROVED: last gate-checked candidate (attempt {candidate[0]}).")
             print(candidate[1], flush=True)
         raise RuntimeError(f"{item} preview not approved; state unchanged")
-    blocked[item] = {"time": now(), "base": base, "reason": reason}
+    blocked[item] = {"time": now(), "base": base, "reason": reason, "summary": triage(feedback)}
     tmp = state.with_suffix(".tmp")
     tmp.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
     tmp.replace(state)
