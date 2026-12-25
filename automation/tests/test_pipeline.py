@@ -41,7 +41,10 @@ agent = Path(os.environ['PI_CODING_AGENT_DIR']).resolve()
 assert agent.parent == Path.cwd().parent and agent != Path.cwd()
 assert agent.parent.parent == home / 'logs'
 assert not list(Path.cwd().iterdir())
-assert list(agent.iterdir()) == [agent / 'models.json']
+assert set(agent.iterdir()) == {agent / 'models.json', agent / 'settings.json'}
+settings = json.loads((agent / 'settings.json').read_text(encoding='utf-8'))
+assert settings['compaction']['enabled'] is False
+assert settings['retry']['enabled'] is False and settings['retry']['provider']['maxRetries'] == 0
 raw = (agent / 'models.json').read_text(encoding='utf-8')
 providers = json.loads(raw)['providers']
 assert list(providers) == ['Strata']
