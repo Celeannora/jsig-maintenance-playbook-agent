@@ -46,7 +46,7 @@ Return only one JSON object, no markdown or extra keys:
 "location":"step and field","quote":"exact excerpt","problem":"specific defect",
 "required_correction":"targeted fix"}}],"unresolved_dependencies":[]}}
 Use one listed value per enum. Include each mandatory id exactly once. Keep each
-string on one line, at most 500 characters. Quotes need at least two words. Evidence
+string on one line, at most 600 characters. Quotes need at least two words. Evidence
 must quote a meaningful exact phrase from a single prose field of a step tagged
 with that id. For a gap, quote the closest insufficient claim. Finding quotes
 must also be verbatim candidate prose. ACCEPT only for all PASS with no findings
@@ -97,7 +97,7 @@ def _object(obj, keys, label):
 
 
 def _text(value):
-    return (isinstance(value, str) and 0 < len(value) <= 500
+    return (isinstance(value, str) and 0 < len(value) <= 600
             and value.isprintable() and bool(value.strip()))
 
 

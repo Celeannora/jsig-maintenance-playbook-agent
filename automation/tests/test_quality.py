@@ -78,9 +78,12 @@ class QualityTests(unittest.TestCase):
             self.validate(decision="DEFER", unresolved_dependencies=["Missing local policy"])
 
     def test_unverifiable_or_malformed_findings_cannot_defer(self):
+        with self.assertRaises(quality.Defer):
+            self.validate(decision="DEFER", findings=[FINDING | {"required_correction": "x" * 600}],
+                          unresolved_dependencies=["Missing policy"])
         for change in ({"quote": "An invented statement"}, {"location": ""},
                        {"severity": "NONE"}, {"problem": "untrusted\nnewline"},
-                       {"required_correction": "x" * 501}):
+                       {"required_correction": "x" * 601}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.validate(decision="DEFER", findings=[FINDING | change],
                               unresolved_dependencies=["Missing policy"])
