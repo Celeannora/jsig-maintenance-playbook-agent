@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-25T18:32:06.265951+00:00 — JOB-7cd845f683c0edc0 verified repair
+
+- Applied the allowlisted recipe to `execution-plan/tools/start_here.py`. See external run evidence for delivery.
+
 ## 2026-12-25T18:30:11.919537+00:00 — JOB-ca3d963c72c08399 verified repair
 
 - Applied the allowlisted recipe to `execution-plan/tools/generate_variance.py`. See external run evidence for delivery.

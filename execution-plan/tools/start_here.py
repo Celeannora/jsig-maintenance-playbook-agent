@@ -188,7 +188,7 @@ def _report_db(path, label):
         print(f"  {label}: not built yet ({path.relative_to(REPO_ROOT)})")
         return
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         count = len(data.get("findings", {}))
         print(f"  {label}: {count} entries cached ({path.relative_to(REPO_ROOT)})")
     except Exception as exc:
@@ -281,7 +281,7 @@ def setup_stig(offline=False):
     db_path = DATA_DIR / "stig_reference.json"
     if db_path.exists():
         try:
-            existing = len(json.loads(db_path.read_text()).get("findings", {}))
+            existing = len(json.loads(db_path.read_text(encoding="utf-8")).get("findings", {}))
             print(f"Existing database already has {existing} findings ({db_path.relative_to(REPO_ROOT)}).")
         except Exception:
             pass
@@ -342,7 +342,7 @@ def _first_id_in_db(filename, fallback):
     if not path.exists():
         return fallback
     try:
-        findings = json.loads(path.read_text()).get("findings", {})
+        findings = json.loads(path.read_text(encoding="utf-8")).get("findings", {})
         return next(iter(findings), fallback)
     except Exception:
         return fallback
@@ -489,7 +489,7 @@ def _pick_sample_id():
         if not path.exists():
             continue
         try:
-            findings = json.loads(path.read_text()).get("findings", {})
+            findings = json.loads(path.read_text(encoding="utf-8")).get("findings", {})
         except Exception:
             continue
         if findings:
