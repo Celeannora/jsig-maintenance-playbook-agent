@@ -33,6 +33,6 @@
 | 15 | Weekly | Core network hardware health check (fans, power supplies, temperature) | Network Infrastructure (General) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 16 | Quarterly | VLAN/trunk configuration consistency audit | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 
-‡ Upgraded to grounded Draft status (hand-authored first-pass, sourced rough draft -- Approach A: grounded in documentation that exists in this repository, with Cisco-specific gap flags, no Cisco CLI written from model memory) per the user-approved 2026-12-23 Q19+ decision -- see [`mrc-cards/README.md`](mrc-cards/README.md) for the full Stub/Draft/Guide tracking matrix.
+‡ Upgraded to grounded Draft status (first-pass, sourced rough draft -- Approach A: grounded in documentation that exists in this repository, with Cisco-specific gap flags, no Cisco CLI written from model memory) per the user-approved 2026-12-23 Q19+ decision -- see [`mrc-cards/README.md`](mrc-cards/README.md) for the full Stub/Draft/Guide tracking matrix.
 
 Total tasks: **16**. Actionable per-task cards: [`mrc-cards/network-infra/INDEX.md`](mrc-cards/network-infra/INDEX.md).

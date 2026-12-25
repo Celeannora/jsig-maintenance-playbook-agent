@@ -126,6 +126,10 @@ for family, (_, _, name) in card_registry.FAMILIES.items():
         self.command("card_registry", "--check")
         self.command("build_network_infra_tasking")
         self.assertEqual(card.read_bytes(), before)
+        index = (card.parent / "INDEX.md").read_text(encoding="utf-8")
+        promoted = next(row for row in index.splitlines() if row.startswith(f"| [{key}]"))
+        self.assertTrue(promoted.endswith("| Draft (grounded — Approach A) |"))
+        self.assertEqual(index.count("Draft (hand-authored, grounded — Approach A)"), 2)
         self.assertEqual(json.loads(self.registry.read_text(encoding="utf-8"))[key]["status"], "Draft")
 
     def test_missing_card_and_duplicate_calendar_task(self):
