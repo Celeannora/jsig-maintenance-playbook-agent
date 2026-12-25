@@ -225,30 +225,33 @@ def _limit(maximum, fallback, *values):
     return min(valid, default=fallback)
 
 
-def _model(provider, row):
+def _model(provider, row, *, expanded=False):
     models = provider.get("models")
     exact = [m for m in (models if isinstance(models, list) else [])
              if isinstance(m, dict) and m.get("id") == row["id"]]
     settings = exact[0] if len(exact) == 1 else {}
     limit = row.get("limit")
     limit = limit if isinstance(limit, dict) else {}
-    context = _limit(2_097_152, _limit(2_097_152, 8192, settings.get("contextWindow")),
-                     row.get("context_length"), row.get("max_model_len"), limit.get("context"))
-    output = _limit(262_144, _limit(262_144, 4096, settings.get("maxTokens")), limit.get("output"))
+    context = _limit(2_097_152, 8192, settings.get("contextWindow"), row.get("context_length"),
+                     row.get("max_model_len"), limit.get("context"))
+    # Keep prompt headroom even on an expanded retry. Neither an explicit
+    # per-model limit nor a server output cap can be raised by retrying.
+    budget = min(16_384, context // 2) if expanded else min(8192, context // 4)
+    output = min(max(1, budget), _limit(262_144, 16_384, settings.get("maxTokens"), limit.get("output")))
     model = {"id": row["id"], "input": ["text"], "reasoning": settings.get("reasoning") is True,
-             "contextWindow": context, "maxTokens": min(context, output)}
+             "contextWindow": context, "maxTokens": output}
     compat = _compat(provider) | _compat(settings)
     if compat:
         model["compat"] = compat
     return model
 
 
-def profile(directory: Path) -> tuple[str, dict[str, str]]:
+def profile(directory: Path, *, expanded=False) -> tuple[str, dict[str, str]]:
     """Generate only models.json in a new caller-owned temporary directory."""
     provider, row = _discover()
     key = _key(provider) if _trusted(provider) and provider.get("apiKey") not in (None, "") else "strata-local"
     isolated = {"baseUrl": provider["baseUrl"].rstrip("/"), "api": "openai-completions",
-                "apiKey": KEY_ENV, "models": [_model(provider, row)]}
+                "apiKey": KEY_ENV, "models": [_model(provider, row, expanded=expanded)]}
     try:
         require(directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()),
                 "Pi run directory must be empty and private")

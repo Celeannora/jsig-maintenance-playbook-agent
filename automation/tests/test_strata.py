@@ -177,7 +177,7 @@ class TestStrata(unittest.TestCase):
         self.assertEqual(first["compat"], {"supportsStore": True})
         _, second = self.isolated("second")
         self.assertEqual(second, {"id": MUSE, "input": ["text"], "reasoning": False,
-                                  "contextWindow": 16384, "maxTokens": 8192,
+                                  "contextWindow": 16384, "maxTokens": 4096,
                                   "compat": {"supportsStore": False}})
         self.assertEqual(config.read_bytes(), before)
         self.assertNotEqual(os.environ.get(strata.KEY_ENV), "fixture-only")
@@ -189,8 +189,30 @@ class TestStrata(unittest.TestCase):
         env, model = self.isolated("agent")
         self.assertEqual(env[strata.KEY_ENV], "strata-local")
         self.assertEqual(model["contextWindow"], 8192)
-        self.assertEqual(model["maxTokens"], 4096)
-        self.assertEqual(strata._model({}, row(MUSE, context_length=1024))["maxTokens"], 1024)
+        self.assertEqual(model["maxTokens"], 2048)
+
+    def test_adaptive_budgets_and_expanded_caps(self):
+        for context, default, expanded in ((1, 1, 1), (1024, 256, 512), (8192, 2048, 4096),
+                                           (16384, 4096, 8192), (32768, 8192, 16384),
+                                           (65536, 8192, 16384)):
+            model = row(MUSE, context_length=context)
+            with self.subTest(context=context):
+                self.assertEqual(strata._model({}, model)["maxTokens"], default)
+                self.assertEqual(strata._model({}, model, expanded=True)["maxTokens"], expanded)
+        model = row(MUSE, limit={"context": 65536, "output": 7000})
+        settings = {"models": [{"id": MUSE, "contextWindow": 16384, "maxTokens": 6000}]}
+        self.assertEqual(strata._model(settings, model)["maxTokens"], 4096)
+        self.assertEqual(strata._model(settings, model, expanded=True)["maxTokens"], 6000)
+        self.assertEqual(strata._model({}, model, expanded=True)["maxTokens"], 7000)
+        self.assertEqual(strata._model(settings, row(MUSE, max_model_len=8192))["maxTokens"], 2048)
+
+    def test_expanded_profile(self):
+        self.server.replies = [(200, {"data": [row(MUSE, context_length=32768)]})]
+        directory = self.home / "expanded"
+        directory.mkdir()
+        strata.profile(directory, expanded=True)
+        profile = json.loads((directory / "models.json").read_text(encoding="utf-8"))
+        self.assertEqual(profile["providers"]["Strata"]["models"][0]["maxTokens"], 16384)
 
     def test_no_auth_leak_to_plain_lan_or_commands(self):
         remote = dict(self.provider, baseUrl="http://192.0.2.1:1234/v1")
