@@ -12,7 +12,7 @@ Generated from [`card_registry.json`](../tools/card_registry.json) and the calen
 | **Draft** | Card is a first-pass, sourced rough draft -- real, control-specific action steps grounded in cited reference documentation (see [`reference/external-sources/INDEX.md`](../../reference/external-sources/INDEX.md)), including named tools/commands where applicable. Not yet certified to full Guide quality (no companion automation script or exhaustive failure-triage table, and not yet verified against a live environment). **Substantially more specific than Stub, but review before treating as a final, ready-to-sign-off procedure.** |
 | **Guide** | Card has been hand-authored with exact, tool-specific steps an employee can follow literally -- naming the actual product, screen, command, or menu path in the assumed baseline environment (see [`AGENTS.md`](../../AGENTS.md) rule 8: Windows Server/Active Directory, Splunk, Tenable Nessus, Trellix/McAfee ePO). Review applicability and obtain local authorization before use. |
 
-**Current progress: 84 / 232 cards upgraded to Guide status, 114 / 232 at Draft status, 34 / 232 at Stub status**. The NET target is grounded Draft (Approach A), not Guide.
+**Current progress: 84 / 232 cards upgraded to Guide status, 115 / 232 at Draft status, 33 / 232 at Stub status**. The NET target is grounded Draft (Approach A), not Guide.
 
 **Script** column: `Yes` = a runnable PowerShell automation script exists under [`scripts/`](scripts/README.md) for this card; `No` = scriptable in principle but not yet built; `N/A` = inherently manual/judgment task, cannot be scripted (see [`AGENTS.md`](../../AGENTS.md) rule 9).
 
@@ -256,7 +256,7 @@ One card per Network Infrastructure Tasking Calendar task. Full index: [`network
 | [MRC-NET-002](network-infra/MRC-NET-002.md) | Switch configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Pattern B | Draft (grounded — Approach A) | No |
 | [MRC-NET-003](network-infra/MRC-NET-003.md) | Router configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Pattern B | Draft (grounded — Approach A) | No |
 | [MRC-NET-004](network-infra/MRC-NET-004.md) | Firewall configuration and rule-set backup verification | Network Infrastructure (Firewalls) | Weekly | Pattern B | Draft (grounded — Approach A) | No |
-| [MRC-NET-005](network-infra/MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Stub | No |
+| [MRC-NET-005](network-infra/MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Draft (grounded — Approach A) | No |
 | [MRC-NET-006](network-infra/MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B | Stub | No |
 | [MRC-NET-007](network-infra/MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Pattern B | Stub | No |
 | [MRC-NET-008](network-infra/MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Pattern D | Stub | No |

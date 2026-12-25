@@ -8,7 +8,7 @@ One actionable card per Network Infrastructure Tasking Calendar task (all 16). G
 | [MRC-NET-002](MRC-NET-002.md) | Switch configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Draft (hand-authored, grounded — Approach A) |
 | [MRC-NET-003](MRC-NET-003.md) | Router configuration backup verification | Network Infrastructure (Switches/Routers) | Weekly | Draft (grounded — Approach A) |
 | [MRC-NET-004](MRC-NET-004.md) | Firewall configuration and rule-set backup verification | Network Infrastructure (Firewalls) | Weekly | Draft (grounded — Approach A) |
-| [MRC-NET-005](MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B |
+| [MRC-NET-005](MRC-NET-005.md) | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Draft (grounded — Approach A) |
 | [MRC-NET-006](MRC-NET-006.md) | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Monthly | Pattern B |
 | [MRC-NET-007](MRC-NET-007.md) | Firewall firmware/OS version currency review | Network Infrastructure (Firewalls) | Monthly | Pattern B |
 | [MRC-NET-008](MRC-NET-008.md) | Core switch/router redundant pair (HA) failover readiness check | Network Infrastructure (Switches/Routers) | Monthly | Pattern D |

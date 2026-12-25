@@ -2,7 +2,7 @@
   "tasks": [
     {"id": "MRC-NET-003", "status": "revise"},
     {"id": "MRC-NET-004", "status": "done"},
-    {"id": "MRC-NET-005", "status": "ready"},
+    {"id": "MRC-NET-005", "status": "done"},
     {"id": "MRC-NET-006", "status": "ready"},
     {"id": "MRC-NET-007", "status": "ready"},
     {"id": "MRC-NET-008", "status": "ready"},
