@@ -75,8 +75,11 @@ unload or switch models. It never falls back to a different provider.
 
 Each Pi call gets a temporary directory under the private log directory.
 The `work/` directory is separate from `agent/`, which holds a sanitized Pi
-profile with one Strata model. The launcher sets `PI_CODING_AGENT_DIR` only
-for the child process. Do not set it yourself. The profile is discarded
+profile with one Strata model in `models.json`. Its temporary `settings.json`
+disables automatic compaction, session retries and provider retries so Pi
+does not silently summarize the assignment or add attempts outside the
+runner's budget. The launcher sets `PI_CODING_AGENT_DIR` only for the child
+process. Do not set it yourself. The profile is discarded
 after the call. Your interactive Pi configuration and default model stay
 unchanged. Check `model_selected` in the run log for the ID used on each call.
 
@@ -175,14 +178,15 @@ py -3 -B -X utf8 automation/orchestrator.py --promote-preview
 ```
 
 Promotion bypasses a due advisory review and does not invoke Pi. It rechecks
-the baseline, synchronized branch, base commit
-and task eligibility, revalidates the answer and review, and reconstructs
+the baseline, synchronized branch, base commit and task eligibility,
+revalidates the answer and review, and reconstructs
 the exact Git tree including the original run-log timestamp. A different
 tree cannot ship. Look for `preview_replayed`, then `committed`, `pushed`
 and `complete`. Only the normal remote checks confirm delivery.
 
 The private log directory holds at most one `approved-preview.json` bundle.
-It expires 24 hours after the recorded UTC timestamp. Starting another
+Successful promotion removes it. An unused bundle expires 24 hours after
+the recorded UTC timestamp. Starting another
 preview invalidates the previous one, even if no task is found or the new
 candidate fails. A missing, malformed, future-dated, expired or mismatched
 bundle stops promotion. If the branch or selected task changed, review a
@@ -241,10 +245,12 @@ not a promise to exhaust every allowance.
 - **Truncation:** a `generation` event with `stop: length` means partial
   output was discarded. Expanded retries require the same resident model.
 - **Response format:** `format_retry` indicates a retry, not a content
-  revision. Truncation and malformed replies share two retries across
-  author and critic calls, not two per call.
-  An invalid critic response retries the critic on the same candidate.
-  Exhausted formatting retries do not quarantine the card.
+  revision. Truncation, unparseable author JSON and invalid critic verdicts
+  share two retries across author and critic calls, not two per call.
+  The critic retries on the same candidate. Exhausting retries on truncation
+  or an invalid verdict stops the run without quarantining the card.
+  Exhausting them on unparseable author JSON quarantines the ID on a
+  scheduled card run.
 - **Substantive failure:** inspect `rejected` and `revision_requested`.
   A scheduled run can quarantine the card after the initial candidate and
   two failed corrections. A genuine blocking dependency (`deferred`)
@@ -328,6 +334,7 @@ repairs and use a separate external log directory for unrelated checkouts.
 
 **Running the Windows wrapper without `-DryRun` is live**, as is launching
 the VBS file. Use the Python commands in this guide for standalone modes.
+Only `--review-only` and `--dry-run` may be combined.
 The [orchestrator](orchestrator.py) verifies the branch and upstream, fetches
 and fast-forwards, and runs baseline checks. On a card turn it passes a bounded task via
 stdin to pi with tools and extensions disabled. Python validates the reply
@@ -360,7 +367,8 @@ stop reasons, `input_tokens`, `output_tokens` and `elapsed_ms`. A retry is
 another call, not another completed card. Files over 2 MiB and invalid
 records can be skipped. No generation data is not evidence of success.
 
-Normal live runs retain the newest 500 `run-v2-*.log` files and protect
+Scheduled runs and live advisory reviews retain the newest 500
+`run-v2-*.log` files and protect
 the open log. Rejection records retain the newest 100 `rejected-*.json`
 diagnostics with categorized reasons rather than raw responses. Rotation
 does not remove legacy run logs, quarantine backups or review state.
