@@ -74,9 +74,11 @@ export default function jsig(pi) {
     session = undefined;
     if (!interactive(ctx)) return;
     session = ctx;
-    timer = setInterval(() => {
-      if (timer && session === ctx) run(false);
+    last = "waiting for first tick";
+    const tick = setInterval(() => {
+      if (timer === tick && session === ctx) run(false);
     }, 60 * 60 * 1000);
+    timer = tick;
     timer.unref?.();
     ctx.ui.setStatus("jsig", status());
     ctx.ui.notify("JSIG: first live cycle in one hour, then hourly. Approved Drafts may be committed and pushed. /jsig stop cancels future cycles.", "info");

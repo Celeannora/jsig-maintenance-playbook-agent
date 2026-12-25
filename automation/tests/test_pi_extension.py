@@ -105,8 +105,11 @@ for (const config of [
 
 const s = await session();
 assert.equal(s.timers.size, 1);
+const [previousTick] = s.timers;
 await s.event("session_start");
 assert.equal(s.timers.size, 1, "duplicate session event must not stack timers");
+await previousTick.callback();
+assert.equal(s.calls.length, 0, "a queued callback from the old timer must not run");
 const [timer] = s.timers;
 assert.equal(timer.ms, 60 * 60 * 1000);
 await s.command("status");
