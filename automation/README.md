@@ -245,11 +245,11 @@ not a promise to exhaust every allowance.
 - **Truncation:** a `generation` event with `stop: length` means partial
   output was discarded. Expanded retries require the same resident model.
 - **Response format:** `format_retry` indicates a retry, not a content
-  revision. Truncation, unparseable author JSON and invalid critic verdicts
-  share two retries across author and critic calls, not two per call.
+  revision. Truncation, malformed author JSON, schema errors such as missing
+  fields and invalid critic verdicts share two retries, not two per call.
   The critic retries on the same candidate. Exhausting retries on truncation
   or an invalid verdict stops the run without quarantining the card.
-  Exhausting them on unparseable author JSON quarantines the ID on a
+  Exhausting them on author JSON or schema errors quarantines the ID on a
   scheduled card run.
 - **Substantive failure:** inspect `rejected` and `revision_requested`.
   A scheduled run can quarantine the card after the initial candidate and
