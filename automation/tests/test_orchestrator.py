@@ -11,11 +11,15 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import backlog
+import change_critic
+import implementation
 import inference
 import orchestrator as runner
 import preview_store
 import quality
 import reporting
+import review
 from worker import AuthorFormat
 
 
@@ -74,8 +78,11 @@ class TestCycle(unittest.TestCase):
         self.judge = Mock(side_effect=lambda original, answer, task: f"judge {original} {answer}")
         self.repair = Mock(return_value="targeted repair")
         self.log = Mock()
+        self.snapshot = dict(ready=[], held=[], referred=[], resolved=[], counts={}, review_due=False)
+        self.scan = Mock(return_value=self.snapshot)
         for change in (
             patch.dict(sys.modules, worker=self.worker),
+            patch.object(backlog, "scan", self.scan),
             patch.object(runner, "ORIGINS", {bare.as_posix()}),
             patch.object(runner, "model", self.model),
             patch.object(quality, "review_prompt", self.judge),
@@ -96,9 +103,245 @@ class TestCycle(unittest.TestCase):
         self.assertEqual(self.base, runner.remote_head(self.root))
         self.assertEqual(1, len(self.git("worktree", "list").splitlines()))
 
+    def ready_job(self, *, due=False):
+        self.worker.select_task.return_value = None
+        job = {"id": "JOB-0123456789abcdef", "path": "README.md", "track": "report",
+               "fingerprint": "a" * 64, "title": "Fixture correction"}
+        self.snapshot.update(ready=[job], review_due=due)
+        return job
+
+    def test_backlog_cli_lists_without_sync_selection_or_files(self):
+        logs = self.logs / "absent"
+        output = StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(logs)), \
+                patch.object(sys, "argv", ["runner", "--backlog"]), \
+                patch.object(runner, "sync", side_effect=AssertionError("unexpected sync")), \
+                patch.object(runner, "lock", side_effect=AssertionError("unexpected lock")), \
+                patch.object(backlog, "render", return_value="Backlog: résumé") as render, \
+                redirect_stdout(output):
+            self.assertEqual(runner.main(), 0)
+            self.scan.assert_called_once_with(self.root, logs, self.base)
+            render.assert_called_once_with(self.snapshot)
+            cycle.assert_not_called()
+        self.assertEqual(output.getvalue().strip(), "Backlog: résumé")
+        self.assertFalse(logs.exists())
+        self.worker.select_task.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_backlog_cli_invalid_state_fails_without_running_cycle(self):
+        self.scan.side_effect = ValueError("invalid backlog state")
+        errors = StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(self.logs)), \
+                patch.object(sys, "argv", ["runner", "--backlog"]), \
+                patch.object(backlog, "render") as render, redirect_stderr(errors):
+            self.assertNotEqual(runner.main(), 0)
+            render.assert_not_called()
+            cycle.assert_not_called()
+        self.assertTrue(errors.getvalue().strip())
+        self.assertEqual(list(self.logs.iterdir()), [])
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_review_only_never_selects_card_or_backlog(self):
+        with patch.object(review, "run") as audit, patch.object(implementation, "run") as implement:
+            runner.cycle(self.root, self.logs, False, self.log, review_only=True)
+            audit.assert_called_once()
+            implement.assert_not_called()
+        self.worker.select_task.assert_not_called()
+        self.scan.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_backlog_dry_run_selects_without_delivery_or_review(self):
+        job = self.ready_job()
+        with patch.object(implementation, "run") as implement, patch.object(review, "run") as audit, \
+                patch.object(runner, "sync", side_effect=AssertionError("unexpected sync")):
+            self.cycle(dry=True)
+            implement.assert_not_called()
+            audit.assert_not_called()
+        self.scan.assert_called_once_with(self.root, self.logs, self.base)
+        self.log.assert_any_call("implementation_selected", task=job["id"], base=self.base,
+                                 path=job["path"], track=job["track"])
+        self.assertEqual(list(self.logs.iterdir()), [])
+        self.worker.apply_response.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_due_audit_clears_only_after_success_not_dry_or_failed_review(self):
+        self.ready_job(due=True)
+        with patch.object(implementation, "run") as implement, patch.object(backlog, "reviewed") as done:
+            self.cycle(dry=True)
+            self.model.assert_not_called()
+            done.assert_not_called()
+            self.model.side_effect = TimeoutError("review timed out")
+            with self.assertRaises(TimeoutError):
+                self.cycle()
+            done.assert_not_called()
+            self.model.side_effect = None
+            self.model.return_value = '{"findings":[]}'
+            self.cycle()
+            done.assert_called_once_with(self.logs)
+            implement.assert_not_called()
+        self.worker.apply_response.assert_not_called()
+        self.unchanged()
+
+    def test_backlog_error_never_falls_through_to_advisory_review(self):
+        self.ready_job()
+        self.scan.side_effect = ValueError("invalid backlog state")
+        with patch.object(review, "run") as audit, patch.object(implementation, "run") as implement:
+            with self.assertRaisesRegex(ValueError, "invalid backlog state"):
+                self.cycle()
+            audit.assert_not_called()
+            implement.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_no_promotion_fallback_for_empty_backlog(self):
+        self.worker.select_task.return_value = None
+        with patch.object(review, "run") as audit, patch.object(implementation, "run") as implement:
+            with self.assertRaises(RuntimeError):
+                runner.cycle(self.root, self.logs, False, self.log, promote=True)
+            audit.assert_not_called()
+            implement.assert_not_called()
+        self.worker.apply_response.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_preview_and_promotion_cannot_skip_due_audit(self):
+        self.ready_job(due=True)
+        output = StringIO()
+        with patch.object(implementation, "run") as implement, patch.object(review, "run") as audit, \
+                patch.object(backlog, "reviewed") as reviewed, redirect_stdout(output):
+            self.cycle(preview=True)
+            self.log.assert_any_call("implementation_review_due")
+            self.assertIn("review", output.getvalue().lower())
+            with self.assertRaisesRegex(RuntimeError, "implementation review due"):
+                runner.cycle(self.root, self.logs, False, self.log, promote=True)
+            implement.assert_not_called()
+            audit.assert_not_called()
+            reviewed.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_explicit_review_clears_due_only_after_non_dry_success(self):
+        with patch.object(backlog, "review_due", return_value=True), \
+                patch.object(backlog, "reviewed") as reviewed:
+            runner.cycle(self.root, self.logs, True, self.log, review_only=True)
+            reviewed.assert_not_called()
+            self.model.assert_not_called()
+            self.model.return_value = '{"findings":[]}'
+            runner.cycle(self.root, self.logs, False, self.log, review_only=True)
+            reviewed.assert_called_once_with(self.logs)
+        self.scan.assert_not_called()
+        self.worker.select_task.assert_not_called()
+        self.unchanged()
+
+    def test_stale_promotion_never_retries_another_ready_job(self):
+        job = self.ready_job()
+        self.snapshot["ready"].append(dict(job, id="JOB-ffffffffffffffff"))
+        with patch.object(implementation, "run") as implement, patch.object(review, "run") as audit, \
+                patch.object(backlog, "reviewed") as reviewed:
+            self.cycle(preview=True)
+            implement.side_effect = RuntimeError("preview base changed")
+            with self.assertRaisesRegex(RuntimeError, "preview base changed"):
+                runner.cycle(self.root, self.logs, False, self.log, promote=True)
+            self.assertEqual([c.args[3] for c in implement.call_args_list], [job, job])
+            self.assertEqual([c.args[6:] for c in implement.call_args_list],
+                             [(True, False), (False, True)])
+            audit.assert_not_called()
+            reviewed.assert_not_called()
+        self.worker.apply_response.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    @staticmethod
+    def stage_fixture(work, plan, log, timestamp=None):
+        (work / plan["path"]).write_text("Fixed by deterministic fixture.\n")
+        runner.git(work, "add", "--", plan["path"])
+        return runner.git(work, "write-tree")
+
+    def test_recipe_failure_or_critic_veto_holds_only_the_selected_repair(self):
+        job = self.ready_job()
+        for failure in (ValueError("recipe mismatch"), quality.Revise("defect"), quality.Defer("dependency")):
+            preparing = type(failure) is ValueError
+            with self.subTest(failure=type(failure)), \
+                    patch.object(implementation, "prepare_change",
+                                 side_effect=failure if preparing else self.stage_fixture), \
+                    patch.object(implementation, "judge", side_effect=failure) as judge, \
+                    patch.object(backlog, "hold") as hold, patch.object(backlog, "delivered") as done, \
+                    patch.object(runner, "ship") as ship:
+                with self.assertRaisesRegex(RuntimeError, "held"):
+                    self.cycle()
+                self.assertEqual(judge.call_count, 0 if preparing else 1)
+                hold.assert_called_once_with(self.logs, job)
+                done.assert_not_called()
+                ship.assert_not_called()
+                self.assertFalse((self.logs / "quarantine.json").exists())
+                self.worker.apply_response.assert_not_called()
+                self.unchanged()
+
+    def test_malformed_change_verdict_never_edits_or_holds_or_switches_jobs(self):
+        job = self.ready_job()
+        self.snapshot["ready"].append(dict(job, id="JOB-ffffffffffffffff"))
+        self.model.return_value = '{"decision":"ACCEPT","edits":["replace queue"]}'
+        with patch.object(implementation, "prepare_change", side_effect=self.stage_fixture) as prepare, \
+                patch.object(change_critic, "review_prompt", return_value="review fixture"), \
+                patch.object(change_critic, "review_id", return_value="fixture"), \
+                patch.object(backlog, "hold") as hold, patch.object(backlog, "delivered") as done, \
+                patch.object(runner, "ship") as ship:
+            with self.assertRaisesRegex(RuntimeError, "invalid critic response"):
+                self.cycle()
+            prepare.assert_called_once()
+            self.assertEqual(prepare.call_args.args[1], job)
+            self.assertEqual(self.model.call_count, 3)
+            hold.assert_not_called()
+            done.assert_not_called()
+            ship.assert_not_called()
+        self.worker.apply_response.assert_not_called()
+        self.assertFalse((self.logs / preview_store.FILENAME).exists())
+        self.unchanged()
+
+    def test_decision_during_review_removes_delivery_authority(self):
+        job = self.ready_job()
+        veto = dict(self.snapshot, ready=[], held=[job])
+        self.scan.side_effect = [self.snapshot, veto]
+        with patch.object(implementation, "prepare_change", side_effect=self.stage_fixture), \
+                patch.object(implementation, "judge", return_value="approved fixture") as judge, \
+                patch.object(runner, "ship") as ship, patch.object(backlog, "delivered") as done:
+            with self.assertRaisesRegex(RuntimeError, "no longer eligible"):
+                self.cycle()
+            judge.assert_called_once()
+            self.assertEqual(self.scan.call_count, 2)
+            ship.assert_not_called()
+            done.assert_not_called()
+        self.unchanged()
+
+    def test_infrastructure_failure_never_counts_as_delivery_or_veto(self):
+        self.ready_job()
+        with patch.object(implementation, "prepare_change", side_effect=self.stage_fixture), \
+                patch.object(implementation, "judge") as judge, patch.object(runner, "ship") as ship, \
+                patch.object(backlog, "hold") as hold, patch.object(backlog, "delivered") as done:
+            judge.side_effect = TimeoutError("timeout")
+            with self.assertRaises(TimeoutError):
+                self.cycle()
+            ship.assert_not_called()
+            judge.side_effect = None
+            judge.return_value = "approved fixture"
+            ship.side_effect = runner.CommandFailed("delivery failed")
+            with self.assertRaisesRegex(runner.CommandFailed, "delivery failed"):
+                self.cycle()
+            ship.assert_called_once()
+            hold.assert_not_called()
+            done.assert_not_called()
+        self.unchanged()
+
     def test_retry_then_ship(self):
         self.model.side_effect = ["bad", "ok", "pass"]
         self.cycle()
+        self.scan.assert_not_called()
         self.assertEqual(3, self.model.call_count)
         self.repair.assert_called_once_with("test", "bad", "bad answer")
         self.validate.assert_called_once_with("pass", "ok", self.worker.select_task.return_value)
@@ -360,6 +603,10 @@ class TestCycle(unittest.TestCase):
                     self.assertIn(task, output.getvalue())
             self.assertEqual(json.loads(state.read_text()), {})
             for args in (["--promote-preview", "--preview"], ["--stats", "--dry-run"],
+                         ["--backlog", "--dry-run"], ["--backlog", "--review-only"],
+                         ["--backlog", "--preview"], ["--backlog", "--promote-preview"],
+                         ["--backlog", "--release-quarantine", task], ["--backlog", "--stats"],
+                         ["--backlog", "--quality-report"], ["--backl"],
                          ["--quality-report", "--dry-run"], ["--quality-report", "--review-only"],
                          ["--quality-report", "--stats"], ["--quality-report", "--promote-preview"],
                          ["--quality-report", "--release-quarantine", task], ["--quality-rep"],
@@ -370,6 +617,19 @@ class TestCycle(unittest.TestCase):
                     runner.main()
                 self.assertEqual(error.exception.code, 2)
             cycle.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_changed_card_selection_cannot_repurpose_preview(self):
+        self.model.side_effect = ["first", "pass"]
+        with redirect_stdout(StringIO()):
+            self.cycle(preview=True)
+        self.worker.select_task.return_value = {"id": "MRC-NET-004"}
+        self.model.reset_mock()
+        self.worker.apply_response.reset_mock()
+        with self.assertRaises(RuntimeError):
+            runner.cycle(self.root, self.logs, False, self.log, promote=True)
+        self.worker.apply_response.assert_not_called()
         self.model.assert_not_called()
         self.unchanged()
 
@@ -445,6 +705,7 @@ class TestCycle(unittest.TestCase):
             self.assertEqual(self.model.call_count, pair)
             self.cycle(dry=True)
             self.assertEqual(self.log.call_args.kwargs["task"], "MRC-NET-003")
+        self.scan.assert_not_called()
         self.unchanged()
 
     def test_reject_dirty_wrong_branch_and_different_push_url(self):
