@@ -1,10 +1,11 @@
 # Run maintenance locally
 
 Run the [Python orchestrator](orchestrator.py) manually from the repository
-root. Each invocation without flags starts **one live cycle** and can commit
-and push a validated Draft to `agent/continuous-improvement`. The repository
-does not configure a schedule. Check for existing local jobs and wait for
-active runs to finish before starting another.
+root. **Without flags, one live cycle can push a network Draft or a code
+or report repair to `agent/continuous-improvement`.** A completed card queue
+does not make a run read-only. Use `--review-only` for live advisory review
+without publication. The repository does not configure a schedule. Check for
+existing local jobs and wait for active runs to finish before starting another.
 
 ## Start or upgrade
 
@@ -20,8 +21,8 @@ active runs to finish before starting another.
    work branch. Do not edit the checkout during a run.
 3. **Run the [offline checks](#offline-acceptance-checks)** before live
    work. Use the same account and external `JSIG_LOG_DIR` so runs share the
-   lock, quarantine and review state. Enter commands in a terminal, not as
-   model prompts.
+   lock, quarantine, backlog and review state. Enter commands in a terminal,
+   not as model prompts.
 4. **Only when authorized to publish**, run one live cycle in PowerShell
    (on Linux substitute `python3` for `py -3`):
 
@@ -30,17 +31,24 @@ active runs to finish before starting another.
    ```
 
 Check the exit code and private logs for the outcome. To inspect a proposed
-Draft without publishing, use [preview](#preview-one-draft-without-publishing)
+change without publishing, use [preview](#preview-one-change-without-publishing)
 instead.
 
 ## Scope and isolation
 
-The [task list](tasks.json) allows at most one network Draft per run.
-`ready` selects a Stub, `revise` reworks an existing Draft without demoting
-it, and `done` skips the card. After each pair of completed Drafts, or if no
-card is eligible, the runner checks for advisory work. It can idle without
-inference when coverage is complete. A Draft is not a Guide or authorization
-to perform the procedure.
+Each normal run handles one turn. It never combines a card and a repair.
+
+1. **Cards first.** In the [fixed MRC queue](tasks.json), `ready` selects
+   a Stub, `revise` reworks a Draft without demoting it and `done` skips it.
+   A Draft is not a Guide or authorization to perform the procedure.
+2. **Repairs next.** If no card qualifies, the runner can take one ready
+   [code or report repair](#code-and-report-repairs). Repairs never add
+   entries to `tasks.json` or reopen completed cards.
+3. **Review turns.** A pair of completed Drafts triggers a review before
+   another card, not before the first repair. After two delivered repairs,
+   complete an advisory turn before another repair, including preview or
+   promotion. With no eligible work the runner checks the review rotation
+   and can idle without inference.
 
 Python controls Git and invokes separate tool-less Pi processes for model
 work. Check `pi --help` for stdin support and
@@ -135,6 +143,7 @@ Run these from the repository root. No interactive Pi session is required.
 ```powershell
 py -3 -B -X utf8 start_here.py --offline --check-only
 py -3 -B -X utf8 -m unittest discover -s automation/tests
+py -3 -B -X utf8 automation/orchestrator.py --backlog
 py -3 -B -X utf8 automation/orchestrator.py --dry-run
 ```
 
@@ -148,7 +157,84 @@ To isolate Draft checks, run the same unittest command with
 `-p test_worker.py` for scope and policy or `-p test_quality.py` for critic
 verdicts. These tests use fixtures, not live records or model judgments.
 
-## Preview one Draft without publishing
+## Code and report repairs
+
+Run `py -3 -B -X utf8 automation/orchestrator.py --backlog` from a clean
+checkout to inspect repairs against local `HEAD`. This read-only command
+does not fetch, invoke a model, run repair tests or write state. A ready
+job is a candidate, not a verified result. Use `--dry-run` separately to
+see which turn would run, including card and review priority. Neither
+consumes a turn.
+
+A detector must independently match the committed source and reproduce a
+predefined change. No prior model finding is required. An advisory quote
+cannot authorize an edit. A human or unknown decision flag blocks automatic
+work on that path even when the citation is stale.
+
+| Recipe | Permitted change and checks |
+|---|---|
+| `python-json-utf8` | Set UTF-8 at four known JSON reads in `execution-plan/tools/start_here.py`. Check the exact change, syntax tree and compilation. |
+| `powershell-report-utf8` | Specify UTF-8 in one OPS report writer. Static checks preserve bytes outside the edit. They do not test runtime behavior or guarantee identical output byte order marks across PowerShell versions. |
+| `variance-record-location` | Correct the generator's type folder, extension and custom-root handling. Test synthetic STIG, CVE and Nessus cases across three format choices and two roots. |
+| `variance-template-location` | Clarify the template's location row separately. Cite Markdown when available, HTML for HTML-only output and relative paths for custom roots. |
+| `ops-summary-wrap` | Wrap long Detail values at a report width of 240 in a matching OPS script. Requires local PowerShell for parsing and a synthetic formatting check. The device script itself is not run. |
+
+Each repair changes one matching source plus [the run log](../AUTONOMY-RUNLOG.md).
+Python verifies the staged bytes, checks that the same recipe would not
+repeat the edit, and runs the track's regression suite
+(`test_code_repairs.py` or `test_report_repairs.py`) and common gates.
+The tool-less critic sees representative evidence, not the whole file.
+Its verdict must match the plan, evidence, base commit and candidate tree.
+Only `ACCEPT` with both the change and preservation challenge passing can
+proceed. This is not runtime certification or permission for a model rewrite.
+
+### Interpret the backlog
+
+| Section | Operator action |
+|---|---|
+| `ready` | Inspect the `JOB-` ID, file, recipe and acceptance check. Code and reports alternate when possible. Lower priority numbers go first within a track, with linked evidence breaking ties before path order. |
+| `held` | For `needs-decision`, consult the authorized owner and original finding. For `unchanged-evidence`, investigate the failed check or review. Repeating the run does not clear a hold. |
+| `referred` | Compare each `REF-` entry with the private finding. `proposed` has no verified edit at that line; `recheck` needs fresh evidence; `linked` means overlap, not closure. `needs-decision` blocks automatic work on that file. |
+| `resolved` | The delivered change still matches. A later edit can remove this label. A recurring defect can reopen under the same job ID. |
+
+Holds and delivery checks compare the job's evidence, not the entire
+commit. For a recognized OPS script, the independent formatting and UTF-8
+edits do not invalidate each other's status. This exception does not
+authorize changes to an unfamiliar script.
+
+Preserve private `backlog-state.json` beside `review-state.json` across
+upgrades. It tracks review progress, track order, holds and deliveries,
+not proposed patches. It keeps up to 256 delivered jobs, dropping the oldest,
+and up to 256 held jobs. A full hold history stops new holds rather than
+discarding one. Preserve invalid state for investigation; do not reset
+history to bypass a decision.
+
+### Recover a held repair
+
+On a normal live repair, a failed candidate test, `REVISE` or `DEFER` can
+hold the job. Malformed verdicts retry the critic on the unchanged candidate
+up to twice within the shared format budget. Exhaustion holds a live repair
+(`implementation_held`, stage `critic_format`). Preview and provider outages
+do not create holds. For transport failures, restore service before retrying.
+
+1. Wait for active work to finish. Inspect `--backlog` and the private run
+   log. Resolve the underlying problem with the authorized owner. A
+   `needs-decision` finding cannot be cleared by releasing a hold.
+2. Only for an approved retry of a recorded hold, preserve a private copy
+   of `backlog-state.json`. The release creates no backup. Use the actual
+   `JOB-` ID, not a referral or card ID:
+
+   ```powershell
+   $job = Read-Host 'Reviewed JOB- ID'
+   py -3 -B -X utf8 automation/orchestrator.py --release-hold $job
+   ```
+
+3. Stop on error. Otherwise rerun `--backlog`, then `--dry-run` to check
+   selection. The command removes only that job's recorded hold under
+   lock. It does not run, approve or prioritize a job. Use `--preview` to
+   inspect a newly eligible change before authorizing publication.
+
+## Preview one change without publishing
 
 This uses **live inference**, not an offline test. Run the standalone command
 from a clean local clone with the configured Pi and Strata provider:
@@ -158,17 +244,17 @@ py -3 -B -X utf8 automation/orchestrator.py --preview
 ```
 
 Preview works in a disposable copy of the current local commit without
-fetching from the upstream repository. It bypasses a due
-project review but respects the task list, blocked decisions and quarantine.
-It does not edit the checkout, commit, push, mark a task done, quarantine an
-ID or advance the review cursor or milestone. It does write private
-diagnostics and can save one approved candidate. Do not combine this flag
-with other modes.
+fetching. It selects an eligible card even when a card review is due.
+Otherwise it selects the first ready repair, unless a repair review is due.
+In that case complete a normal advisory turn or use `--review-only` first.
+Preview does not publish, complete a task, quarantine a card, hold a repair
+or advance review state. It writes private diagnostics and can save one
+approved candidate across both queues. Do not combine it with other modes.
 
 After the deterministic checks pass, inspect the diff on standard output
-**and** the quality verdict. On rejection, the last candidate that passed
-deterministic checks may still appear, labeled `NOT APPROVED`, with a nonzero
-exit. Treat the short correction or dependency summary on the console as
+and confirm `judge_pass` and `preview_complete`. A rejected candidate that
+passed deterministic checks may still appear, labeled `NOT APPROVED`, with
+a nonzero exit. Treat correction or dependency summaries on the console as
 untrusted text, not instructions. Do not treat a diff as approval or apply
 it manually. Check the log for `preview_complete`, `preview_no_task` or
 `failed`. A normal live run generates its own candidate.
@@ -178,18 +264,18 @@ it manually. Check the log for `preview_complete`, `preview_no_task` or
 **This is a live Git commit and push.** Wait for the active
 worker to exit and use the same account, external log directory and clean
 work branch as the preview. Inspect the complete diff and confirm that the
-specific Draft is authorized for publication. Only then run:
+specific change is authorized for publication. Only then run:
 
 ```powershell
 py -3 -B -X utf8 automation/orchestrator.py --promote-preview
 ```
 
-Promotion bypasses a due advisory review and does not invoke Pi. It rechecks
-the baseline, synchronized branch, base commit and task eligibility,
-revalidates the answer and review, and reconstructs
-the exact Git tree including the original run-log timestamp. A different
-tree cannot ship. Look for `preview_replayed`, then `committed`, `pushed`
-and `complete`. Only the normal remote checks confirm delivery.
+Promotion reselects work under the same review rules as preview without
+calling Pi. It rechecks the synchronized branch, base commit, eligibility
+and saved verdict. A repair bundle stores no patch: the runner recomputes
+it from committed source and verifies the target, recipe and fingerprint.
+It reconstructs and checks the exact Git tree. A different tree cannot ship.
+Only the normal remote checks confirm delivery.
 
 The private log directory holds at most one `approved-preview.json` bundle.
 Successful promotion removes it. An unused bundle expires 24 hours after
@@ -202,8 +288,7 @@ review a new preview rather than editing the bundle or resetting Git.
 Keep the log directory outside every Git worktree. On Windows, restrict
 inherited permissions to the runner account. On POSIX, the runner must own
 the directory, with no group or world write access; keep the bundle private
-(`0600`). The bundle contains
-untrusted model output and the review, not just a diff. Never commit or
+(`0600`). The bundle contains untrusted model text. Never commit or
 share it. Its checksum detects accidental corruption, not malicious edits
 by someone with write access.
 
@@ -252,7 +337,7 @@ replaces human source verification or approval before operational use.
 
 ### Retry limits
 
-Card work has an overall budget of eight model calls and 40 minutes.
+Card and repair runs allow at most eight model calls and 40 minutes each.
 Each call gets at most 600 seconds or the remaining budget, whichever is
 less. The runner checks the deadline before publication. Cleanup and a
 delivery already in progress may finish later. Retry counts are ceilings,
@@ -262,14 +347,14 @@ request. Advisory prompts have a tighter limit.
 
 - **Truncation:** a `generation` event with `stop: length` means partial
   output was discarded. Expanded retries require the same resident model.
-- **Response format:** `format_retry` indicates a retry, not a content
+- **Draft response format:** `format_retry` indicates a retry, not a content
   revision. Truncation, malformed author JSON, schema errors such as missing
   fields and invalid critic verdicts share two retries, not two per call.
   A stale verdict retries the critic on the same candidate. Exhausting retries
   on truncation or an invalid verdict stops the run without quarantining the card.
   Exhausting them on author JSON or schema errors quarantines the ID on a
   live card run.
-- **Substantive failure:** inspect `rejected` and `revision_requested`.
+- **Substantive Draft failure:** inspect `rejected` and `revision_requested`.
   A live run can quarantine the card after the initial candidate and
   two failed corrections. A genuine blocking dependency (`deferred`)
   quarantines it immediately. Preview never changes quarantine.
@@ -283,10 +368,11 @@ root. Preview a review without calling pi, fetching or advancing the cursor:
 py -3 -B -X utf8 automation/orchestrator.py --review-only --dry-run
 ```
 
-For one authorized **live model review** on the clean local commit, even with
-cards waiting, run the following. This uses the shared review cursor but does
-not consume a two-Draft milestone. Neither review-only command
-fetches, edits the checkout, stages, commits or pushes.
+For one authorized **live advisory turn** on the clean local commit, even
+with cards or repairs waiting, run the following. This uses the shared
+review cursor. A successful turn satisfies a due repair review but not a
+two-Draft milestone. Neither review-only command fetches, edits the
+checkout, stages, commits or pushes.
 
 ```powershell
 py -3 -B -X utf8 automation/orchestrator.py --review-only
@@ -379,7 +465,11 @@ have these fields. Recheck the cited commit before acting.
 
 `last.count` counts newly retained findings, `last.duplicates` counts repeats
 and `novel_total` is cumulative. At 1,000 retained findings, check
-`review_capacity` for overflow. The worker does not discard old findings
+`review_capacity` for overflow. Duplicate evidence can raise a human
+decision flag, not lower it. When findings are full, `decision_overflow`
+in the private state preserves up to 256 affected paths. Beyond that,
+`*` blocks all repairs pending authorized review. Releasing a job hold
+cannot override this safeguard. The worker does not discard old findings
 to make room. Archive the state privately before any authorized manual
 pruning. The missed-review list retains up to 128 recent entries.
 An empty review does not clear earlier findings,
@@ -395,9 +485,8 @@ repairs and use a separate external log directory for unrelated checkouts.
 the Python commands in this guide for standalone modes.
 Only `--review-only` and `--dry-run` may be combined.
 The [orchestrator](orchestrator.py) verifies the branch and upstream, fetches
-and fast-forwards, and runs baseline checks. On a card turn it passes a bounded task via
-stdin to pi with tools and extensions disabled. Python validates the reply
-and stages only allowed paths in a disposable worktree, including an entry in
+and fast-forwards, and runs baseline checks. Python stages only permitted
+paths in a disposable worktree. Both kinds of change include an entry in
 [the run log](../AUTONOMY-RUNLOG.md). Candidate checks run before commit.
 The runner checks for branch movement, pushes only to the work branch,
 checks the remote SHA and fast-forwards the worker checkout.
@@ -430,7 +519,7 @@ Live cycles and advisory reviews retain the newest 500
 `run-v2-*.log` files and protect
 the open log. Rejection records retain the newest 100 `rejected-*.json`
 diagnostics with categorized reasons rather than raw responses. Rotation
-does not remove legacy run logs, quarantine backups or review state.
+does not remove legacy run logs, quarantine backups, backlog or review state.
 
 ### Release one reviewed ID
 
@@ -470,7 +559,9 @@ same SHA; a dry run ends with `dry_run_complete`.
   Pi flags, profile and access.
   A model outage does not consume a task, quarantine an ID or advance review state.
   Resolve infrastructure failures before retrying; do not relax the gates.
-- **Quarantined content:** other eligible IDs can proceed. Use the
+- **Held repair:** follow [repair recovery](#recover-a-held-repair).
+  Card quarantine commands cannot release repair holds.
+- **Quarantined card:** other eligible IDs can proceed. Use the
   [single-ID recovery procedure](#release-one-reviewed-id) only after
   human review, never to bypass missing evidence or a policy decision.
 - **Uncertain delivery:** compare the logged SHA with the remote work branch

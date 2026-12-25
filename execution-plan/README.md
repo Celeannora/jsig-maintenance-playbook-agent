@@ -2,7 +2,7 @@
 
 Use this folder to plan responsibilities, review maintenance cards and generate sample records. It does not authorize implementation. Keep real owners, operational findings, evidence, approvals and completion records in an authorized system outside this public repository, including when a tool offers local or ignored output.
 
-Start with the [card status matrix](mrc-cards/README.md). The 232 Markdown cards cover 132 master, 84 operational and 16 network tasks. Drafts and Stubs are not sign-off-ready. Word handbooks are release snapshots. The scheduled worker does not refresh them, so use Markdown when editions disagree.
+Start with the [card status matrix](mrc-cards/README.md). The 232 Markdown cards cover 132 master, 84 operational and 16 network tasks. Drafts and Stubs are not sign-off-ready. Word handbooks are release snapshots. The local runner does not refresh them, so use Markdown when editions disagree.
 
 ## Folder map
 

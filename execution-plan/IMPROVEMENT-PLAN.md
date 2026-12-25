@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Current decisions below, followed by the historical work plan. For scheduled operations see [the operator brief](../AUTONOMY-BRIEF.md). |
+| **Status** | Current decisions below, followed by the historical work plan. For manual runs see [the operator brief](../AUTONOMY-BRIEF.md). |
 | **Created** | 2026-12-22 |
 | **Product owner** | Celeannora |
-| **Worker** | [Python orchestrator](../automation/orchestrator.py), with [explicit task scope](../automation/tasks.json) |
+| **Worker** | [Python orchestrator](../automation/orchestrator.py), with a [fixed MRC queue](../automation/tasks.json) and a separate [repair backlog](../automation/README.md#code-and-report-repairs) |
 | **Companions** | [Open questions](../PROGRESS.md#open-questions--decisions-needed), [task list](../automation/tasks.json), [prior run log](../AUTONOMY-RUNLOG.md) |
 
 ## Active planning backlog
@@ -29,7 +29,7 @@ The [July status snapshot](https://github.com/Celeannora/jsig-maintenance-playbo
 
 ## 1. Purpose
 
-This plan records the original findings, proposed workstreams and approvals. Its historical counts, next IDs, schedules and unchecked items do not authorize new work. Only the orchestrator task list controls automated selection.
+This plan records the original findings, proposed workstreams and approvals. Its historical counts, next IDs, schedules and unchecked items do not authorize new work.
 
 Scope is public repository planning content only. No live system or ticketing actions.
 
@@ -188,7 +188,7 @@ under `reference/JSIG-source/`, update `EXTRACTION-LOG.md` +
 
 The old pi-driven hourly loop, chained commits, Markdown queue and run-log edits are retired. See the [operator brief](../AUTONOMY-BRIEF.md) for migration and the [operator guide](../automation/README.md) for current validation and failure handling. Earlier references to cycle timing and §5 gates are historical.
 
-Standing safeguards still apply. Record decisions impersonally without quoting private conversations. Keep logs and temporary files out of commits. Do not rewrite binaries with text tools, generate the excluded AU-6 or AC-19 workbooks, or automate the escalation-only decisions in §6. The scheduled worker must not push to main, force-push, delete or merge branches, or open pull requests.
+Standing safeguards still apply. Record decisions impersonally without quoting private conversations. Keep logs and temporary files out of commits. Do not rewrite binaries with text tools, generate the excluded AU-6 or AC-19 workbooks, or automate the escalation-only decisions in §6. The worker must not push to main, force-push, delete or merge branches, or open pull requests.
 
 ## 6. Ordered work queue
 
@@ -214,8 +214,8 @@ Historical record only. Preserve the approvals and escalation-only items below. 
 
 ## 7. Sub-agent dispatch
 
-The legacy Orca dispatch procedure is retired. The current worker requests one Draft at a time and does not delegate repository access to pi.
+The legacy Orca dispatch procedure is retired. The current worker handles at most one Draft or repair per run and does not delegate repository access to Pi.
 
 ## 8. Risks & guardrails
 
-Keep scope limited to the task list, retain explicit documentation gaps and require human review for policy decisions. Do not fall back to historical workstreams when the queue is exhausted.
+Keep edits within the fixed MRC queue or a predefined repair, retain explicit documentation gaps and require human review for policy decisions. Do not fall back to historical workstreams when eligible tasks run out.

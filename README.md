@@ -23,7 +23,7 @@ reference/          Control-family index, JSIG extractions, offline references a
 playbooks/roles/    Operational playbooks for the 17 roles defined in JSIG §1.5
 MAINTENANCE-PLAN.md Daily operations, per-family cadence tables, 132-task master calendar, roles matrix
 execution-plan/     RACI matrix, role runbooks, 232 maintenance requirement cards (MRC), supporting tooling
-automation/         Draft runner and read-only project reviews
+automation/         Network Drafts, scoped code and report repairs, advisory reviews
 templates/          Blank change control request forms
 PROGRESS.md         Public planning history and open questions
 AGENTS.md           Guidance for AI coding and planning agents working in this repository
@@ -32,7 +32,7 @@ manifest.txt        Flat file inventory
 
 The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 132 master, 84 operational and 16 network tasks. Stub and Draft cards require review, not sign-off. The [active backlog](execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog) groups unfinished work and human decisions.
 
-**Run maintenance manually** from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` on Windows or substitute `python3` for `py -3` on Linux. Running without flags is live and can commit and push a Draft. Read the [operator brief](AUTONOMY-BRIEF.md) and [local runner guide](automation/README.md) first.
+**Run maintenance manually** from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` on Windows or substitute `python3` for `py -3` on Linux. Running without flags is live and can push a network Draft or a scoped code or report repair to `agent/continuous-improvement`. Read the [operator brief](AUTONOMY-BRIEF.md) and inspect the [repair backlog](automation/README.md#code-and-report-repairs) first.
 
 ## Planning resources
 
