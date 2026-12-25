@@ -69,6 +69,37 @@ def hold(logs, job):
     _save(logs, state)
 
 
+def release(logs, job_id):
+    """Release one explicit implementation hold, never a private review veto."""
+    if not isinstance(job_id, str) or not JOB.fullmatch(job_id):
+        raise ValueError("Expected a JOB identifier.")
+    state = _history(logs)
+    if job_id not in state["held"]:
+        raise ValueError("No recorded implementation hold for this job.")
+    del state["held"][job_id]
+    _save(logs, state)
+    return job_id
+
+
+def _evidence_hash(path, track, data):
+    """Discount only the other approved edit on an exactly pinned OPS script.
+
+    The preview still binds the full original and result bytes. Keep BOM and
+    line endings in this comparison too; normalization only checks the pin.
+    """
+    if path in code_repairs.PS_HASHES and path != report_repairs.SUMMARY_ONLY:
+        edits = {"code": (code_repairs.NEW_APPEND, code_repairs.OLD_APPEND),
+                 "report": (report_repairs.NEW_WRAP, report_repairs.OLD_WRAP)}
+        sibling = "report" if track == "code" else "code"
+        new, old = edits[sibling]
+        if data.count(new) == 1:
+            candidate = data.replace(new, old, 1)
+            baseline = candidate.replace(*edits[track], 1)
+            if sha256(code_repairs.normalized_ps(baseline)).hexdigest() == code_repairs.PS_HASHES[path]:
+                data = candidate
+    return sha256(data).hexdigest()
+
+
 def delivered(logs, job):
     state = _history(logs)
     state["last"] = job["track"]
@@ -76,7 +107,7 @@ def delivered(logs, job):
     state["held"].pop(job["id"], None)
     history = state["delivered"]
     history.pop(job["id"], None)
-    history[job["id"]] = job["after_sha256"]
+    history[job["id"]] = _evidence_hash(job["path"], job["track"], job["after"])
     if len(history) > LIMIT:
         del history[next(iter(history))]
     _save(logs, state)
@@ -216,10 +247,17 @@ def _link(job, refs):
 
 def scan(root, logs, base):
     state = reporting._state(root, logs) or {"findings": {}}
+    overflow = state.get("decision_overflow", [])
+    if not isinstance(overflow, list) or len(overflow) > LIMIT or not all(isinstance(p, str) for p in overflow):
+        raise ValueError("Invalid decision overflow.")
     history = _history(logs)
     targets = {track: sorted(set(module.paths())) for track, module in MODULES.items()}
     blobs = _blobs(root, base, set().union(*targets.values()), state["findings"])
     refs, veto, omitted = _references(state["findings"], blobs, base)
+    veto.update(blobs if "*" in overflow else set(overflow) & blobs.keys())
+    for ref in refs:
+        if ref["path"] in veto:
+            ref["status"] = "needs-decision"
     queues = {track: [] for track in MODULES}
     held, resolved = [], []
     for track, paths in targets.items():
@@ -230,7 +268,7 @@ def scan(root, logs, base):
             before = blobs[path]
             info = module.info(path)
             key = "JOB-" + _digest(track, info["recipe"], path)[:16]
-            original = sha256(before).hexdigest()
+            original = _evidence_hash(path, track, before)
             after = module.repair(path, before)
             if after is None or after == before:
                 if history["delivered"].get(key) == original:
@@ -238,10 +276,11 @@ def scan(root, logs, base):
                 continue
             # Only the selected implementation runs verify (may invoke offline
             # fixtures and subprocesses). Discovery itself is read-only.
-            output = sha256(after).hexdigest()
+            output = _evidence_hash(path, track, after)
             fingerprint = _digest(key, original, output)
             job = dict(**info, id=key, track=track, path=path, paths=[path], before=before,
-                       after=after, before_sha256=original, after_sha256=output,
+                       after=after, before_sha256=sha256(before).hexdigest(),
+                       after_sha256=sha256(after).hexdigest(),
                        fingerprint=fingerprint)
             _link(job, refs)
             if path in veto or history["held"].get(key) == fingerprint:
@@ -287,5 +326,5 @@ def render(snapshot):
     rows.extend(["Proposed: no verified repair at this line. Recheck: stale or unverified citation.",
                  "Needs-decision: human or unknown authority. Linked: overlapping edit, not proof of closure.",
                  "Compare each referral with its private original acceptance criteria. No model text shown.",
-                 "Resolved means the exact delivered output remains present."])
+                 "Resolved requires delivered bytes except the independent pinned OPS sibling edit."])
     return "\n".join(rows)

@@ -190,3 +190,69 @@ class BacklogTests(unittest.TestCase):
         self.assertNotIn("XYZ", backlog.render(snapshot))
         self.save({CODE + ":1": dict(legacy, needs_human_decision=False)})
         self.assertEqual(self.scan()["referred"][0]["status"], "recheck")
+
+    def test_release_only_explicit_hold_not_veto_or_other_history(self):
+        first, second, third = self.scan()["ready"]
+        backlog.hold(self.logs, first)
+        backlog.hold(self.logs, second)
+        backlog.delivered(self.logs, third)
+        expected = backlog._history(self.logs)
+        del expected["held"][first["id"]]
+        self.save({first["path"] + ":1": self.finding(needs_human_decision=True)})
+        self.assertEqual(backlog.release(self.logs, first["id"]), first["id"])
+        for invalid in (None, first["id"], "JOB-xyz", second["id"] + "\n"):
+            with self.assertRaises(ValueError):
+                backlog.release(self.logs, invalid)
+        self.assertEqual(backlog._history(self.logs), expected)
+        self.assertEqual({item["reason"] for item in self.scan()["held"]},
+                         {"needs-decision", "unchanged-evidence"})
+
+    def test_overflow_veto_is_conservative_and_not_an_input_path(self):
+        def write(value):
+            state = dict(findings={}, decision_overflow=value)
+            (self.logs / "review-state.json").write_text(json.dumps(state), encoding="utf8")
+        write([CODE, "../../private"])
+        snapshot = self.scan()
+        self.assertEqual([job["path"] for job in snapshot["held"]], [CODE])
+        self.assertNotIn("../../private", backlog.render(snapshot))
+        write(["*"])
+        self.assertEqual(len(self.scan()["held"]), 3)
+        for malformed in (False, "path", [123]):
+            write(malformed)
+            with self.assertRaises(ValueError):
+                self.scan()
+
+    def test_pinned_independent_ops_edits_preserve_holds_and_resolution_both_orders(self):
+        code, report = backlog.code_repairs, backlog.report_repairs
+        path = "execution-plan/mrc-cards/scripts/MRC-OPS-001.ps1"
+        target = self.root / path
+        target.parent.mkdir(parents=True)
+        original = code.OLD_APPEND + b"\n" + report.OLD_WRAP + b"\n"
+        pin = backlog.sha256(original).hexdigest()
+        for track, old, new in (("code", code.OLD_APPEND, code.NEW_APPEND),
+                                ("report", report.OLD_WRAP, report.NEW_WRAP)):
+            module = self.modules[track]
+            module.paths.return_value = (path,)
+            module.repair.side_effect = lambda p, data, a=old, b=new: None if b in data else data.replace(a, b)
+        with patch.dict(code.PS_HASHES, {path: pin}):
+            for first in ("code", "report"):
+                (self.logs / "backlog-state.json").unlink(missing_ok=True)
+                target.write_bytes(original)
+                self.base = self.commit()
+                jobs = {item["track"]: item for item in self.scan()["ready"]}
+                sibling = jobs["report" if first == "code" else "code"]
+                backlog.hold(self.logs, sibling)
+                backlog.delivered(self.logs, jobs[first])
+                target.write_bytes(jobs[first]["after"])
+                self.base = self.commit()
+                current = self.scan()["held"][0]
+                self.assertEqual(current["fingerprint"], sibling["fingerprint"])
+                self.assertNotEqual(current["before_sha256"], sibling["before_sha256"])
+                backlog.release(self.logs, current["id"])
+                backlog.delivered(self.logs, current)
+                target.write_bytes(current["after"])
+                self.base = self.commit()
+                self.assertEqual(len(self.scan()["resolved"]), 2)
+                target.write_bytes(current["after"] + b"unexpected")
+                self.base = self.commit()
+                self.assertEqual(self.scan()["resolved"], [])
