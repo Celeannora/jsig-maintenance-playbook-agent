@@ -1,4 +1,4 @@
-"""Run one reviewed queue item. Only this process can stage, commit and push."""
+"""Run one bounded card task or one advisory read-only planning review."""
 
 import argparse
 import json
@@ -213,20 +213,28 @@ def ship(root, work, base, tree, task, log):
     log("complete", sha=sha)
 
 
-def cycle(root, logs, dry, log):
-    base = clean(root) if dry else sync(root, log)
+def cycle(root, logs, dry, log, review_only=False):
+    base = clean(root) if dry or review_only else sync(root, log)
     import worker
+    import review
 
     gates(root, log, "baseline")
     require(clean(root) == base, "baseline changed checkout")
-    state = logs / "quarantine.json"
-    blocked = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
-    require(isinstance(blocked, dict), "invalid quarantine")
-    log("excluded", ids=sorted(blocked))
-    task = worker.select_task(root, set(blocked))
+    task = None
+    pairs = None
+    if not review_only:
+        state = logs / "quarantine.json"
+        blocked = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+        require(isinstance(blocked, dict), "invalid quarantine")
+        log("excluded", ids=sorted(blocked))
+        task = worker.select_task(root, set(blocked))
+        # Count only completed queue items, not attempts, quarantines or dry runs.
+        pairs = sum(item["status"] == "done" for item in worker._queue(root)["tasks"]) // 2
+        if task and pairs and pairs > review.load(root, logs)["pairs"]:
+            log("review_due", completed_pairs=pairs)
+            task = None
     if task is None:
-        log("no_work", base=base)
-        return
+        return review.run(root, logs, base, dry, log, git, model, clean, now, pairs)
     item = task["id"]
     require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
     log("selected", task=item, base=base)
@@ -264,6 +272,8 @@ def cycle(root, logs, dry, log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
+    parser.add_argument("--review-only", action="store_true",
+                        help="evaluate a committed public excerpt without sync or card writes")
     args = parser.parse_args()
     default = Path(r"C:\Projects\jsig-agent-logs") if os.name == "nt" else ROOT.parent / "jsig-agent-logs"
     logs = Path(os.getenv("JSIG_LOG_DIR") or default).resolve()
@@ -276,10 +286,10 @@ def main():
             print(line, file=out, flush=True)
             print(line, flush=True)
 
-        log("start", dry_run=args.dry_run)
+        log("start", dry_run=args.dry_run, review_only=args.review_only)
         try:
             with lock(logs / "runner.lock"):
-                cycle(ROOT, logs, args.dry_run, log)
+                cycle(ROOT, logs, args.dry_run, log, review_only=args.review_only)
         except Exception as exc:
             log("failed", error=type(exc).__name__, reason=str(exc)[:2000])
             return 1

@@ -46,12 +46,14 @@ class TestCycle(unittest.TestCase):
                 "assert pathlib.Path('card').read_text() != 'broken'\n"
             )
         (self.root / runner.RUNLOG).write_text("# History\n\n---\n\n## old\n")
+        (self.root / "README.md").write_text("Public planning instructions.\n")
         (self.root / "card").write_text("base")
         self.git("add", ".")
         self.git("commit", "-m", "fixture")
         self.git("push", "-u", "origin", runner.BRANCH)
         self.base = runner.clean(self.root)
         self.worker = Mock()
+        self.worker._queue.return_value = {"tasks": []}
         self.worker.select_task.return_value = {"id": "MRC-NET-003"}
         self.worker.apply_response.side_effect = apply
         self.worker.build_prompt.return_value = "test"
@@ -102,9 +104,11 @@ class TestCycle(unittest.TestCase):
         state = json.loads((self.logs / "quarantine.json").read_text())
         self.assertIn("unexpected changes", state["MRC-NET-003"]["reason"])
         self.worker.select_task.return_value = None
+        self.model.side_effect = ['{"findings":[]}']
         self.cycle()
         self.worker.select_task.assert_called_with(self.root, {"MRC-NET-003"})
-        self.assertEqual(2, self.model.call_count)
+        self.assertEqual(3, self.model.call_count)
+        self.assertIn("Read-only planning review", self.model.call_args.args[0])
         self.unchanged()
 
     def test_offline_and_no_work(self):
@@ -113,8 +117,9 @@ class TestCycle(unittest.TestCase):
         self.worker.build_prompt.assert_called_once_with(self.root, {"id": "MRC-NET-003"})
         self.log.assert_called_with("dry_run_complete", task="MRC-NET-003", prompt_chars=4)
         self.worker.select_task.return_value = None
-        self.cycle()
+        self.cycle(dry=True)
         self.model.assert_not_called()
+        self.assertFalse((self.logs / "review-state.json").exists())
         self.unchanged()
 
     def test_dry_run_detects_source_drift(self):
@@ -122,6 +127,22 @@ class TestCycle(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing source"):
             self.cycle(dry=True)
         self.model.assert_not_called()
+        self.unchanged()
+
+    def test_review_after_each_pair_even_when_cards_remain(self):
+        self.model.return_value = '{"findings":[]}'
+        tasks = self.worker._queue.return_value["tasks"]
+        for pair in (1, 2):
+            tasks.append({"status": "done"})
+            self.cycle(dry=True)
+            self.assertEqual(self.log.call_args.kwargs["task"], "MRC-NET-003")
+            tasks.append({"status": "done"})
+            self.cycle(dry=True)
+            self.assertEqual(self.log.call_args.kwargs["review"], "README.md")
+            self.cycle()
+            self.assertEqual(self.model.call_count, pair)
+            self.cycle(dry=True)
+            self.assertEqual(self.log.call_args.kwargs["task"], "MRC-NET-003")
         self.unchanged()
 
     def test_reject_dirty_wrong_branch_and_different_push_url(self):

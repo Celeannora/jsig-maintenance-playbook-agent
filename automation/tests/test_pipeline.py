@@ -30,7 +30,8 @@ from pathlib import Path
 import sys
 home = Path(__file__).parent
 assert {'--print', '--no-session', '--no-tools', '--no-extensions'} <= set(sys.argv)
-assert 'MRC-NET-003' in sys.stdin.read()
+prompt = sys.stdin.read()
+assert 'MRC-NET-003' in prompt or 'Read-only planning review:' in prompt
 with (home / 'calls').open('a') as stream:
     print('called', file=stream)
 print((home / 'reply').read_text(encoding='utf-8'))
@@ -75,6 +76,17 @@ class PipelineTest(unittest.TestCase):
         self.git("config", "user.name", "Offline Test")
         self.git("config", "user.email", "test@example.invalid")
         reset_stub(self.repo)
+        tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
+        self.logs.mkdir()
+        # Leave just one eligible card, even if more Drafts have shipped since.
+        (self.logs / "quarantine.json").write_text(json.dumps({
+            task["id"]: {} for task in tasks if task["id"] != ITEM
+        }), encoding="utf-8")
+        if any(task["status"] == "done" for task in tasks):
+            import review
+            state = review.load(self.repo, self.logs)
+            state["pairs"] = sum(task["status"] == "done" for task in tasks) // 2
+            review.save(self.logs / "review-state.json", state)
         self.git("commit", "--allow-empty", "-am", "Seed disposable queue")
         self.before = self.git("rev-parse", "HEAD")
         self.git("clone", "--bare", "--no-hardlinks", self.repo, self.origin,
@@ -120,6 +132,35 @@ class PipelineTest(unittest.TestCase):
         self.assertIn(json.loads(VALID)["steps"][0]["action"],
                       (self.repo / CARD).read_text(encoding="utf-8"))
         self.assertIn(ITEM, self.git("diff", self.before, "HEAD", "--", "AUTONOMY-RUNLOG.md"))
+
+        # The next scheduled firing has no eligible card. It must keep working,
+        # but cannot create a second commit, change the queue or write the repo.
+        head = self.git("rev-parse", "HEAD")
+        (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
+        result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('"event": "review_complete"', result.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual(self.git("rev-parse", BRANCH, cwd=self.origin), head)
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["called", "called"])
+
+    def test_review_only_bypasses_sync_and_queue(self):
+        self.git("remote", "remove", "origin")
+        cmd = [sys.executable, "-B", "automation/orchestrator.py", "--review-only"]
+        state = self.logs / "review-state.json"
+        before = state.read_bytes() if state.exists() else None
+        preview = self.invoke(*cmd, "--dry-run")
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        self.assertIn('"event": "review_selected"', preview.stdout)
+        self.assertFalse((self.base / "calls").exists())
+        self.assertEqual(before, state.read_bytes() if state.exists() else None)
+        (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
+        result = self.invoke(*cmd)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(state.read_text(encoding="utf-8"))["last"]["base"], self.before)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
 
     def test_invalid_response(self):
         rows = self.cycle("not a JSON response", 1)

@@ -3,8 +3,10 @@
 The scheduler can advance **one** ready network Stub to a Draft per firing.
 The ordered [task list](tasks.json) is the scope boundary. The [brief](../AUTONOMY-BRIEF.md)
 does not grant pi permission to operate Git, run commands or work other queues.
-No eligible item is a normal no-op. A Draft is not a Guide or authorization
-to perform the procedure.
+After every two completed Drafts the next firing reviews one project instead.
+When no card is eligible, including when remaining cards are quarantined,
+every firing reviews one project indefinitely. A Draft is not a Guide or
+authorization to perform the procedure. Reviews never expand the write scope.
 
 ## First launch or upgrade on Windows
 
@@ -28,7 +30,7 @@ to perform the procedure.
    and `--no-themes`. Do not drop isolation flags to fit an older launcher.
 3. Run the offline checks below from the repository root. No pi installation,
    provider account or GitHub access is needed for these checks. Review the
-   selected ID or the reason for no work before enabling live runs.
+   selected ID or project review selection before enabling live runs.
 4. Review the task action: `wscript.exe` with the quoted absolute path to
    [run-hidden.vbs](run-hidden.vbs) as its argument, for example
    `"C:\Projects\jsig-maintenance-playbook-agent\automation\run-hidden.vbs"`.
@@ -54,11 +56,62 @@ not fetch, invoke pi, edit tracked files, commit or push. It does not prove
 live credentials, upstream or model compatibility. The [pipeline test](tests/test_pipeline.py)
 uses a disposable clone, a fake executable and a local bare Git destination.
 
+## Continuous project evaluation
+
+Use the same scheduled account and external log directory from the repository
+root. Preview a review without calling pi, fetching or advancing the cursor:
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --review-only --dry-run
+```
+
+For one authorized **live model review** on the clean local commit, even with
+cards waiting, run the following. This uses the shared review cursor but does
+not consume a scheduled two-Draft milestone. Neither review-only command
+fetches, edits the checkout, stages, commits or pushes.
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --review-only
+$logs = if ($env:JSIG_LOG_DIR) { $env:JSIG_LOG_DIR } else { 'C:\Projects\jsig-agent-logs' }
+$report = Get-Content (Join-Path $logs 'review-state.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$report.last
+$report.next
+$report.findings | ConvertTo-Json -Depth 8
+$report.missed | ConvertTo-Json -Depth 8
+```
+
+The [reviewer](review.py) rotates through initial system validation, crosswalk,
+research, JSIG extraction, roles and runbooks, tools and templates, maintenance
+and organization-defined parameters, automation, MRC quality, and planning
+and reporting. Each project resumes its own document and offset on its next
+turn. The focus changes on each round. Project-specific questions target
+unfinished work, handoffs, evidence gaps and usability.
+
+Each request includes at most 100 numbered lines and 8,000 source characters
+from one committed public Markdown document plus selected public filenames.
+New public project landing pages named `README.md` one level below
+`execution-plan`, `playbooks` or `reference` can join the rotation. Keep
+private material out of Git. No untracked file, operator data, form contents,
+sample evidence or run history is selected. Only open questions from
+`PROGRESS.md` are eligible. Reviewer prompts treat old proposals as historical,
+not current instructions. No project scripts are run by the reviewer.
+
+The external UTF-8 report and cursor are replaced together. Look for
+`review_selected` and `review_complete` in the run log. The advisory backlog
+retains the latest finding per project and file:line, with its commit, exact
+quote, issue, proposed next step and human review need. Recheck the source at
+that commit before acting. An empty review does not clear earlier findings,
+certify quality or approve work. Neither findings nor filenames become tasks.
+Two malformed replies produce `review_missed`, advance the cursor and return
+nonzero. The slice is eligible again on a later pass. A provider process error
+or timeout leaves the cursor unchanged. Preserve the report before any manual
+repairs and use a separate external log directory for unrelated checkouts.
+
 ## Live behavior and configuration
 
 **Omitting `-DryRun` is live**, including when launching the VBS file.
 The [orchestrator](orchestrator.py) verifies the branch and upstream, fetches
-and fast-forwards, and runs baseline checks. It passes a bounded task via
+and fast-forwards, and runs baseline checks. On a card turn it passes a bounded task via
 stdin to pi with tools and extensions disabled. Python validates the reply
 and stages only allowed paths in a disposable worktree, including an entry in
 [the run log](../AUTONOMY-RUNLOG.md). Candidate checks run before commit.

@@ -4,7 +4,9 @@
 
 ## Current workflow
 
-The wrapper runs [the Python orchestrator](automation/orchestrator.py). It selects at most one eligible network Stub from [the task list](automation/tasks.json), MRC-NET-003 through MRC-NET-016, and asks tool-less pi for a grounded Draft. The orchestrator owns validation and repository operations. No eligible task means no new work.
+The wrapper runs [the Python orchestrator](automation/orchestrator.py). It selects at most one eligible network Stub from [the task list](automation/tasks.json), MRC-NET-003 through MRC-NET-016, and asks tool-less pi for a grounded Draft. The orchestrator owns validation and repository operations.
+
+After each pair of completed Drafts, one firing evaluates a project instead. When no card is eligible, evaluations continue indefinitely on every firing. The [read-only rotation](automation/review.py) covers nested projects as well as cards, beginning with initial system validation. Each evaluation records only local, evidence-backed suggestions for human review outside Git. It cannot approve proposals, create tasks, edit project files or publish findings. Preview it using `py -3 automation/orchestrator.py --review-only --dry-run`.
 
 - **Source limits:** use the network calendar, local references and approved precedents. Flag missing Cisco platform documentation or local policy. Never infer backup requirements from review frequency, invent commands or certify a Guide.
 - **Scope:** public planning material only. No live system actions, tickets, evidence, secrets, role assignments or policy decisions.

@@ -8,6 +8,7 @@ PROGRESS.md
 README.md
 automation/README.md
 automation/orchestrator.py
+automation/review.py
 automation/run-autonomous-check.ps1
 automation/run-hidden.vbs
 automation/tasks.json
@@ -16,6 +17,7 @@ automation/tests/test_handbook.py
 automation/tests/test_orchestrator.py
 automation/tests/test_pipeline.py
 automation/tests/test_registry.py
+automation/tests/test_review.py
 automation/tests/test_tooling.py
 automation/tests/test_worker.py
 automation/worker.py
