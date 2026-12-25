@@ -2,7 +2,7 @@
 
 Use this folder to plan responsibilities, review maintenance cards and generate sample records. It does not authorize implementation. Keep real owners, operational findings, evidence, approvals and completion records in an authorized system outside this public repository, including when a tool offers local or ignored output.
 
-Start with the [card status matrix](mrc-cards/README.md). The 232 Markdown cards cover 132 master, 84 operational and 16 network tasks. Drafts and Stubs are not sign-off-ready. Historical 160-card handbook editions omit 72 tasks (22 master and 50 operational); use Markdown when editions disagree.
+Start with the [card status matrix](mrc-cards/README.md). The 232 Markdown cards cover 132 master, 84 operational and 16 network tasks. Drafts and Stubs are not sign-off-ready. Word handbooks are release snapshots. The scheduled worker does not refresh them, so use Markdown when editions disagree.
 
 ## Folder map
 
@@ -180,10 +180,11 @@ Keep hand-authored network Drafts protected in `DRAFT_CARDS`. Cisco is the plann
 
 ### 9. Render the MRC cards into human-readable DOCX/PDF handbooks
 
-Render the current Markdown cards after content or status changes. Check the edition against all 232 source cards, including protected procedures, before distribution. The renderer produces DOCX only.
+Follow the [manual release instructions](tools/HANDBOOK.md) to install the pinned renderer dependencies and review the output. Check the edition against all 232 source cards, including protected procedures, before distribution. The renderer produces DOCX only.
 
 ```bash
 python3 execution-plan/tools/render_mrc_handbook.py
+python3 execution-plan/tools/render_mrc_handbook.py --check
 # then, to also refresh the PDF companions:
 soffice --headless --convert-to pdf --outdir execution-plan/mrc-cards/master execution-plan/mrc-cards/master/MRC-HANDBOOK-MASTER.docx
 soffice --headless --convert-to pdf --outdir execution-plan/mrc-cards/ops execution-plan/mrc-cards/ops/MRC-HANDBOOK-OPS.docx

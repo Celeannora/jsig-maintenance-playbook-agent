@@ -2,7 +2,7 @@
 
 Track repository changes and unresolved planning questions here. Keep actual deployment status, dates, names, evidence and approvals in a separate authorized system. The phase table is a blank template, not a report on any environment.
 
-The [card matrix](execution-plan/mrc-cards/README.md) tracks 232 tasks (132 master, 84 operational, 16 network). The [crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md) resolves 154 distinct control IDs. Older 160-card handbook editions are stale and omit 72 tasks.
+The [card matrix](execution-plan/mrc-cards/README.md) tracks 232 tasks (132 master, 84 operational, 16 network). The [crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md) resolves 154 distinct control IDs. The three Word handbooks cover all 232 tasks at release. They require a [manual refresh](execution-plan/tools/HANDBOOK.md) to incorporate later card changes.
 
 ## Phase template (MAINTENANCE-PLAN.md §6)
 

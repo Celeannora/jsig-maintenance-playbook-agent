@@ -42,7 +42,7 @@ The [card status matrix](execution-plan/mrc-cards/README.md) distinguishes the 1
 
 ## Operational workflow
 
-For a master task, compare the calendar row in `MAINTENANCE-PLAN.md` §4 with the role runbook, [RACI matrix](execution-plan/RACI-MATRIX.md) and [control crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md). Check the current Markdown card and local approvals before relying on any procedure. Older 160-card handbooks omit 72 tasks; verify edition coverage before use.
+For a master task, compare the calendar row in `MAINTENANCE-PLAN.md` §4 with the role runbook, [RACI matrix](execution-plan/RACI-MATRIX.md) and [control crosswalk](execution-plan/CONTROL-LANGUAGE-CROSSWALK.md). Check the current Markdown card and local approvals before relying on any procedure. The 232-card Word handbooks are [point-in-time snapshots](execution-plan/tools/HANDBOOK.md). Scheduled Draft changes update Markdown, not the handbooks.
 
 For variance examples and escalation guidance, see [the execution guide](execution-plan/README.md) and [escalation matrix](execution-plan/templates/ESCALATION-MATRIX.md). Do not generate real operational records in this checkout.
 
