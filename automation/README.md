@@ -25,8 +25,9 @@ authorization to perform the procedure. Reviews never expand the write scope.
    Python launcher (`py.exe -3`, Python 3.12 recommended) and a trusted
    pi installation. Live runs need a configured Git identity, noninteractive
    Git access to the work branch and the account's existing Pi Strata
-   provider. No model environment variable or Pi default change is needed. Keep these
-   settings and credentials outside the repository. Do not put secrets in
+   endpoint. No model registration, user environment variable or change to
+   interactive Pi defaults is needed. Keep settings and credentials outside
+   the repository. Do not put secrets in
    task arguments. Check the account's environment, not just your own shell.
    Target the `@mariozechner/pi-coding-agent` 0.73.1 CLI contract: confirm
    stdin support and check `pi --help` for `--print --no-session --no-tools`,
@@ -52,33 +53,61 @@ From the repository root under the scheduled account, run:
 py -3 -B -X utf8 automation/orchestrator.py --check-model
 ```
 
-This standalone diagnostic reads the standard [Pi registry](https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md)
-at `~/.pi/agent/models.json` and queries the configured Strata server. It prints
-only the selected `Strata/<registered-id>` on success, for example
-`Strata/qwen4-35b-a3b-ud-q4_k_xl` or `Strata/qwen4-35b-a3b-ud-q8_k_xl`.
-It does not start Pi, load a model, run inference, write logs or touch Git.
-It is not an offline check. Both dry-run modes remain offline.
+This standalone check queries Strata without starting Pi, running inference,
+writing logs or touching Git. Success prints `Strata/<resident-id>` with the
+exact text model ID served now. For example, if you switch to Muse Glimmer
+between runs, the next call follows its served ID even if you never added it
+to Pi's model list. No family, quantization or alias needs to be selected
+by the operator. Both dry-run modes remain offline.
 
-Before **every** author, quality or advisory review call, including retries, the launcher
-reads `providers.Strata.baseUrl` and `models[].id` again. It requests
-`GET /v1/models` directly from that HTTP(S) base ending in `/v1`, with no
+### What changes for a scheduled call
+
+The launcher reads `providers.Strata.baseUrl` from the scheduled account's
+[Pi configuration](https://github.com/badlogic/pi-mono/blob/v0.73.1/packages/coding-agent/docs/models.md)
+at `~/.pi/agent/models.json`. Keep this HTTP(S) endpoint ending in `/v1`
+stable. Before every author, quality review and advisory call, including
+preview and retries, the launcher requests `GET /v1/models` directly, without
 redirects or proxies. The [Strata response](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/terminal/serve/server.py#L8271-L8290)
-must identify one loaded text model. Image output and unloaded entries are
-not selectable. An exact registered Qwen4 ID wins; otherwise a unique
-explicitly linked registered Qwen4 alias must match the quantization when
-reported. There is no partial ID matching, default selection or model swap.
-Pi receives `--provider Strata --model <registered-id>`. Check the
-`model_selected` log event for the choice on each live attempt.
+must identify exactly one text model. If the model list lacks load status,
+the launcher checks `/health` for matching confirmation. It does not load,
+unload or switch models. It never falls back to a different provider.
 
-If selection fails, check the account's registry, the loaded model and
-Strata's endpoint. A family name alone cannot distinguish two quantizations.
-The launcher neither guesses nor falls back to another provider. A metadata
-failure stops the firing without quarantining the card or moving the review
-cursor. If challenged with HTTP 401, it can retry the same endpoint with
-the existing literal provider API key only over HTTPS or loopback. The
-diagnostic does not execute key commands or resolve environment references.
-Keep the loaded model stable during a run: [Strata serves its resident model](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706),
-so metadata selection cannot lock a concurrent server-side swap.
+Each Pi call gets a temporary directory under the private log directory.
+The `work/` directory is separate from `agent/`, which holds a sanitized Pi
+profile with one Strata model. The launcher sets `PI_CODING_AGENT_DIR` only
+for the child process. Do not set it yourself. The profile is discarded
+after the call. Your interactive Pi configuration and default model stay
+unchanged. Check `model_selected` in the run log for the ID used on each call.
+
+### Compatibility and diagnosis
+
+The temporary provider targets Pi's `openai-completions` text interface.
+Use a canonical served ID, not a display label. The launcher requires an
+unambiguous text model and a safe ID that Pi can accept. Image-only models
+cannot run this workflow. A pre-existing exact model entry can supply
+compatible settings, but its absence does not block discovery.
+
+Keep the same model loaded until the run ends. [Strata serves its resident model](https://github.com/Noir-Lime/Strata/blob/9595b03181cfe61b9a12e88bf81e8e7fa7538711/docs/DETAILS.md#L705-L706),
+so discovery cannot lock a concurrent swap. A successful check confirms
+metadata, not chat compatibility, available context, response time or the
+model's ability to return the required JSON. Use `--preview` for a live
+quality check without publication.
+
+A discovery failure stops the run without quarantining a card or advancing
+the review cursor. Check the sanitized error under the scheduled account:
+
+- **Missing provider or invalid endpoint:** verify the scheduled account's
+  `models.json` has one `Strata` provider and the expected `/v1` base.
+- **Metadata unreachable or refused:** check Strata availability and direct
+  access. Authentication requires a supported literal credential over HTTPS
+  or loopback, not shell commands or environment references.
+  Do not copy credentials, configuration or raw server replies into logs.
+- **Missing or ambiguous loaded model:** wait for the model change to finish.
+  Confirm the server reports one loaded text model, not just aliases or a
+  catalog of available downloads.
+- **Unsafe model ID:** check the canonical ID exposed by Strata. Use a
+  Pi-compatible identifier, not a display name containing spaces or flags.
+  Adding an alias to Pi is not a workaround for an unsafe served ID.
 
 ## Offline acceptance checks
 
@@ -123,7 +152,7 @@ generates its own candidate.
 ## What a Draft must pass
 
 1. **Author:** the shared mission, task-specific criteria and full selected
-   evidence excerpts accompany the request. Qwen returns structured data
+   evidence excerpts accompany the request. The resident model returns structured data
    for four to eight distinct steps. Each separates `action`, `expected`,
    `capture` and `decision`, then identifies applicable `criteria` and
    `source_ids`. The original assignment stays fixed across attempts.
@@ -131,7 +160,7 @@ generates its own candidate.
    allowed references and task constraints. The runner builds the candidate
    in a disposable worktree and checks the resulting changes. A malformed
    proposal cannot bypass these checks by claiming success.
-3. **Review:** a fresh, tool-less Qwen call evaluates the candidate against
+3. **Review:** a fresh, tool-less model call evaluates the candidate against
    the supplied evidence. Each mandatory criterion must appear exactly once
    with a result and a verbatim phrase from a corresponding candidate step.
    Acceptance requires all criteria to pass, with no findings or unresolved
