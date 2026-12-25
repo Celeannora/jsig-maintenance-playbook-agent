@@ -1,6 +1,6 @@
 {
   "tasks": [
-    {"id": "MRC-NET-003", "status": "ready"},
+    {"id": "MRC-NET-003", "status": "done"},
     {"id": "MRC-NET-004", "status": "ready"},
     {"id": "MRC-NET-005", "status": "ready"},
     {"id": "MRC-NET-006", "status": "ready"},

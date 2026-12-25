@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-25T09:29:05.784050+00:00 — MRC-NET-003 grounded Draft
+
+- Card and queue updated. See external run evidence for verification and delivery.
+
 ## 2026-12-24 18:37 — Worker cycle: Q19+ — MRC-NET-002 Stub → grounded Draft (Approach A) — 2nd NET card; config-backup family #2–4 begins
 
 - **Cycle window:** started 2026-12-24 18:30 UTC (T=18:30; new-item hard stop T+40 = 19:10; done-by T+55 = 19:25). One cycle per AUTONOMY-BRIEF.md — one item, one commit. Work completed and committed well before T+55.

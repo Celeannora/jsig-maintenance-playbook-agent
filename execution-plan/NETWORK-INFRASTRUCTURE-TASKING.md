@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | Daily | Core switch/router interface error-rate and utilization review ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 2 | Weekly | Switch configuration backup verification ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
-| 3 | Weekly | Router configuration backup verification | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
+| 3 | Weekly | Router configuration backup verification ‡ | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 4 | Weekly | Firewall configuration and rule-set backup verification | Network Infrastructure (Firewalls) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 5 | Monthly | Switch firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
 | 6 | Monthly | Router firmware/OS version currency review | Network Infrastructure (Switches/Routers) | Network Administrator | ISSM | ISSO | AO/DAO |
