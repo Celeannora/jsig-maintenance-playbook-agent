@@ -369,8 +369,12 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
                 tree = prepare(work, worker, task, answer, log, timestamp=timestamp)
             except quality.Defer as exc:
                 stage, feedback = "defer", str(exc)
-            except json.JSONDecodeError as exc:
+            except worker.AuthorFormat as exc:
                 stage, feedback = "format", str(exc)
+            except json.JSONDecodeError:
+                # The author parser wraps its own JSON errors. Never blame
+                # a model for unreadable local queue or registry metadata.
+                raise
             except ValueError as exc:
                 feedback = str(exc)
             else:
@@ -436,7 +440,7 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
     parser.add_argument("--review-only", action="store_true",
                         help="evaluate a committed public excerpt without sync or card writes")

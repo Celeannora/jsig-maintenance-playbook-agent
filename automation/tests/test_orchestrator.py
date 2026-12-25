@@ -15,11 +15,14 @@ import inference
 import orchestrator as runner
 import preview_store
 import quality
+from worker import AuthorFormat
 
 
 def apply(root, task, answer):
     if answer == "malformed":
-        raise json.JSONDecodeError("invalid JSON", answer, 0)
+        raise AuthorFormat("invalid JSON")
+    if answer == "schema":
+        raise AuthorFormat("missing required fields")
     if answer == "bad":
         raise ValueError("bad answer")
     (root / "card").write_text(answer)
@@ -60,6 +63,7 @@ class TestCycle(unittest.TestCase):
         self.git("push", "-u", "origin", runner.BRANCH)
         self.base = runner.clean(self.root)
         self.worker = Mock()
+        self.worker.AuthorFormat = AuthorFormat
         self.worker._queue.return_value = {"tasks": []}
         self.worker.select_task.return_value = {"id": "MRC-NET-003"}
         self.worker.apply_response.side_effect = apply
@@ -134,6 +138,23 @@ class TestCycle(unittest.TestCase):
         self.assertEqual(self.repair.call_count, 2)
         self.validate.assert_not_called()
         self.assertIn("MRC-NET-003", json.loads((self.logs / "quarantine.json").read_text()))
+        self.unchanged()
+
+    def test_schema_recovery_does_not_consume_substantive_revisions(self):
+        self.model.side_effect = ["schema", "bad", "malformed", "bad", "ok", "pass"]
+        self.cycle()
+        events = [c.args[0] for c in self.log.call_args_list]
+        self.assertEqual(events.count("format_retry"), 2)
+        self.assertEqual(events.count("revision_requested"), 2)
+        self.assertEqual(self.model.call_count, 6)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.base)
+
+    def test_invalid_local_json_is_not_an_author_failure(self):
+        self.worker.apply_response.side_effect = json.JSONDecodeError("bad queue", "", 0)
+        with self.assertRaises(json.JSONDecodeError):
+            self.cycle()
+        self.repair.assert_not_called()
+        self.assertFalse((self.logs / "quarantine.json").exists())
         self.unchanged()
 
     def test_format_retries_shared_across_author_length_and_critic(self):
@@ -272,6 +293,7 @@ class TestCycle(unittest.TestCase):
                     self.assertIn(task, output.getvalue())
             self.assertEqual(json.loads(state.read_text()), {})
             for args in (["--promote-preview", "--preview"], ["--stats", "--dry-run"],
+                         ["--promote"], ["--release", task],
                          ["--list-quarantine", "--release-quarantine", task]):
                 with patch.object(sys, "argv", ["runner", *args]), redirect_stderr(StringIO()), \
                         self.assertRaises(SystemExit) as error:
