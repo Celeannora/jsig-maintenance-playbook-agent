@@ -8,13 +8,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import inference
 import orchestrator as runner
 import preview_store
 import quality
+import reporting
 from worker import AuthorFormat
 
 
@@ -70,7 +71,7 @@ class TestCycle(unittest.TestCase):
         self.worker.build_prompt.return_value = "test"
         self.model = Mock(return_value="ok")
         self.validate = Mock(return_value=None)
-        self.judge = Mock(side_effect=lambda original, answer: f"judge {original} {answer}")
+        self.judge = Mock(side_effect=lambda original, answer, task: f"judge {original} {answer}")
         self.repair = Mock(return_value="targeted repair")
         self.log = Mock()
         for change in (
@@ -115,7 +116,11 @@ class TestCycle(unittest.TestCase):
         self.repair.assert_called_once_with("test", "first", "missing evidence")
         self.assertEqual([c.args[0] for c in self.model.call_args_list], [
             "test", "judge test first", "targeted repair", "judge test second"])
-        self.assertEqual(self.validate.call_count, 2)
+        task = self.worker.select_task.return_value
+        self.assertEqual(self.judge.call_args_list, [
+            call("test", "first", task), call("test", "second", task)])
+        self.assertEqual(self.validate.call_args_list, [
+            call("revise", "first", task), call("pass", "second", task)])
         self.assertEqual("second", (self.root / "card").read_text())
         self.assertEqual(self.base, self.git("rev-parse", "HEAD^"))
 
@@ -176,6 +181,7 @@ class TestCycle(unittest.TestCase):
         self.assertEqual([c.args[:2] for c in self.validate.call_args_list], [
             ("invalid", "first"), ("still invalid", "first"), ("pass", "first")])
         self.worker.apply_response.assert_called_once()
+        self.judge.assert_called_once_with("test", "first", self.worker.select_task.return_value)
         self.repair.assert_not_called()
         self.assertEqual("first", (self.root / "card").read_text())
 
@@ -277,6 +283,67 @@ class TestCycle(unittest.TestCase):
         self.assertEqual(runner.clean(self.root), runner.remote_head(self.root))
         self.assertFalse(path.exists())
 
+    def test_promotion_blocks_invalidated_review_without_inference(self):
+        self.model.side_effect = ["first", "pass"]
+        with redirect_stdout(StringIO()):
+            self.cycle(preview=True)
+        self.model.reset_mock()
+        self.model.side_effect = AssertionError("must not regenerate a rejected preview")
+        self.validate.reset_mock()
+        self.validate.side_effect = ValueError("candidate binding mismatch")
+        with self.assertRaisesRegex(RuntimeError, "review no longer passes"):
+            runner.cycle(self.root, self.logs, False, self.log, promote=True)
+        self.validate.assert_called_once_with("pass", "first", self.worker.select_task.return_value)
+        self.model.assert_not_called()
+        self.assertFalse((self.logs / "quarantine.json").exists())
+        self.unchanged()
+
+    def test_quality_report_is_read_only_even_without_logs(self):
+        logs = self.logs / "absent"
+        output = StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(logs)), \
+                patch.object(sys, "argv", ["runner", "--quality-report"]), \
+                patch.object(runner, "lock", side_effect=AssertionError("report acquired lock")), \
+                patch.object(reporting, "render", return_value="Résumé: draft") as render, \
+                redirect_stdout(output):
+            self.assertEqual(runner.main(), 0)
+            render.assert_called_once_with(self.root, logs)
+            self.assertEqual(output.getvalue().strip(), "Résumé: draft")
+            cycle.assert_not_called()
+        self.assertFalse(logs.exists())
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_invalid_quality_report_does_not_fall_through_to_work(self):
+        output, errors = StringIO(), StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(self.logs)), \
+                patch.object(sys, "argv", ["runner", "--quality-report"]), \
+                patch.object(reporting, "render", side_effect=ValueError("invalid state")), \
+                redirect_stdout(output), redirect_stderr(errors):
+            self.assertNotEqual(runner.main(), 0)
+            cycle.assert_not_called()
+        self.assertEqual(output.getvalue(), "")
+        self.assertTrue(errors.getvalue().strip())
+        self.assertEqual(list(self.logs.iterdir()), [])
+        self.model.assert_not_called()
+        self.unchanged()
+
+    def test_quality_report_rejects_logs_in_checkout_before_render(self):
+        errors = StringIO()
+        with patch.object(runner, "ROOT", self.root), patch.object(runner, "cycle") as cycle, \
+                patch.dict(os.environ, JSIG_LOG_DIR=str(self.root / "logs")), \
+                patch.object(sys, "argv", ["runner", "--quality-report"]), \
+                patch.object(reporting, "render") as render, redirect_stderr(errors):
+            self.assertNotEqual(runner.main(), 0)
+            render.assert_not_called()
+            cycle.assert_not_called()
+        self.assertIn("outside checkout", errors.getvalue())
+        self.assertFalse((self.root / "logs").exists())
+        self.model.assert_not_called()
+        self.unchanged()
+
     def test_admin_modes_standalone_no_work_or_model(self):
         task = "MRC-NET-003"
         state = self.logs / "quarantine.json"
@@ -293,6 +360,9 @@ class TestCycle(unittest.TestCase):
                     self.assertIn(task, output.getvalue())
             self.assertEqual(json.loads(state.read_text()), {})
             for args in (["--promote-preview", "--preview"], ["--stats", "--dry-run"],
+                         ["--quality-report", "--dry-run"], ["--quality-report", "--review-only"],
+                         ["--quality-report", "--stats"], ["--quality-report", "--promote-preview"],
+                         ["--quality-report", "--release-quarantine", task], ["--quality-rep"],
                          ["--promote"], ["--release", task],
                          ["--list-quarantine", "--release-quarantine", task]):
                 with patch.object(sys, "argv", ["runner", *args]), redirect_stderr(StringIO()), \
@@ -411,6 +481,17 @@ class TestCycle(unittest.TestCase):
 
 
 class TestProcess(unittest.TestCase):
+    def test_prompt_limit_uses_utf8_bytes_before_model_call(self):
+        budget = runner.Budget()
+        exact = "é" * (runner.MAX_PROMPT_BYTES // 2)
+        self.assertEqual(len(exact.encode("utf-8")), 65536)
+        with patch.object(runner, "model", return_value="ok") as invoke:
+            with self.assertRaisesRegex(RuntimeError, "prompt exceeds byte budget"):
+                budget.ask(exact + "a", Path("logs"), Mock())
+            invoke.assert_not_called()
+            self.assertEqual(budget.ask(exact, Path("logs"), Mock()), "ok")
+            invoke.assert_called_once()
+
     def test_model_forwards_execution_hooks_and_limits(self):
         logs, log = Path("logs"), Mock()
         with patch.object(inference, "model", return_value="answer") as invoke:
