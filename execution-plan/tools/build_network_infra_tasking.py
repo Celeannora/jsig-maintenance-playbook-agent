@@ -23,11 +23,8 @@ build_operational_tasking.py -- edit NET_TASKS and regenerate rather than
 hand-editing NETWORK-INFRASTRUCTURE-TASKING.md or an individual
 MRC-NET-*.md file.
 
-Tool naming: unlike mrc-cards/master/ and mrc-cards/ops/, no specific network
-device vendor has been established anywhere in this repository, so tool
-names here stay generic/vendor-agnostic ("network device CLI", "firewall
-management console") per this repo's default design principle, rather
-than inventing a vendor.
+Tool naming: Cisco is the target, but device-specific procedures need
+verified documentation. Generic calendar names avoid assuming a platform.
 
 RACI note: every task uses Responsible = Network Administrator,
 Accountable = ISSM, Consulted = ISSO, Informed = AO/DAO -- the same
@@ -57,8 +54,10 @@ Regenerate with:
 """
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
+import card_registry as registry
 from build_mrc_cards import load_patterns  # noqa: E402
 
 TOOLS_DIR = os.path.dirname(__file__)
@@ -89,25 +88,11 @@ NET_TASKS = [
 
 RACI = {"accountable": "ISSM", "consulted": "ISSO", "informed": "AO/DAO"}
 
-# MRC-NET task numbers that have been hand-upgraded from generic Stub to a
-# grounded Draft (Approach A per the user-approved 2026-12-23 Q19+ decision:
-# ground the card in documentation that exists in this repository, with
-# Cisco-specific gap flags; NO Cisco CLI written from model memory) and
-# therefore must NOT be overwritten by this generator. The generator skips
-# rewriting these files entirely -- their content lives only in the
-# hand-authored .md file itself -- and marks them "Draft (hand-authored,
-# grounded — Approach A)" in the calendar (a double-dagger marker) and in
-# network-infra/INDEX.md instead of a Pattern letter. Mirrors the OPS
-# generator's GUIDE_CARDS mechanism (build_operational_tasking.py). Keep
-# this set in sync with execution-plan/mrc-cards/README.md's Status column
-# (source of truth for the combined Stub/Draft/Guide matrix).
-DRAFT_CARDS = {
-    1,  # MRC-NET-001 -- Core switch/router interface error-rate and utilization review (grounded Draft, Approach A, upgraded 2026-12-24; device-side Cisco counter commands gap-flagged -- no Cisco device documentation exists in reference/external-sources/)
-    2,  # MRC-NET-002 -- Switch configuration backup verification (grounded Draft, Approach A, upgraded 2026-12-24; config-backup family #2-4 -- device-side Cisco config commands gap-flagged, backup mechanism organization-specific and unnamed in-repo)
-}
+# Compatibility view for existing cards. The registry owns authored status.
+DRAFT_CARDS = registry.authored_numbers(registry.load_registry(), "network-infra")
 
 
-def render_calendar():
+def render_calendar(authored=DRAFT_CARDS):
     lines = [
         "# Network Infrastructure Tasking Calendar — Switch/Router/Firewall Health",
         "",
@@ -130,10 +115,9 @@ def render_calendar():
         "intent; HA/failover readiness checks (#8–9) support CP-9/CP-10's intent. Those are informational context, "
         "not formal citations, and are not repeated per-row in the table.",
         "",
-        "**Tool naming:** no specific network device vendor has been established anywhere in this repository, so "
-        "tool names below stay generic/vendor-agnostic (\"network device CLI\", \"firewall management console\") "
-        "rather than inventing a vendor — unlike [`mrc-cards/master/`](mrc-cards/master/) and [`mrc-cards/ops/`](mrc-cards/ops/), "
-        "which name real tools per an explicit documented exception for that specific tool stack.",
+        "**Tool naming:** Cisco is the target for grounded Drafts (Approach A). Calendar tools remain "
+        "generic until platform-specific documentation is available. See the "
+        "[upgrade decision](IMPROVEMENT-PLAN.md) and the gap flags in each Draft.",
         "",
         "**RACI:** every task below uses Responsible = Network Administrator, Accountable = ISSM, Consulted = ISSO, "
         "Informed = AO/DAO — the same [`ROLE-CROSSWALK.md`](ROLE-CROSSWALK.md) mapping reused for every "
@@ -145,10 +129,10 @@ def render_calendar():
         "|---|---|---|---|---|---|---|---|",
     ]
     for num, freq, task, system, role, pattern, tool in NET_TASKS:
-        marker = " \u2021" if num in DRAFT_CARDS else ""
+        marker = " \u2021" if num in authored else ""
         lines.append(f"| {num} | {freq} | {task}{marker} | {system} | {role} | {RACI['accountable']} | {RACI['consulted']} | {RACI['informed']} |")
     lines.append("")
-    if DRAFT_CARDS:
+    if authored:
         lines.append("\u2021 Upgraded to grounded Draft status (hand-authored first-pass, sourced rough draft -- "
                      "Approach A: grounded in documentation that exists in this repository, with Cisco-specific "
                      "gap flags, no Cisco CLI written from model memory) per the user-approved 2026-12-23 Q19+ "
@@ -247,18 +231,10 @@ def render_card(num, freq, task, system, role, pattern, tool, patterns):
     return "\n".join(lines)
 
 
-def main():
+def outputs(records):
     patterns = load_patterns()
-
-    with open(CALENDAR_OUT, "w", encoding="utf-8") as f:
-        f.write(render_calendar())
-
-    os.makedirs(CARDS_OUT_DIR, exist_ok=True)
-    draft_filenames = {f"MRC-NET-{n:03d}.md" for n in DRAFT_CARDS}
-    for old in os.listdir(CARDS_OUT_DIR):
-        if old.startswith("MRC-NET-") and old.endswith(".md") and old not in draft_filenames:
-            os.remove(os.path.join(CARDS_OUT_DIR, old))
-
+    authored = registry.authored_numbers(records, "network-infra")
+    result = {Path(CALENDAR_OUT): render_calendar(authored)}
     idx_lines = [
         "# Maintenance Requirement Cards (Network Infrastructure) — Master Index",
         "",
@@ -273,19 +249,20 @@ def main():
     ]
     for num, freq, task, system, role, pattern, tool in NET_TASKS:
         fname = f"MRC-NET-{num:03d}.md"
-        if num in DRAFT_CARDS:
+        if num in authored:
             # Hand-authored grounded-Draft content -- do not touch the file, just index it.
             idx_lines.append(f"| [MRC-NET-{num:03d}]({fname}) | {task} | {system} | {freq} | Draft (hand-authored, grounded — Approach A) |")
             continue
-        with open(os.path.join(CARDS_OUT_DIR, fname), "w", encoding="utf-8") as f:
-            f.write(render_card(num, freq, task, system, role, pattern, tool, patterns))
+        result[Path(CARDS_OUT_DIR) / fname] = render_card(num, freq, task, system, role, pattern, tool, patterns)
         idx_lines.append(f"| [MRC-NET-{num:03d}]({fname}) | {task} | {system} | {freq} | Pattern {pattern} |")
     idx_lines.append("")
 
-    with open(os.path.join(CARDS_OUT_DIR, "INDEX.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(idx_lines))
+    result[Path(CARDS_OUT_DIR) / "INDEX.md"] = "\n".join(idx_lines)
+    return result
 
-    print(f"Wrote NETWORK-INFRASTRUCTURE-TASKING.md ({len(NET_TASKS)} tasks) and {len(NET_TASKS)} MRC-NET cards to {CARDS_OUT_DIR}")
+
+def main():
+    registry.generate(outputs)
 
 
 if __name__ == "__main__":

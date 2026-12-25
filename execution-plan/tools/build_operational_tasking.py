@@ -48,8 +48,10 @@ Regenerate with:
 """
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
+import card_registry as registry
 from build_mrc_cards import load_patterns  # noqa: E402
 
 TOOLS_DIR = os.path.dirname(__file__)
@@ -162,107 +164,11 @@ OPS_TASKS = [
 
 RACI = {"accountable": "ISSM", "consulted": "ISSO", "informed": "AO/DAO"}
 
-# MRC-OPS task numbers that have been hand-upgraded from generic Stub to a
-# tool-specific Guide (per AGENTS.md rule 8) and therefore must NOT be
-# overwritten by this generator. The generator skips rewriting these files
-# entirely -- their content lives only in the hand-authored .md file itself
-# -- and marks them "Guide (hand-authored)" in OPERATIONAL-TASKING.md and
-# mrc-cards/ops/INDEX.md instead of a Pattern letter. Keep this set in sync
-# with execution-plan/mrc-cards/README.md's Status column (source of truth
-# for the combined 160-card matrix is build_mrc_status_readme.py's
-# GUIDE_STATUS_OVERRIDES in /home/user/workspace, not this set -- update
-# both when a card is upgraded).
-GUIDE_CARDS = {
-    1,  # MRC-OPS-001 -- AD replication health check (repadmin /replsummary, /showrepl)
-    2,  # MRC-OPS-002 -- DCDIAG full domain controller health check
-    3,  # MRC-OPS-003 -- DNS zone health and scavenging review
-    4,  # MRC-OPS-004 -- SYSVOL/DFSR replication health check
-    5,  # MRC-OPS-005 -- FSMO role holder verification
-    6,  # MRC-OPS-006 -- Domain/forest trust health check
-    7,  # MRC-OPS-007 -- Domain controller System State backup verification
-    8,  # MRC-OPS-008 -- Stale computer/user Active Directory object cleanup
-    9,  # MRC-OPS-009 -- Domain controller disk space and event log health check
-    10,  # MRC-OPS-010 -- Netlogon/KDC/DNS Server service health check
-    11,  # MRC-OPS-011 -- Group Policy Object replication and health check
-    12,  # MRC-OPS-012 -- Active Directory database (ntds.dit) size/health review
-    13,  # MRC-OPS-013 -- Mailbox database health and whitespace review
-    14,  # MRC-OPS-014 -- Database Availability Group (DAG) health and failover readiness check
-    15,  # MRC-OPS-015 -- Mail queue / transport health check (stuck-queue check)
-    16,  # MRC-OPS-016 -- Exchange/OWA/SMTP certificate expiration monitoring
-    17,  # MRC-OPS-017 -- Exchange transaction log truncation and disk space check
-    18,  # MRC-OPS-018 -- Client access (OWA/ActiveSync) availability check
-    19,  # MRC-OPS-019 -- Exchange connector and transport rule health review
-    20,  # MRC-OPS-020 -- Message tracking log review (mail-flow troubleshooting)
-    21,  # MRC-OPS-021 -- Exchange application-aware backup verification
-    22,  # MRC-OPS-022 -- Trellix/McAfee ePO agent heartbeat and endpoint coverage check (Guide, no script -- GUI/console-only task)
-    23,  # MRC-OPS-023 -- Splunk forwarder health, index health, and license usage check
-    24,  # MRC-OPS-024 -- Nessus scanner engine and plugin feed health check
-    25,  # MRC-OPS-025 -- AD CS Certificate Authority health and enterprise certificate-expiration monitoring
-    26,  # MRC-OPS-026 -- Scheduled task/job success monitoring
-    27,  # MRC-OPS-027 -- Service account password expiration tracking
-    28,  # MRC-OPS-028 -- Hardware/RAID/disk health and out-of-band management check (Guide, no script -- vendor-specific GUI/console-only task)
-    29,  # MRC-OPS-029 -- Functional patching beyond security patches (feature/driver updates)
-    30,  # MRC-OPS-030 -- Windows Server / Exchange licensing and CAL compliance review (Guide, no script -- compliance/administrative review, not a technical health check)
-    31,  # MRC-OPS-031 -- File/print server share health and disk capacity check
-    32,  # MRC-OPS-032 -- DHCP scope utilization and lease health check
-    33,  # MRC-OPS-033 -- Server uptime and patch-reboot compliance tracking
-    34,  # MRC-OPS-034 -- Core Windows service health check across servers
-    # Wave-2 (built 2026-12-20): all hand-authored at Guide quality per AGENTS.md rule 8.
-    35,  # MRC-OPS-035 -- Enterprise backup job success and catalog/retention verification
-    36,  # MRC-OPS-036 -- WSUS / update-infrastructure health check
-    37,  # MRC-OPS-037 -- Trellix ePO fleet-wide DAT/OTP currency review (Guide, no script -- ePO console/report task, precedent OPS-022)
-    38,  # MRC-OPS-038 -- Splunk detection efficacy review
-    39,  # MRC-OPS-039 -- Nessus credentialed-scan success-rate review
-    40,  # MRC-OPS-040 -- BitLocker / encryption-at-rest fleet sweep
-    41,  # MRC-OPS-041 -- Host firewall profile enforcement sweep
-    42,  # MRC-OPS-042 -- AppLocker policy health and exception review
-    43,  # MRC-OPS-043 -- NPS/RADIUS network-access health check
-    44,  # MRC-OPS-044 -- Audit-policy and audit-generation verification sweep
-    45,  # MRC-OPS-045 -- Enterprise certificate inventory and expiry discovery
-    46,  # MRC-OPS-046 -- VSS writer and backup-prerequisite stability sweep
-    47,  # MRC-OPS-047 -- Server DNS client configuration audit
-    48,  # MRC-OPS-048 -- Local administrator group membership and hidden-account sweep
-    49,  # MRC-OPS-049 -- Scheduled-task and autostart persistence audit
-    50,  # MRC-OPS-050 -- SMB/RDP host-hardening configuration sweep
-    51,  # MRC-OPS-051 -- Windows role/feature inventory drift review
-    52,  # MRC-OPS-052 -- Antivirus exclusion audit (partial script -- ePO side manual)
-    53,  # MRC-OPS-053 -- Silent log-source detection (Splunk side)
-    54,  # MRC-OPS-054 -- Exchange update (HU/CU) compliance and post-update health check
-    55,  # MRC-OPS-055 -- AD Sites and Services / subnet definition review (partial script)
-    56,  # MRC-OPS-056 -- SYSVOL script-folder content audit
-    # Wave-3 (approved 2026-12-20): all hand-authored at Guide quality per AGENTS.md rule 8.
-    57,  # MRC-OPS-057 -- Dormant-account detection sweep
-    58,  # MRC-OPS-058 -- Domain privileged-group membership sweep
-    59,  # MRC-OPS-059 -- Built-in/administrator account hygiene check
-    60,  # MRC-OPS-060 -- Joiner/mover/leaver SLA audit (partial script -- HR-feed reconciliation is manual)
-    61,  # MRC-OPS-061 -- Local security-policy baseline comparison
-    62,  # MRC-OPS-062 -- Credential-protection state sweep (Credential Guard/VBS/LSASS PPL)
-    63,  # MRC-OPS-063 -- PowerShell/WinRM logging and security configuration check
-    64,  # MRC-OPS-064 -- LAPS deployment/state review (source-weak -- no LAPS source in repo; ODP-flagged)
-    65,  # MRC-OPS-065 -- Time-synchronization health check (PDCe + members)
-    66,  # MRC-OPS-066 -- Fleet disk-capacity trend/projection review
-    67,  # MRC-OPS-067 -- Storage path/multipath (MPIO) health check (partial script -- vendor SAN tools manual)
-    68,  # MRC-OPS-068 -- Virtualization guest hygiene check (partial script -- Hyper-V module; vendor checks manual)
-    69,  # MRC-OPS-069 -- Performance baseline/trend review (PerfMon)
-    70,  # MRC-OPS-070 -- Server inventory reconciliation sweep
-    71,  # MRC-OPS-071 -- Decommission completeness audit (partial script -- AD/DNS residue checkable; rest manual)
-    72,  # MRC-OPS-072 -- Host BIOS/driver/firmware currency review (partial script -- WMI enumeration; OEM advisories manual)
-    73,  # MRC-OPS-073 -- Print-spooler hardening and hygiene check
-    74,  # MRC-OPS-074 -- Shadow-copy/Previous-Versions state check on file shares
-    75,  # MRC-OPS-075 -- File-server DFSR replication health check
-    76,  # MRC-OPS-076 -- DNS zone-transfer and notification security review (partial script -- transfer-tab settings need console review)
-    77,  # MRC-OPS-077 -- DNS conditional-forwarder/trust-point/root-hints audit
-    78,  # MRC-OPS-078 -- Immutable/offsite backup-copy verification (Guide, no script -- product-specific backup-console verification; NetBackup/Veeam paths documented manually per rule 8, same precedent as MRC-OPS-022)
-    79,  # MRC-OPS-079 -- Recovery-media currency check (Guide, no script -- inherently manual media task)
-    80,  # MRC-OPS-080 -- DR/restore-drill evidence review (Guide, no script -- judgment/manual drill task)
-    81,  # MRC-OPS-081 -- Log-forwarding pipeline health check (partial script -- WEF side; UF side via OPS-023-style checks)
-    82,  # MRC-OPS-082 -- Sysmon/EDR sensor state sweep (partial script -- Sysmon side; ePO console manual)
-    83,  # MRC-OPS-083 -- Unexpected-reboot/crash-dump trend review
-    84,  # MRC-OPS-084 -- ActiveSync/mobile-device policy compliance review (partial script -- EMS side; console review manual)
-}
+# Compatibility view for existing cards. The registry owns authored status.
+GUIDE_CARDS = registry.authored_numbers(registry.load_registry(), "ops")
 
 
-def render_calendar():
+def render_calendar(authored=GUIDE_CARDS):
     lines = [
         "# Operational Tasking Calendar — Non-JSIG Functional/Health Maintenance",
         "",
@@ -311,10 +217,10 @@ def render_calendar():
         "|---|---|---|---|---|---|---|---|",
     ]
     for num, freq, task, system, role, pattern, tool in OPS_TASKS:
-        marker = " \u2020" if num in GUIDE_CARDS else ""
+        marker = " \u2020" if num in authored else ""
         lines.append(f"| {num} | {freq} | {task}{marker} | {system} | {role} | {RACI['accountable']} | {RACI['consulted']} | {RACI['informed']} |")
     lines.append("")
-    if GUIDE_CARDS:
+    if authored:
         lines.append("\u2020 Upgraded to Guide status (exact, tool-specific steps) per "
                      "[`AGENTS.md`](../AGENTS.md) rule 8 -- see [`mrc-cards/README.md`](mrc-cards/README.md) for the "
                      "full Stub/Guide tracking matrix.")
@@ -408,18 +314,10 @@ def render_card(num, freq, task, system, role, pattern, tool, patterns):
     return "\n".join(lines)
 
 
-def main():
+def outputs(records):
     patterns = load_patterns()
-
-    with open(CALENDAR_OUT, "w", encoding="utf-8") as f:
-        f.write(render_calendar())
-
-    os.makedirs(CARDS_OUT_DIR, exist_ok=True)
-    guide_filenames = {f"MRC-OPS-{n:03d}.md" for n in GUIDE_CARDS}
-    for old in os.listdir(CARDS_OUT_DIR):
-        if old.startswith("MRC-OPS-") and old.endswith(".md") and old not in guide_filenames:
-            os.remove(os.path.join(CARDS_OUT_DIR, old))
-
+    authored = registry.authored_numbers(records, "ops")
+    result = {Path(CALENDAR_OUT): render_calendar(authored)}
     idx_lines = [
         "# Maintenance Requirement Cards (Operational) — Master Index",
         "",
@@ -434,19 +332,20 @@ def main():
     ]
     for num, freq, task, system, role, pattern, tool in OPS_TASKS:
         fname = f"MRC-OPS-{num:03d}.md"
-        if num in GUIDE_CARDS:
+        if num in authored:
             # Hand-authored Guide content -- do not touch the file, just index it.
             idx_lines.append(f"| [MRC-OPS-{num:03d}]({fname}) | {task} | {system} | {freq} | Guide (hand-authored) |")
             continue
-        with open(os.path.join(CARDS_OUT_DIR, fname), "w", encoding="utf-8") as f:
-            f.write(render_card(num, freq, task, system, role, pattern, tool, patterns))
+        result[Path(CARDS_OUT_DIR) / fname] = render_card(num, freq, task, system, role, pattern, tool, patterns)
         idx_lines.append(f"| [MRC-OPS-{num:03d}]({fname}) | {task} | {system} | {freq} | Pattern {pattern} |")
     idx_lines.append("")
 
-    with open(os.path.join(CARDS_OUT_DIR, "INDEX.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(idx_lines))
+    result[Path(CARDS_OUT_DIR) / "INDEX.md"] = "\n".join(idx_lines)
+    return result
 
-    print(f"Wrote OPERATIONAL-TASKING.md ({len(OPS_TASKS)} tasks) and {len(OPS_TASKS)} MRC-OPS cards to {CARDS_OUT_DIR}")
+
+def main():
+    registry.generate(outputs)
 
 
 if __name__ == "__main__":

@@ -3,16 +3,9 @@
 build_mrc_cards.py
 
 Generates one Maintenance Requirement Card (MRC) -- a self-contained,
-Navy-PMS-style actionable task card -- per Master Calendar task (110 total)
-in execution-plan/mrc-cards/master/MRC-<###>.md, plus an INDEX.md. That
-INDEX.md also cross-links the mrc-cards/ops/ (34 cards, from
-build_operational_tasking.py) and mrc-cards/network-infra/ (16 cards, from
-build_network_infra_tasking.py) tables below its own 110-row table, so it
-serves as a single combined 160-card index across all three families --
-each family still keeps its own authoritative INDEX.md as well.
-
-Each card is GENERATED, not hand-authored, from the same sources of truth
-as everything else in execution-plan/:
+Navy-PMS-style actionable task card -- per Master Calendar task. Authored
+cards are indexed but never written. The combined index links all three
+families. Generated stubs use the following sources:
   - MAINTENANCE-PLAN.md Sec 4 (task, family, frequency, Control ID(s), RACI)
     via build_raci_matrix.py's parse_calendar()/map_row()
   - data/control_title_index.json (real verbatim JSIG control titles)
@@ -22,10 +15,8 @@ as everything else in execution-plan/:
   - execution-plan/runbooks/<Role>.md's own "## 5. Execution Procedures"
     sections, where a task already has an authored Pattern-ID assignment
     (preferred -- reviewed/authored data) or a Custom procedure. Tasks not
-    covered by any runbook fall back to a keyword heuristic
-    (documented in PATTERN_KEYWORD_RULES below), the same way
-    FAMILY_RACI_DEFAULTS in build_raci_matrix.py documents its own
-    judgment calls.
+    covered by any runbook require explicit heuristic_pattern metadata
+    in card_registry.json. Legacy heuristic assignments are not approvals.
 
 ENVIRONMENT-SPECIFIC TOOL NAMES: unlike the rest of execution-plan/ (which
 is deliberately vendor-agnostic per its Design Principles), these MRC cards
@@ -44,8 +35,10 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
+import card_registry as registry
 from build_raci_matrix import map_row, parse_calendar  # noqa: E402
 
 TOOLS_DIR = os.path.dirname(__file__)
@@ -107,30 +100,6 @@ def primary_tools(task_text, family):
         if re.search(pattern, lowered):
             return tool
     return FAMILY_TOOL_DEFAULTS.get(family, DEFAULT_TOOL)
-
-
-# ---------------------------------------------------------------------------
-# Pattern keyword fallback (for the rare task not covered by any runbook's
-# "## 5. Execution Procedures" section)
-# ---------------------------------------------------------------------------
-PATTERN_KEYWORD_RULES = [
-    (r"scan|monitor|dashboard|malware", "A"),
-    (r"review|reassess|verify.*list|compliance", "B"),
-    (r"update|patch|signature|rotat", "C"),
-    (r"test|exercise|drill", "D"),
-    (r"review/update|revise|policy|plan\b", "E"),
-    (r"training|awareness", "F"),
-    (r"retention|dispos|purge|destroy", "G"),
-    (r"authoriz|decision|board|approve", "H"),
-]
-
-
-def pattern_keyword_fallback(task_text):
-    lowered = task_text.lower()
-    for pattern, letter in PATTERN_KEYWORD_RULES:
-        if re.search(pattern, lowered):
-            return letter
-    return "B"  # safest generic default: manual review
 
 
 # ---------------------------------------------------------------------------
@@ -223,7 +192,8 @@ def render_card(row, mapped, pattern_letter, pattern_note, is_custom, pattern_so
     control_lines = []
     for c in titles:
         if c["title"]:
-            control_lines.append(f"- **{c['id']}** — {c['title']} ([source]({os.path.relpath(os.path.join(REPO_ROOT, c['source']), OUT_DIR)}))")
+            source = Path(os.path.relpath(os.path.join(REPO_ROOT, c["source"]), OUT_DIR)).as_posix()
+            control_lines.append(f"- **{c['id']}** — {c['title']} ([source]({source}))")
         else:
             control_lines.append(f"- **{c['id']}** — title not resolved (see [CONTROL-LANGUAGE-CROSSWALK.md](../../CONTROL-LANGUAGE-CROSSWALK.md))")
     if not control_lines:
@@ -356,40 +326,19 @@ def _family_index_section(title, calendar_name, tasks, prefix, family_dir, gener
     return lines
 
 
-# Cards hand-authored to a first-pass, sourced Draft level (see AGENTS.md
-# rule 8 and mrc-cards/README.md's status matrix). Populated incrementally
-# as the rough-draft authoring pass proceeds; skipped by the generator so
-# regeneration never clobbers hand-authored Section 5 content. Keep in sync
-# with DRAFT_STATUS_OVERRIDES / GUIDE_STATUS_OVERRIDES in
-# /home/user/workspace/build_mrc_status_readme.py.
-DRAFT_CARDS = {
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-    11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-    31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-    41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
-    51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
-    61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
-    71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
-    81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
-    91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
-    101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
-}
+# Compatibility view for existing cards. The registry owns authored status.
+DRAFT_CARDS = registry.authored_numbers(registry.load_registry(), "master")
 
 
-def main():
+def outputs(records):
+    authored = registry.authored_numbers(records, "master")
+    result = {}
     rows = parse_calendar()
     title_index = load_title_index()
     patterns = load_patterns()
     assigned = extract_pattern_assignments()
     ops_tasks, ops_dir, net_tasks, net_dir = _other_family_task_lists()
     combined_total = len(rows) + len(ops_tasks) + len(net_tasks)
-
-    os.makedirs(OUT_DIR, exist_ok=True)
-    draft_filenames = {f"MRC-{n:03d}.md" for n in DRAFT_CARDS}
-    for old in os.listdir(OUT_DIR):
-        if old.startswith("MRC-") and old.endswith(".md") and old not in draft_filenames:
-            os.remove(os.path.join(OUT_DIR, old))
 
     from_runbook = 0
     heuristic = 0
@@ -407,14 +356,14 @@ def main():
             pattern_source = info["source"]
             from_runbook += 1
         else:
-            pattern_letter = pattern_keyword_fallback(row["task"])
+            pattern_letter = records[f"MRC-{num_int:03d}"]["heuristic_pattern"]
             pattern_note = None
             is_custom = False
             pattern_source = None
             heuristic += 1
 
         fname = f"MRC-{num_int:03d}.md"
-        if num_int in DRAFT_CARDS:
+        if num_int in authored:
             # Hand-authored Draft content -- do not touch the file, just index it.
             pattern_display = "Draft (hand-authored)"
         else:
@@ -422,8 +371,7 @@ def main():
                 row, mapped, pattern_letter, pattern_note, is_custom, pattern_source,
                 title_index, patterns, num_int,
             )
-            with open(os.path.join(OUT_DIR, fname), "w", encoding="utf-8") as f:
-                f.write(card_text)
+            result[Path(OUT_DIR) / fname] = card_text
             pattern_display = "Custom" if is_custom else (f"Pattern {pattern_letter}" if pattern_letter else "unresolved")
 
         index_rows.append((num_int, row["task"], row["family"], row["freq"], pattern_display,
@@ -442,8 +390,8 @@ def main():
         f"-- see [`mrc-cards/README.md`](../README.md) for the Stub/Draft/Guide tracking matrix.",
         "",
         f"Pattern assignment source: **{from_runbook}** tasks resolved from an existing runbook's authored "
-        f"Execution Procedures section; **{heuristic}** tasks had no runbook entry and fall back to a keyword "
-        f"heuristic (`PATTERN_KEYWORD_RULES` in the script) -- review those before relying on them operationally.",
+        f"Execution Procedures section; **{heuristic}** tasks retain pinned keyword "
+        f"heuristic assignments (`heuristic_pattern` in `card_registry.json`) -- review before operational use.",
         "",
         f"This file also indexes the Operational Tasking ({len(ops_tasks)} cards) and Network Infrastructure "
         f"Tasking ({len(net_tasks)} cards) families below, for a combined **{combined_total}**-card index across "
@@ -469,14 +417,12 @@ def main():
         "`NETWORK-INFRASTRUCTURE-TASKING.md` + `runbooks/_EXECUTION-PATTERNS.md`.",
     ))
 
-    with open(os.path.join(OUT_DIR, "INDEX.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(idx_lines))
+    result[Path(OUT_DIR) / "INDEX.md"] = "\n".join(idx_lines)
+    return result
 
-    print(f"Wrote {len(rows)} MRC cards to {OUT_DIR}")
-    print(f"  from runbook-authored assignment: {from_runbook}")
-    print(f"  from keyword heuristic fallback:  {heuristic}")
-    print(f"  INDEX.md also links {len(ops_tasks)} ops + {len(net_tasks)} network-infra cards "
-          f"({combined_total} total)")
+
+def main():
+    registry.generate(outputs)
 
 
 if __name__ == "__main__":
