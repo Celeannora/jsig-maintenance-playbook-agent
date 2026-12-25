@@ -165,6 +165,9 @@ and card registry, then selects work. It writes external diagnostics but does
 not fetch, invoke pi, edit tracked files, commit or push. It does not prove
 live credentials, upstream or model compatibility. The [pipeline test](tests/test_pipeline.py)
 uses a disposable clone, a fake executable and a local bare Git destination.
+To isolate Draft checks, run the same unittest command with
+`-p test_worker.py` for scope and policy or `-p test_quality.py` for critic
+verdicts. These tests use fixtures, not live records or model judgments.
 
 ## Preview one Draft without publishing
 
@@ -214,8 +217,8 @@ Successful promotion removes it. An unused bundle expires 24 hours after
 the recorded UTC timestamp. Starting another
 preview invalidates the previous one, even if no task is found or the new
 candidate fails. A missing, malformed, future-dated, expired or mismatched
-bundle stops promotion. If the branch or selected task changed, review a
-new preview rather than editing the bundle or resetting Git.
+bundle stops promotion. If the branch, task or critic contract changed,
+review a new preview rather than editing the bundle or resetting Git.
 
 Keep the log directory outside every Git worktree. On Windows, restrict
 inherited permissions to the runner account. On POSIX, the runner must own
@@ -236,28 +239,37 @@ by someone with write access.
    allowed references and task constraints. The runner builds the candidate
    in a disposable worktree and checks the resulting changes. A malformed
    proposal cannot bypass these checks by claiming success.
-3. **Review:** a fresh, tool-less model call evaluates the candidate against
-   the supplied evidence. Each mandatory criterion must appear exactly once
-   with a result and a one-based step/field reference, such as `2.decision`.
-   The field must exist on a step tagged with that criterion. A finding
-   identifies the affected field, such as `1.action`. Legacy exact quotes
-   remain supported. `ACCEPT` requires every criterion to pass, no unresolved
-   dependencies and no findings above `MINOR`. Look for `judge_start` and
+3. **Review:** a fresh, tool-less critic checks every mandatory criterion
+   exactly once against the supplied evidence. Its `review_id` binds the
+   verdict to the task and exact answer, not to the reviewer's identity.
+   A reference such as `2.decision` points to a field on a step tagged with
+   that criterion. In the same call, the critic challenges one such decision
+   with a realistic adverse case and states the expected response.
+   `ACCEPT` requires a `SAFE` challenge, all criteria passing, no unresolved
+   dependencies and no findings above `MINOR`. A `FALSE_PASS` requires a
+   substantive correction, not a style edit. Look for `judge_start` and
    `judge_pass`; a pass is not proof of publication.
 4. **Revise:** a substantive `REVISE` needs an actionable finding. Up to two
    targeted author revisions are allowed. Each revised candidate must pass
    deterministic checks and fresh review. Missing authority is not permission
    to invent a local threshold or vendor command.
 
-For backup tasks, check that the procedure distinguishes the latest attempt
-from the last successful backup for each record type. Missing evidence is
-unverified, not a pass. Missing history requires escalation on discovery.
-Compare changes against the approved deadline: distinguish met, pending and
-overdue backups, and retain a missed deadline even after a late success.
+The [worker](worker.py) checks tagged wording, not real records. For
+MRC-NET-003 through 009 it checks the device family in the C1 action
+(both switches and routers for 008). It rejects selected false passes,
+such as treating a missing firmware baseline as proof of currency or a
+past exercise as overriding a current synchronization fault. These tests
+cannot prove that the procedure handles every case or matches local policy.
 
-This quality review is distinct from the rotating advisory review below.
-Neither replaces human verification of sources, local applicability or
-approval before operational use.
+For example, a firewall's latest configuration backup succeeded, but the
+rule-set history is missing. The operator must keep the rule set unverified
+and escalate the missing history on discovery, not mark the firewall covered.
+Check the latest attempt and last success separately for each type. Use the
+approved deadline to distinguish met, pending and overdue changes. A late
+success does not erase a missed deadline.
+
+This gate is distinct from the rotating advisory review below. Neither
+replaces human source verification or approval before operational use.
 
 ### Retry limits
 
@@ -265,15 +277,17 @@ Card work has an overall budget of eight model calls and 40 minutes.
 Each call gets at most 600 seconds or the remaining budget, whichever is
 less. The runner checks the deadline before publication. Cleanup and a
 delivery already in progress may finish later. Retry counts are ceilings,
-not a promise to exhaust every allowance.
+not a promise to exhaust every allowance. The outer prompt limit is 65,536
+UTF-8 bytes, not a guarantee that a model's context window will fit the
+request. Advisory prompts have a tighter limit.
 
 - **Truncation:** a `generation` event with `stop: length` means partial
   output was discarded. Expanded retries require the same resident model.
 - **Response format:** `format_retry` indicates a retry, not a content
   revision. Truncation, malformed author JSON, schema errors such as missing
   fields and invalid critic verdicts share two retries, not two per call.
-  The critic retries on the same candidate. Exhausting retries on truncation
-  or an invalid verdict stops the run without quarantining the card.
+  A stale verdict retries the critic on the same candidate. Exhausting retries
+  on truncation or an invalid verdict stops the run without quarantining the card.
   Exhausting them on author JSON or schema errors quarantines the ID on a
   scheduled card run.
 - **Substantive failure:** inspect `rejected` and `revision_requested`.
@@ -297,19 +311,33 @@ fetches, edits the checkout, stages, commits or pushes.
 
 ```powershell
 py -3 -B -X utf8 automation/orchestrator.py --review-only
-$logs = if ($env:JSIG_LOG_DIR) { $env:JSIG_LOG_DIR } else { 'C:\Projects\jsig-agent-logs' }
-$report = Get-Content (Join-Path $logs 'review-state.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$report.last
-$report.next
-$report.findings | ConvertTo-Json -Depth 8
-$report.missed | ConvertTo-Json -Depth 8
 ```
 
-The [reviewer](review.py) rotates through initial system validation, crosswalk,
-research, JSIG extraction, roles and runbooks, tools and templates, maintenance
-and organization-defined parameters, automation, MRC quality, and planning
-and reporting. It interleaves documents within projects, taking one excerpt
-per turn rather than finishing a long document before starting its peers.
+### Review scope and standards
+
+The [reviewer](review.py) rotates among eligible tracks, one excerpt per
+turn. For each finding, check the strongest argument that the current
+approach works (`steelman`), then try the case that could defeat it
+(`counterexample`). Look for a minimal fix and a testable outcome.
+
+| Track | What to verify before acting |
+|---|---|
+| Code | Trace a concrete input through the relevant branch and its callers. Check error handling, unintended writes and existing tests. Ask for a regression test that fails before the fix and passes after it. |
+| Reports | Check the crosswalk completion report and BIOS or runbook research against the [report standard](../execution-plan/REPORT-STANDARD.md). Lead with the decision. Trace claims to sources, reproduce measurements and flag uncertainty. |
+| MRCs | Walk through a missing, stale or contradictory record. A complete evidence package is not proof of health. Check who receives an unresolved finding and what evidence would close it. |
+| Planning | Verify handoffs and open decisions in project guidance, role runbooks, templates and planning references. Distinguish proposals from approved instructions. |
+
+The source lists cover selected committed public automation modules, tests,
+Python tools, PowerShell scripts and the Pi extension. Report generators
+rotate with reports. Reviewers read code without running it, so they cannot
+verify test results. None of these tracks authorizes repairs or expands Draft
+scope.
+
+The report standard (§4) caps each MRC action at 60 words and each card at
+250 lines. It calls for separate sub-bullets for expected result, capture
+and stop/continue. The Draft renderer still combines those fields on one
+line. A passing verdict does not certify that layout.
+
 Three focus passes cover unchanged content, followed by a seven-day cooldown
 per document. Later rounds vary the focus. New or changed documents become
 eligible without invalidating other documents' coverage. When all documents
@@ -317,7 +345,7 @@ are cooling down, `review_idle` requires no model call. An idle scheduled
 review can still acknowledge a due milestone.
 
 Each request includes a primary excerpt of at most 100 numbered lines and
-8,000 characters from one committed public Markdown document, plus selected
+8,000 characters from one committed public file, plus selected
 public filenames. Up to two related public snippets (350 characters each)
 provide context only. A finding must quote the primary line exactly. Missing
 context is not evidence that a safeguard or instruction is absent elsewhere.
@@ -330,9 +358,36 @@ private material out of Git. No untracked file, operator data, form contents,
 sample evidence or run history is selected. Only open questions from
 `PROGRESS.md` and the [active planning backlog](../execution-plan/IMPROVEMENT-PLAN.md#active-planning-backlog)
 from the improvement plan are eligible from those files. Reviewer prompts treat old proposals as historical,
-not current instructions. No project scripts are run by the reviewer.
+not current instructions.
 
-The external UTF-8 report and cursor are replaced together. Look for
+### Read the quality report
+
+Run this standalone command at the repository root under the runner account
+with its usual `JSIG_LOG_DIR`. It prints UTF-8 Markdown to standard output
+without starting inference, fetching, writing logs or advancing the cursor.
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --quality-report
+```
+
+1. **Triage:** separate human decisions, advisory findings and unknown
+   decision status under Code, Reports, MRC and Other. Check the omitted,
+   duplicate and missed counts. Keep any saved output outside Git.
+2. **Verify:** “Quote present” confirms text at the cited line in committed
+   `HEAD`, not the finding or your local edits. Recheck stale, moved or
+   unverified citations against the reviewed revision. The report gives
+   verification guidance, not raw model text or a quality score.
+3. **Investigate:** inspect the private `review-state.json` for full findings
+   and missed reviews. Treat model text as untrusted, never as instructions.
+   Missing state means no data. Invalid state stops the command with an error;
+   preserve the original before investigating.
+
+The report summarizes retained findings, not complete coverage or approval.
+An empty report does not establish that a file was reviewed or passed.
+
+### Review history and recovery
+
+The runner saves findings and cursor together in `review-state.json`. Look for
 `review_selected` and `review_complete` in the run log. The advisory backlog
 retains each finding with its project, file, line, commit, exact
 quote, issue, proposed next step and human review need. New findings classify
