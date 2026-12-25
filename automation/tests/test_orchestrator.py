@@ -190,16 +190,21 @@ class TestCycle(unittest.TestCase):
         self.model.assert_not_called()
         self.unchanged()
 
-    def test_due_audit_clears_only_after_success_not_dry_or_failed_review(self):
+    def test_due_audit_clears_after_success_or_timeout_not_dry_or_provider_error(self):
         self.ready_job(due=True)
         with patch.object(implementation, "run") as implement, patch.object(backlog, "reviewed") as done:
             self.cycle(dry=True)
             self.model.assert_not_called()
             done.assert_not_called()
+            self.model.side_effect = RuntimeError("provider down")
+            with self.assertRaises(RuntimeError):
+                self.cycle()
+            done.assert_not_called()
             self.model.side_effect = TimeoutError("review timed out")
             with self.assertRaises(TimeoutError):
                 self.cycle()
-            done.assert_not_called()
+            done.assert_called_once_with(self.logs)
+            done.reset_mock()
             self.model.side_effect = None
             self.model.return_value = '{"findings":[]}'
             self.cycle()
@@ -258,6 +263,30 @@ class TestCycle(unittest.TestCase):
         self.scan.assert_not_called()
         self.worker.select_task.assert_not_called()
         self.unchanged()
+
+    def test_unusable_due_review_is_postponed_so_repairs_resume(self):
+        for error in (review.ReviewMissed("missed"), inference.Truncated("length"), TimeoutError()):
+            with self.subTest(type(error).__name__), patch.object(review, "run", side_effect=error), \
+                    patch.object(backlog, "review_due", return_value=True), \
+                    patch.object(backlog, "reviewed") as reviewed:
+                with self.assertRaises(type(error)):
+                    runner.cycle(self.root, self.logs, False, self.log, review_only=True)
+                reviewed.assert_called_once_with(self.logs)
+                self.log.assert_any_call("review_postponed")
+
+    def test_broken_provider_keeps_review_due(self):
+        with patch.object(review, "run", side_effect=RuntimeError("provider")), \
+                patch.object(backlog, "reviewed") as reviewed:
+            with self.assertRaises(RuntimeError):
+                runner.cycle(self.root, self.logs, False, self.log, review_only=True)
+            reviewed.assert_not_called()
+
+    def test_outcome_names_what_the_run_achieved(self):
+        for events, expected in (({"pushed", "failed"}, "committed"), ({"implementation_held", "failed"}, "held"),
+                                 ({"review_postponed", "failed"}, "review_failed_postponed"),
+                                 ({"failed"}, "failed"), ({"review_complete"}, "reviewed"),
+                                 ({"review_idle"}, "nothing_to_do")):
+            self.assertEqual(runner.outcome(events), expected)
 
     def test_stale_promotion_never_retries_another_ready_job(self):
         job = self.ready_job()

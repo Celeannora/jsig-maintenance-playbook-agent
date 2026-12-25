@@ -177,6 +177,14 @@ class ReviewTests(unittest.TestCase):
             second = self.model.call_args.args[0]
         self.assertEqual(payload(first)["primary"]["1"] + payload(second)["primary"]["1"], body)
 
+    def test_one_code_block_is_accepted_but_commentary_is_not(self):
+        empty = '{"findings":[]}'
+        for reply in ("```json\n" + empty + "\n```", "```\r\n" + empty + "\r\n```\n"):
+            self.assertEqual(review.validate(reply, {1: "x"}), [])
+        for reply in ("```json\n" + empty + "\n```\nLooks fine.", "Result: " + empty):
+            with self.assertRaises(ValueError):
+                review.validate(reply, {1: "x"})
+
     def test_invalid_output_then_missed_then_recovery(self):
         self.model.side_effect = ["not JSON", VALID.replace("Open item", "Wrong text"), VALID]
         with self.assertRaisesRegex(RuntimeError, "cursor advanced"):

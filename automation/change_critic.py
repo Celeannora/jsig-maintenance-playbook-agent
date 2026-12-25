@@ -93,7 +93,9 @@ Return only JSON; copy review_id, E1 and E2 exactly. Choose one value per enum.
 Write four distinct short explanations, each 4 or more words on one line.
 Name "{topic}" in both reason and case. In expected, explicitly preserve "{preserve}".
 ACCEPT only for two PASS results. REVISE if either FAILs. Otherwise DEFER
-for UNKNOWN, naming the missing evidence. Do not ask for style changes."""
+for UNKNOWN, naming the missing evidence. Do not ask for style changes.
+Broken punctuation or run-together sentences in E1 "after" text are a FAIL,
+not a style change. Punctuate your four explanations as complete sentences."""
 
 
 def validate_review(reply, plan, base, tree):

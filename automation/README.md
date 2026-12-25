@@ -47,7 +47,11 @@ Each normal run handles one turn. It never combines a card and a repair.
 3. **Review turns.** A pair of completed Drafts triggers a review before
    another card, not before the first repair. After two delivered repairs,
    complete an advisory turn before another repair, including preview or
-   promotion. With no eligible work the runner checks the review rotation
+   promotion. If that review gets only unusable replies, runs out of output
+   tokens or times out, it is postponed: the run reports the failure and
+   repairs resume on the next run. The review comes due again after two
+   more repairs. Repairs still need their own checks and critic approval.
+   With no eligible work the runner checks the review rotation
    and can idle without inference.
 
 Python controls Git and invokes separate tool-less Pi processes for model
@@ -474,9 +478,16 @@ to make room. Archive the state privately before any authorized manual
 pruning. The missed-review list retains up to 128 recent entries.
 An empty review does not clear earlier findings,
 certify quality or approve work. Neither findings nor filenames become tasks.
-Two malformed replies produce `review_missed`, advance the cursor and return
+Review replies may be bare JSON or one Markdown code block containing only
+JSON. Text outside the block is rejected. Two malformed replies produce
+`review_missed`, advance the cursor, log `review_postponed` and return
 nonzero. The slice is eligible again on a later pass. A provider process error
-or timeout leaves the cursor unchanged. Preserve the report before any manual
+or timeout leaves the cursor unchanged. A timeout or exhausted output budget
+also postpones a due review; a provider process error keeps it due.
+
+Every run that reaches the cycle ends with an `outcome` log line. Its `result`
+is `committed`, `reviewed`, `previewed`, `dry_run`, `held`,
+`review_failed_postponed`, `failed` or `nothing_to_do`. Preserve the report before any manual
 repairs and use a separate external log directory for unrelated checkouts.
 
 ## Live behavior and configuration

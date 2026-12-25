@@ -88,11 +88,16 @@ def _unique(pairs):
     return obj
 
 
+def unfence(raw):
+    """Accept bare JSON or one code block around it, never surrounding prose."""
+    fenced = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n```\s*", raw, re.S | re.I)
+    return fenced[1] if fenced else raw
+
+
 def _parse(raw):
     _require(isinstance(raw, str) and len(raw) <= 65536, "Invalid JSON response size")
-    fenced = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n```\s*", raw, re.S)
     try:
-        return json.loads(fenced[1] if fenced else raw, object_pairs_hook=_unique)
+        return json.loads(unfence(raw), object_pairs_hook=_unique)
     except (json.JSONDecodeError, RecursionError):
         raise ValueError("Malformed JSON response") from None
 

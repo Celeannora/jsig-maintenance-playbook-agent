@@ -9,8 +9,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from quality import MISSION
-
+from quality import MISSION, unfence
 
 FOCI = (
     "Missing steps, unclear handoffs, ambiguous owners and stopping conditions",
@@ -314,7 +313,8 @@ and priority (impact): low|medium|high. Prose: 8-400 characters per field.
 Use true if an authorized person must decide, not merely verify.
 Check possible unfinished work on lines {', '.join(signals[:10]) or 'not flagged'}.
 Markers alone are not findings. Identify the blocker and a verifiable next step.
-Use one short sentence per field. Do not echo examples or placeholders.{DATA}{data}"""
+Use one short, correctly punctuated sentence per field, except the exact quote.
+Do not echo examples or placeholders. No commentary outside the JSON.{DATA}{data}"""
 
 
 def _unique(pairs):
@@ -323,10 +323,14 @@ def _unique(pairs):
     return dict(pairs)
 
 
+class ReviewMissed(RuntimeError):
+    """The model answered, but no reply was usable."""
+
+
 def validate(reply, lines):
     if len(reply) > 6000:
         raise ValueError("oversized reply")
-    data = json.loads(reply, object_pairs_hook=_unique)
+    data = json.loads(unfence(reply), object_pairs_hook=_unique)
     if not isinstance(data, dict) or set(data) != {"findings"}:
         raise ValueError("expected findings object")
     items = data["findings"]
@@ -574,7 +578,7 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
     save(logs / "review-state.json", state)
     if items is None:
         log("review_missed", **details)
-        raise RuntimeError("review missed after two invalid replies; cursor advanced")
+        raise ReviewMissed("review missed after two invalid replies; cursor advanced")
     if overflow:
         log("review_capacity", overflow=overflow, limit=MAX_FINDINGS)
     if text:

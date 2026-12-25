@@ -39,8 +39,8 @@ _CHANGES = {
         (b"execution-plan/variance-records/{esc(record_id)}.md", b"{esc(ctx['record_location'])}"),
     ),
     TEMPLATE: (
-        (b"(subfolder matches the finding type)",
-         b"Use the finding type subfolder. Cite the Markdown record when present, or `.html` for HTML-only output. "
+        (b"` (subfolder matches the finding type)",
+         b"`. Use the finding type subfolder. Cite the Markdown record when present, or `.html` for HTML-only output. "
          b"For a custom output directory, give the path relative to that directory."),
     ),
 }

@@ -375,13 +375,22 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
         if preview:
             log("preview_no_task", base=base)
             return
-        review.run(root, logs, base, dry, log, git,
-                   lambda prompt, directory: budget.ask(prompt, directory, log), clean, now, pairs)
-        if not dry and (audit_due or review_only):
-            import backlog
+        def settle_review():
+            if not dry and (audit_due or review_only):
+                import backlog
 
-            if audit_due or backlog.review_due(logs):
-                backlog.reviewed(logs)
+                if audit_due or backlog.review_due(logs):
+                    backlog.reviewed(logs)
+
+        try:
+            review.run(root, logs, base, dry, log, git,
+                       lambda prompt, directory: budget.ask(prompt, directory, log), clean, now, pairs)
+        except (review.ReviewMissed, inference.Truncated, TimeoutError):
+            # An unusable advisory reply must not stall independently checked repairs.
+            settle_review()
+            log("review_postponed")
+            raise
+        settle_review()
         return
     item = task["id"]
     require(item not in blocked and re.fullmatch(r"MRC-NET-\d{3}", item), "invalid task")
@@ -493,6 +502,17 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
     raise RuntimeError(f"{item} quarantined; human review required")
 
 
+def outcome(events):
+    """Name what a run achieved. Publication outranks any later failure."""
+    for event, result in (("pushed", "committed"), ("review_postponed", "review_failed_postponed"),
+                          ("implementation_held", "held"), ("failed", "failed"),
+                          ("dry_run_complete", "dry_run"), ("preview_complete", "previewed"),
+                          ("review_complete", "reviewed")):
+        if event in events:
+            return result
+    return "nothing_to_do"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
@@ -562,7 +582,10 @@ def main():
         return 1
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
     with (logs / f"run-v2-{stamp}-{os.getpid()}.log").open("x", encoding="utf-8", newline="\n") as out:
+        seen = set()
+
         def log(event, **fields):
+            seen.add(event)
             line = json.dumps(dict(time=now(), event=event, **fields))
             print(line, file=out, flush=True)
             print(line, flush=True)
@@ -577,7 +600,9 @@ def main():
                       preview=args.preview, promote=args.promote_preview)
         except Exception as exc:
             log("failed", error=type(exc).__name__, reason=str(exc)[:2000])
+            log("outcome", result=outcome(seen), reason=str(exc)[:200])
             return 1
+        log("outcome", result=outcome(seen))
     return 0
 
 

@@ -205,8 +205,8 @@ class BacklogTest(Checkout):
         self.path = self.TEMPLATE if self._testMethodName == "test_report_preview_promotion" else self.CODE
         target = self.repo / self.path
         if self.path == self.TEMPLATE:
-            edits = [(b"(subfolder matches the finding type)",
-                      b"Use the finding type subfolder. Cite the Markdown record when present, or `.html` "
+            edits = [(b"` (subfolder matches the finding type)",
+                      b"`. Use the finding type subfolder. Cite the Markdown record when present, or `.html` "
                       b"for HTML-only output. For a custom output directory, give the path relative to that directory.")]
         else:
             edits = [(b"json.loads(" + name + b".read_text())",
@@ -377,8 +377,9 @@ class PipelineTest(Checkout):
             self.assertTrue({"check_manifest.py", "check_links.py", "check_cadence.py",
                              "card_registry.py"} <= gates)
         self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
-        self.assertEqual(rows[-1]["event"], "complete")
-        self.assertEqual(rows[-1]["sha"], self.git("rev-parse", "HEAD"))
+        self.assertEqual(rows[-1]["result"], "committed")
+        self.assertEqual(rows[-2]["event"], "complete")
+        self.assertEqual(rows[-2]["sha"], self.git("rev-parse", "HEAD"))
         changed = set(self.git("diff", "--name-only", self.before, "HEAD").splitlines())
         self.assertEqual(changed, set(next(r["paths"] for r in rows if r["event"] == "verified")))
         self.assertEqual(changed, {
@@ -607,7 +608,8 @@ class PipelineTest(Checkout):
         state = self.logs / "quarantine.json"
         before = state.read_bytes()
         rows = self.cycle(VALID, 1)
-        self.assertEqual(rows[-1]["error"], "CommandFailed")
+        self.assertEqual(rows[-2]["error"], "CommandFailed")
+        self.assertEqual(rows[-1]["result"], "failed")
         self.assertTrue((self.base / "profiles").exists())
         self.assertEqual(state.read_bytes(), before)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
@@ -619,7 +621,8 @@ class PipelineTest(Checkout):
         self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE, Q4])
         self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "repair", "repair"])
         self.assertEqual(sum(r["event"] == "rejected" for r in rows), 3)
-        self.assertEqual(rows[-1]["event"], "failed")
+        self.assertEqual(rows[-2]["event"], "failed")
+        self.assertEqual(rows[-1]["result"], "failed")
         self.assertNotIn("committed", {r["event"] for r in rows})
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
         state = json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8"))

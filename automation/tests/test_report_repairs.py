@@ -49,6 +49,7 @@ class ReportRepairTests(unittest.TestCase):
         old, new = reports.examples(path)
         self.assertEqual(after.replace(new.encode(), old.encode()), before)
         self.assertIn(b"HTML-only", after)
+        self.assertIn(b"<Variance Record ID>.md`. Use the finding", after)
         self.assertIsNone(reports.repair(path, after))
 
     def test_drift_and_tampering_never_reach_interpreter(self):
