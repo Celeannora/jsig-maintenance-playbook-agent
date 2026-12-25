@@ -5,8 +5,16 @@ AUTONOMY-RUNLOG.md
 MAINTENANCE-PLAN.md
 PROGRESS.md
 README.md
+automation/README.md
+automation/orchestrator.py
 automation/run-autonomous-check.ps1
 automation/run-hidden.vbs
+automation/tasks.json
+automation/tests/test_orchestrator.py
+automation/tests/test_pipeline.py
+automation/tests/test_tooling.py
+automation/tests/test_worker.py
+automation/worker.py
 execution-plan/ARTIFACT-CURATION-PROPOSAL.md
 execution-plan/CONTROL-LANGUAGE-CROSSWALK.md
 execution-plan/EXECUTION-PLAN-DEEP-REVIEW.md
@@ -390,6 +398,8 @@ execution-plan/tools/build_network_infra_tasking.py
 execution-plan/tools/build_operational_tasking.py
 execution-plan/tools/build_raci_matrix.py
 execution-plan/tools/build_role_task_index.py
+execution-plan/tools/card_registry.json
+execution-plan/tools/card_registry.py
 execution-plan/tools/check_cadence.py
 execution-plan/tools/check_links.py
 execution-plan/tools/check_manifest.py
