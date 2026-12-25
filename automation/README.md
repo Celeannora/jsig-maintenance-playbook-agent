@@ -3,14 +3,14 @@
 The scheduler can write **one network Draft** per firing. The ordered
 [task list](tasks.json) is the scope boundary: `ready` selects a Stub,
 `revise` selects an existing Draft for rework, and `done` skips the card.
-At rollout MRC-NET-003 is first for revision and MRC-NET-004 is ready.
-Revising 003 does not demote the card or reopen any other Draft. The
+Revising a Draft does not demote it or reopen any other Draft. The
 [brief](../AUTONOMY-BRIEF.md) does not grant pi permission to operate Git,
 run commands or work other queues.
 After every two completed Drafts the next firing reviews one project instead.
 When no card is eligible, including when remaining cards are quarantined,
-every firing reviews one project indefinitely. A Draft is not a Guide or
-authorization to perform the procedure. Reviews never expand the write scope.
+the scheduler checks for uncovered project material. It can idle without
+inference when coverage is complete. Reviews never expand the write scope.
+A Draft is not a Guide or authorization to perform the procedure.
 
 ## First launch or upgrade on Windows
 
@@ -27,10 +27,10 @@ authorization to perform the procedure. Reviews never expand the write scope.
    Git access to the work branch and the account's existing Pi Strata
    endpoint. No model registration, user environment variable or change to
    interactive Pi defaults is needed. Keep settings and credentials outside
-   the repository. Do not put secrets in
-   task arguments. Check the account's environment, not just your own shell.
+   the repository. Do not put secrets in task arguments. Check the account's
+   environment, not just your own shell.
    Target the `@mariozechner/pi-coding-agent` 0.73.1 CLI contract: confirm
-   stdin support and check `pi --help` for `--print --no-session --no-tools`,
+   stdin support and check `pi --help` for `--print --mode json --no-session --no-tools`,
    `--no-extensions --no-skills --no-context-files --no-prompt-templates`
    and `--no-themes`. Do not drop isolation flags to fit an older launcher.
 3. Run the offline checks below from the repository root. No pi installation,
@@ -79,6 +79,14 @@ profile with one Strata model. The launcher sets `PI_CODING_AGENT_DIR` only
 for the child process. Do not set it yourself. The profile is discarded
 after the call. Your interactive Pi configuration and default model stay
 unchanged. Check `model_selected` in the run log for the ID used on each call.
+
+The default output budget is one quarter of the context window, capped at
+8,192 tokens. A 32,768-token or larger context therefore allows up to 8,192
+output tokens. If no usable context is available, the 8,192-token fallback
+context gives 2,048 output tokens. A length-truncated reply can retry with
+up to half the context, capped at 16,384 tokens. Strata's `limit.output`
+and the exact model's `maxTokens` can lower either budget. These are ceilings,
+not guarantees that the entire prompt and response will fit.
 
 ### Compatibility and diagnosis
 
@@ -143,22 +151,56 @@ Preview works in a disposable copy of the current local commit without
 fetching from the upstream repository. It bypasses a due
 project review but respects the task list, blocked decisions and quarantine.
 It does not edit the checkout, commit, push, mark a task done, quarantine an
-ID or advance the review cursor or milestone. External diagnostics still
-record the run. Do not combine this flag with other modes.
+ID or advance the review cursor or milestone. It does write private
+diagnostics and can save one approved candidate. Do not combine this flag
+with other modes.
 
 After the deterministic checks pass, inspect the diff on standard output
 **and** the quality verdict. On rejection, the last candidate that passed
 deterministic checks may still appear, labeled `NOT APPROVED`, with a nonzero
 exit. Treat the short correction or dependency summary on the console as
-untrusted text, not instructions. Do not treat a diff as approval or apply it manually. Check the log for
-`preview_complete`, `preview_no_task` or `failed`. A later scheduled run
-generates its own candidate.
+untrusted text, not instructions. Do not treat a diff as approval or apply
+it manually. Check the log for `preview_complete`, `preview_no_task` or
+`failed`. A normal scheduled run generates its own candidate.
+
+### Publish exactly the reviewed preview
+
+**This is a live Git commit and push.** Pause scheduling, wait for the
+worker to exit and use the same account, external log directory and clean
+work branch as the preview. Inspect the complete diff and confirm that the
+specific Draft is authorized for publication. Only then run:
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --promote-preview
+```
+
+Promotion bypasses a due advisory review and does not invoke Pi. It rechecks
+the baseline, synchronized branch, base commit
+and task eligibility, revalidates the answer and review, and reconstructs
+the exact Git tree including the original run-log timestamp. A different
+tree cannot ship. Look for `preview_replayed`, then `committed`, `pushed`
+and `complete`. Only the normal remote checks confirm delivery.
+
+The private log directory holds at most one `approved-preview.json` bundle.
+It expires 24 hours after the recorded UTC timestamp. Starting another
+preview invalidates the previous one, even if no task is found or the new
+candidate fails. A missing, malformed, future-dated, expired or mismatched
+bundle stops promotion. If the branch or selected task changed, review a
+new preview rather than editing the bundle or resetting Git.
+
+Keep the log directory outside every Git worktree. On Windows, restrict
+inherited permissions to the runner account. On POSIX, the runner must own
+the directory, with no group or world write access; keep the bundle private
+(`0600`). The bundle contains
+untrusted model output and the review, not just a diff. Never commit or
+share it. Its checksum detects accidental corruption, not malicious edits
+by someone with write access.
 
 ## What a Draft must pass
 
 1. **Author:** the shared mission, task-specific criteria and full selected
-   evidence excerpts accompany the request. The resident model returns structured data
-   for four to eight distinct steps. Each separates `action`, `expected`,
+   evidence excerpts accompany the request. The resident model returns
+   four to eight distinct steps. Each separates `action`, `expected`,
    `capture` and `decision`, then identifies applicable `criteria` and
    `source_ids`. The original assignment stays fixed across attempts.
 2. **Validate:** Python checks the response against the required structure,
@@ -167,18 +209,46 @@ generates its own candidate.
    proposal cannot bypass these checks by claiming success.
 3. **Review:** a fresh, tool-less model call evaluates the candidate against
    the supplied evidence. Each mandatory criterion must appear exactly once
-   with a result and a verbatim phrase from a corresponding candidate step.
-   Acceptance requires all criteria to pass, with no findings or unresolved
-   dependencies. A general endorsement is insufficient. Look for
-   `judge_start` and `judge_pass`; a pass is not proof of publication.
-4. **Revise:** when correctable problems are identified, the author gets one
-   targeted revision. The revised candidate must pass the same checks and
-   fresh quality review. Missing authority is not permission to invent a
-   local threshold or a vendor command.
+   with a result and a one-based step/field reference, such as `2.decision`.
+   The field must exist on a step tagged with that criterion. A finding
+   identifies the affected field, such as `1.action`. Legacy exact quotes
+   remain supported. `ACCEPT` requires every criterion to pass, no unresolved
+   dependencies and no findings above `MINOR`. Look for `judge_start` and
+   `judge_pass`; a pass is not proof of publication.
+4. **Revise:** a substantive `REVISE` needs an actionable finding. Up to two
+   targeted author revisions are allowed. Each revised candidate must pass
+   deterministic checks and fresh review. Missing authority is not permission
+   to invent a local threshold or vendor command.
+
+For backup tasks, check that the procedure distinguishes the latest attempt
+from the last successful backup for each record type. Missing evidence is
+unverified, not a pass. Missing history requires escalation on discovery.
+Compare changes against the approved deadline: distinguish met, pending and
+overdue backups, and retain a missed deadline even after a late success.
 
 This quality review is distinct from the rotating advisory review below.
 Neither replaces human verification of sources, local applicability or
 approval before operational use.
+
+### Retry limits
+
+Card work has an overall budget of eight model calls and 40 minutes.
+Each call gets at most 600 seconds or the remaining budget, whichever is
+less. The runner checks the deadline before publication. Cleanup and a
+delivery already in progress may finish later. Retry counts are ceilings,
+not a promise to exhaust every allowance.
+
+- **Truncation:** a `generation` event with `stop: length` means partial
+  output was discarded. Expanded retries require the same resident model.
+- **Response format:** `format_retry` indicates a retry, not a content
+  revision. Truncation and malformed replies share two retries across
+  author and critic calls, not two per call.
+  An invalid critic response retries the critic on the same candidate.
+  Exhausted formatting retries do not quarantine the card.
+- **Substantive failure:** inspect `rejected` and `revision_requested`.
+  A scheduled run can quarantine the card after the initial candidate and
+  two failed corrections. A genuine blocking dependency (`deferred`)
+  quarantines it immediately. Preview never changes quarantine.
 
 ## Continuous project evaluation
 
@@ -207,17 +277,22 @@ $report.missed | ConvertTo-Json -Depth 8
 The [reviewer](review.py) rotates through initial system validation, crosswalk,
 research, JSIG extraction, roles and runbooks, tools and templates, maintenance
 and organization-defined parameters, automation, MRC quality, and planning
-and reporting. Each project resumes its own document and offset on its next
-turn. The focus changes on each round. Project-specific questions target
-unfinished work, handoffs, evidence gaps and usability.
+and reporting. It interleaves documents within projects, taking one excerpt
+per turn rather than finishing a long document before starting its peers.
+Three focus passes cover unchanged content, followed by a seven-day cooldown
+per document. Later rounds vary the focus. New or changed documents become
+eligible without invalidating other documents' coverage. When all documents
+are cooling down, `review_idle` requires no model call. An idle scheduled
+review can still acknowledge a due milestone.
 
 Each request includes a primary excerpt of at most 100 numbered lines and
 8,000 characters from one committed public Markdown document, plus selected
 public filenames. Up to two related public snippets (350 characters each)
 provide context only. A finding must quote the primary line exactly. Missing
 context is not evidence that a safeguard or instruction is absent elsewhere.
-The reviewer suppresses repeat findings where an earlier quote still matches
-the same line, without sending prior commentary or logs.
+The reviewer looks for explicit unfinished work and suppresses duplicate
+evidence even after a line moves. A new issue at an occupied file and line
+can be retained under a separate key. Prior commentary and logs stay private.
 New public project landing pages named `README.md` one level below
 `execution-plan`, `playbooks` or `reference` can join the rotation. Keep
 private material out of Git. No untracked file, operator data, form contents,
@@ -228,7 +303,7 @@ not current instructions. No project scripts are run by the reviewer.
 
 The external UTF-8 report and cursor are replaced together. Look for
 `review_selected` and `review_complete` in the run log. The advisory backlog
-retains the latest finding per project and file:line, with its commit, exact
+retains each finding with its project, file, line, commit, exact
 quote, issue, proposed next step and human review need. New findings classify
 the issue as workflow, evidence, consistency, policy or usability. Confidence
 in the evidence and priority of the impact are separate low/medium/high
@@ -236,6 +311,12 @@ ratings. Check `acceptance_criteria` for the observable outcome and
 `needs_human_decision` to distinguish a decision from verification.
 Keep the existing `review-state.json` on upgrade. Older findings need not
 have these fields. Recheck the cited commit before acting.
+
+`last.count` counts newly retained findings, `last.duplicates` counts repeats
+and `novel_total` is cumulative. At 1,000 retained findings, check
+`review_capacity` for overflow. The worker does not discard old findings
+to make room. Archive the state privately before any authorized manual
+pruning. The missed-review list retains up to 128 recent entries.
 An empty review does not clear earlier findings,
 certify quality or approve work. Neither findings nor filenames become tasks.
 Two malformed replies produce `review_missed`, advance the cursor and return
@@ -245,7 +326,8 @@ repairs and use a separate external log directory for unrelated checkouts.
 
 ## Live behavior and configuration
 
-**Omitting `-DryRun` is live**, including when launching the VBS file.
+**Running the Windows wrapper without `-DryRun` is live**, as is launching
+the VBS file. Use the Python commands in this guide for standalone modes.
 The [orchestrator](orchestrator.py) verifies the branch and upstream, fetches
 and fast-forwards, and runs baseline checks. On a card turn it passes a bounded task via
 stdin to pi with tools and extensions disabled. Python validates the reply
@@ -262,9 +344,48 @@ The following optional overrides do not control model selection.
 | `JSIG_PI_CMD` | Absolute launcher path, normally `%APPDATA%\npm\pi.cmd`. No embedded arguments. |
 | `JSIG_LOG_DIR` | Private writable directory outside the checkout, default `C:\Projects\jsig-agent-logs` on Windows. Use the same location for all runs of this checkout so locking and quarantine state are shared. |
 
-## Inspect and recover
+## Inspect recent calls and quarantine
 
-Pause scheduling before repairs. Read the newest external `run-*.log`
+Run these standalone commands from the repository root with the scheduled
+account and its usual log directory. They do not start inference or publish.
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --stats
+py -3 -B -X utf8 automation/orchestrator.py --list-quarantine
+```
+
+`--stats` summarizes validated `generation` events by model across the
+100 newest recognized logs, including legacy logs. Look for call counts,
+stop reasons, `input_tokens`, `output_tokens` and `elapsed_ms`. A retry is
+another call, not another completed card. Files over 2 MiB and invalid
+records can be skipped. No generation data is not evidence of success.
+
+Normal live runs retain the newest 500 `run-v2-*.log` files and protect
+the open log. Rejection records retain the newest 100 `rejected-*.json`
+diagnostics with categorized reasons rather than raw responses. Rotation
+does not remove legacy run logs, quarantine backups or review state.
+
+### Release one reviewed ID
+
+Pause scheduling and wait for the active run to end. Inspect the listed ID,
+time, base and sanitized reason. Resolve the cause with the authorized
+owner first. To release **only** MRC-NET-003, for example, if listed:
+
+```powershell
+py -3 -B -X utf8 automation/orchestrator.py --release-quarantine MRC-NET-003
+py -3 -B -X utf8 automation/orchestrator.py --list-quarantine
+py -3 -B -X utf8 automation/orchestrator.py --dry-run
+```
+
+The runner backs up the original bytes to a private `quarantine-*.bak`
+before replacing `quarantine.json` under the shared lock. Backups can
+contain untrusted legacy text. Do not hand-edit the JSON or commit these
+files. Release restores eligibility only; it does not approve a Draft,
+change the task list, bypass other blocks or guarantee the next selection.
+
+## Recover a stopped run
+
+Pause scheduling before repairs. Read the relevant external `run-v2-*.log`
 (UTF-8, one JSON event per line, UTC) and the task's last exit code. Preserve
 the evidence locally. A tracked run-log entry or a `committed` event alone
 does not prove remote delivery. Look for `pushed` and `complete` with the
@@ -279,19 +400,12 @@ same SHA; a dry run ends with `dry_run_complete`.
   auto-stash, discard changes, force-push or create a merge commit. A stop
   after a runner update requires a fresh invocation of the new code.
 - **Launcher, provider or timeout failure:** check the task account's PATH,
-  pi flags, profile and access. Each model call has a 600-second timeout.
+  Pi flags, profile and access.
   A model outage does not consume a task, quarantine an ID or advance review state.
   Resolve infrastructure failures before retrying; do not relax the gates.
-- **Deferred or rejected content:** on a scheduled card run, a `deferred`
-  event means a blocking source, decision or authority is missing. The runner
-  quarantines the ID immediately instead of asking the author to guess.
-  A `rejected` candidate gets one repair attempt; a second failure also
-  quarantines the ID in external `quarantine.json`. Neither outcome marks
-  the task done. Other eligible IDs can proceed. The private record includes
-  a bounded plain-text summary for triage; treat it as untrusted. Review the
-  rejection, fix its cause, preserve a backup outside Git and remove only the
-  reviewed ID from the JSON object while idle. Leave `{}` if empty. Save
-  UTF-8 without a BOM. Re-run the dry run and confirm selection.
+- **Quarantined content:** other eligible IDs can proceed. Use the
+  [single-ID recovery procedure](#release-one-reviewed-id) only after
+  human review, never to bypass missing evidence or a policy decision.
 - **Uncertain delivery:** compare the logged SHA with the remote work branch
   using an authorized operator account. Check history if the branch advanced.
   If already delivered, reconcile the clean checkout by fast-forward only.
