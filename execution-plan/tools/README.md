@@ -48,13 +48,13 @@ The same pipeline works for a CVE ID (e.g. `CVE-2021-44228`) once it's been fetc
 
 ```
 python3 start_here.py              # full interactive walkthrough, 6 steps
-python3 start_here.py --check-only # environment/status check only, no prompts
+python3 start_here.py --offline --check-only  # no network or prompts
 python3 start_here.py --skip-roles --skip-cve --skip-nessus  # skip specific steps
 ```
 
-It never edits `MAINTENANCE-PLAN.md` and never commits anything to git. Role assignments it collects (Step 2 of 6) are saved only to a local, gitignored file (`data/role_assignments.local.json`) — this repo's scope is unclassified, general-framework reference material, so named/program-specific data never gets committed. Safe to re-run any time; every step is idempotent or additive.
+Use `--offline` to skip network checks and downloads. The wizard does not commit changes. Use only synthetic assignments and practice records here, even when the destination is ignored by Git.
 
-Step 4 (CVE) checks for an `NVD_API_KEY` environment variable first; if none is set, it offers to prompt for one and save it locally (`data/nvd_api_key.local.txt`, gitignored) — an NVD API key is free and raises the rate limit from 5 to 50 requests/30s, which is the difference between a ~20 minute and a ~3-4 minute full mirror. It's only offered when it actually matters (fetching more than one CVE, or the full mirror) — a single targeted `fetch` isn't worth the prompt. The key is masked as `*****` in every echoed command line.
+For online CVE lookups, the wizard checks `NVD_API_KEY` first and then a previously saved local key. If prompted, enter a key with hidden input or skip it. The wizard passes keys to child tools through the environment only, never as command-line arguments. Saving a new key to `data/nvd_api_key.local.txt` requires explicit opt-in and stores it in **plaintext**. Prefer the environment; Git ignores the local file but does not protect its contents.
 
 ## Step 1 — Bulk import official STIG documents
 
@@ -138,7 +138,7 @@ python3 cve_reference_builder.py mirror --source community-bulk
 
 This pulls the same catalog from [fkie-cad/nvd-json-data-feeds](https://github.com/fkie-cad/nvd-json-data-feeds), a community-maintained re-packaging of NVD's data as one release asset per year (`CVE-1999.json.xz` ... `CVE-<current year>.json.xz`), resynced from NVD roughly every 2 hours. Records are schema-identical to the NVD API's own `cve` object, so nothing about how a record is scored, categorized, or stored downstream changes -- only where the raw JSON comes from before parsing. Each yearly archive is downloaded and checked against its published sha256 checksum before being merged in; a year that fails its checksum or exhausts all retries is skipped and reported at the end rather than silently accepted, and is safe to retry by re-running the same command.
 
-**Provenance caveat:** this feed is, in its own maintainers' words, "neither endorsed nor certified by the NVD" -- it is a third-party redistribution, not an NVD-operated service. `--source nvd` (the default, used when `--source` is omitted) stays the authoritative, NVD-direct path; reach for `--source community-bulk` only when mirror speed matters more than sourcing everything straight from NVD's own API for a given deployment. Whichever source was used is recorded in `data/cve_mirror.json`'s `last_mirror_source` field, and printed to the console during the run, so the provenance of any given mirror file stays auditable. `--api-key`, `--delay`, `--start-index`, `--max-pages`, and `--results-per-page` only apply to `--source nvd`; `--source community-bulk` always processes the full 1999-to-present year range in one run (there is no `mirror-update`-equivalent for this source yet -- re-run `mirror --source community-bulk` to refresh).
+**Provenance caveat:** `--source community-bulk` is a third-party redistribution, not an NVD-operated service. The default `--source nvd` retrieves data directly from NVD. Check the mirror's `last_mirror_source` field before relying on it. For an interrupted full mirror, retry from the beginning rather than attempting to resume at a page offset. To refresh the community feed, rerun `mirror --source community-bulk`.
 
 **Retrying transient network failures:** downloads over this feed go through GitHub release-asset URLs, and connection timeouts/resets (e.g. a Windows `WinError 10060`) or GitHub rate-limit/5xx responses are common on flaky or corporate networks -- they don't mean a year is actually unavailable. `--source community-bulk` retries automatically at two levels:
 
@@ -150,7 +150,7 @@ This pulls the same catalog from [fkie-cad/nvd-json-data-feeds](https://github.c
 python3 cve_reference_builder.py mirror --source community-bulk --retries 5 --retry-delay 10 --year-retry-passes 3
 ```
 
-Only a year that fails every retry pass is left skipped and reported at the end -- re-run the same command to pick up just the missing year(s).
+If a year still fails, treat the refresh as incomplete. Review the error and rerun the full command from the beginning.
 
 CVSS severity is mapped to CAT level (CRITICAL/HIGH -> CAT I, MEDIUM -> CAT II, LOW -> CAT III, unscored -> CAT I provisional/fail-closed), and any CISA KEV-listed CVE is floored to CAT I regardless of CVSS score -- see `execution-plan/templates/ESCALATION-MATRIX.md` Sections 1a and 6 for the authoritative, cited definitions this logic implements.
 

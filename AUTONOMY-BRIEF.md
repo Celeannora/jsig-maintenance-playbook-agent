@@ -8,6 +8,7 @@ The wrapper runs [the Python orchestrator](automation/orchestrator.py). It selec
 
 - **Source limits:** use the network calendar, local references and approved precedents. Flag missing Cisco platform documentation or local policy. Never infer backup requirements from review frequency, invent commands or certify a Guide.
 - **Scope:** public planning material only. No live system actions, tickets, evidence, secrets, role assignments or policy decisions.
+- **Human review:** strict JSON, wording checks and citation checks do not prove technical accuracy or policy compliance. Verify every Draft against its sources before use. No device CLI commands or live activity are authorized.
 - **Operator check:** run `py -3 automation/orchestrator.py --dry-run` from the repository root to check the current checkout and task selection without fetching, invoking pi, committing or pushing. See [the operator guide](automation/README.md) for setup, logs and recovery.
 
 [Improvement plan §6](execution-plan/IMPROVEMENT-PLAN.md#6-ordered-work-queue) and [the legacy run log](AUTONOMY-RUNLOG.md) preserve the decision history. Neither is an executable queue.

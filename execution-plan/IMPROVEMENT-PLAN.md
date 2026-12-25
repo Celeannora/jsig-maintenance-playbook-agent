@@ -171,6 +171,8 @@ under `reference/JSIG-source/`, update `EXTRACTION-LOG.md` +
 
 The old pi-driven hourly loop, chained commits, Markdown queue and run-log edits are retired. See the [operator brief](../AUTONOMY-BRIEF.md) for migration and the [operator guide](../automation/README.md) for current validation and failure handling. Earlier references to cycle timing and §5 gates are historical.
 
+Standing safeguards still apply. Record decisions impersonally without quoting private conversations. Keep logs and temporary files out of commits. Do not rewrite binaries with text tools, generate the excluded AU-6 or AC-19 workbooks, or automate the escalation-only decisions in §6. The scheduled worker must not push to main, force-push, delete or merge branches, or open pull requests.
+
 ## 6. Ordered work queue
 
 Historical record only. Preserve the approvals and escalation-only items below. Do not select tasks from these checkboxes.
