@@ -8,7 +8,8 @@ import sys
 import tempfile
 import unittest
 
-from test_worker import VALID, reset_stub
+from test_worker import VALID, reset_revision, reset_stub
+from test_quality import approval
 from test_strata import Q4, Q8, fixture
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,9 +38,17 @@ with (home / 'models').open('a') as stream:
     print(selected, file=stream)
 prompt = sys.stdin.read()
 assert 'MRC-NET-003' in prompt or 'Read-only planning review:' in prompt
+role = ('judge' if prompt.startswith('Independent critic:') else
+        'repair' if prompt.startswith('Targeted repair.') else
+        'project' if 'Read-only planning review:' in prompt else 'author')
 with (home / 'calls').open('a') as stream:
-    print('called', file=stream)
-print((home / 'reply').read_text(encoding='utf-8'))
+    print(role, file=stream)
+if role == 'judge':
+    import json
+    assert json.dumps((home / 'reply').read_text(encoding='utf-8')) in prompt
+    print((home / 'verdict').read_text(encoding='utf-8'))
+else:
+    print((home / 'reply').read_text(encoding='utf-8'))
 """
 
 
@@ -82,8 +91,12 @@ class PipelineTest(unittest.TestCase):
         self.git("checkout", "-B", BRANCH)
         self.git("config", "user.name", "Offline Test")
         self.git("config", "user.email", "test@example.invalid")
-        reset_stub(self.repo)
+        if self._testMethodName == "test_delivery":
+            reset_stub(self.repo)
+        else:
+            reset_revision(self.repo)
         tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
+        (self.base / "verdict").write_text(approval(VALID, tasks[0]), encoding="utf-8")
         self.logs.mkdir()
         # Leave just one eligible card, even if more Drafts have shipped since.
         (self.logs / "quarantine.json").write_text(json.dumps({
@@ -115,8 +128,12 @@ class PipelineTest(unittest.TestCase):
         return rows
 
     def test_delivery(self):
+        self.server.replies.extend(self.server.replies[:1])
         rows = self.cycle(VALID, 0)
-        self.assertEqual((self.base / "calls").read_text().splitlines(), ["called"])
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge"])
+        events = [r["event"] for r in rows]
+        self.assertLess(events.index("verified"), events.index("judge_start"))
+        self.assertLess(events.index("judge_pass"), events.index("committed"))
         for phase in ("baseline", "candidate"):
             gates = {r["script"] for r in rows
                      if r["event"] == "gate_pass" and r["phase"] == phase}
@@ -147,11 +164,61 @@ class PipelineTest(unittest.TestCase):
         result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"event": "review_complete"', result.stdout)
-        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8, Q4])
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual(self.git("rev-parse", BRANCH, cwd=self.origin), head)
         self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
-        self.assertEqual((self.base / "calls").read_text().splitlines(), ["called", "called"])
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge", "project"])
+
+    def test_preview_revision_without_origin(self):
+        self.git("remote", "remove", "origin")
+        (self.base / "reply").write_text(VALID, encoding="utf-8")
+
+        def snapshot():
+            return {p.relative_to(self.repo): (p.stat().st_size, p.stat().st_mtime_ns)
+                    for p in self.repo.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        blocked = (self.logs / "quarantine.json").read_bytes()
+        result = self.invoke(sys.executable, "automation/orchestrator.py", "--preview")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(snapshot(), before)
+        self.assertEqual((self.logs / "quarantine.json").read_bytes(), blocked)
+        self.assertFalse((self.logs / "review-state.json").exists())
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge"])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
+        changed = {line.split()[2][2:] for line in result.stdout.splitlines()
+                   if line.startswith("diff --git ")}
+        self.assertEqual(changed, {CARD, "AUTONOMY-RUNLOG.md", "automation/tasks.json"})
+        log, = self.logs.glob("run-*.log")
+        diagnostics = log.read_text(encoding="utf-8")
+        self.assertIn('"event": "preview_complete"', diagnostics)
+        action = json.loads(VALID)["steps"][0]["action"]
+        self.assertIn(action, result.stdout)
+        self.assertNotIn(action, diagnostics)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+
+    def test_bad_review_never_publishes(self):
+        self.server.replies *= 2
+        (self.base / "verdict").write_text('{"decision":"ACCEPT"}', encoding="utf-8")
+        rows = self.cycle(VALID, 1)
+        self.assertEqual((self.base / "calls").read_text().splitlines(),
+                         ["author", "judge", "repair", "judge"])
+        self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8, Q4, Q8])
+        self.assertNotIn("committed", {r["event"] for r in rows})
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        self.assertIn(ITEM, json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8")))
+
+    def test_author_deferral_never_retries_or_publishes(self):
+        dependency = {"description": "The controlling project policy is unavailable.",
+                      "impact": "The requested comparison has no authoritative basis.",
+                      "resolution": "Request the approved procedure from its owner."}
+        rows = self.cycle(json.dumps({"steps": [], "unresolved_dependencies": [dependency]}), 1)
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author"])
+        self.assertIn("deferred", {r["event"] for r in rows})
+        self.assertNotIn(dependency["description"], json.dumps(rows))
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        self.assertIn(ITEM, json.loads((self.logs / "quarantine.json").read_text(encoding="utf-8")))
 
     def test_review_only_bypasses_sync_and_queue(self):
         self.git("remote", "remove", "origin")
@@ -175,7 +242,7 @@ class PipelineTest(unittest.TestCase):
         rows = self.cycle("not a JSON response", 1)
         self.assertEqual([r["model"] for r in rows if r["event"] == "model_selected"], [Q4, Q8])
         self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, Q8])
-        self.assertEqual((self.base / "calls").read_text().splitlines(), ["called", "called"])
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "repair"])
         self.assertEqual(sum(r["event"] == "rejected" for r in rows), 2)
         self.assertEqual(rows[-1]["event"], "failed")
         self.assertNotIn("committed", {r["event"] for r in rows})

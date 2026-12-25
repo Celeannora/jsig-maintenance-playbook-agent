@@ -12,6 +12,9 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 import strata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,7 +94,7 @@ def git(root, *args):
 def clean(root):
     require(Path(git(root, "rev-parse", "--show-toplevel")).resolve() == root,
             "not the checkout root")
-    require(not git(root, "status", "--porcelain", "-uall", "--ignore-submodules=none"),
+    require(not git(root, "--no-optional-locks", "status", "--porcelain", "-uall", "--ignore-submodules=none"),
             "dirty checkout")
     return git(root, "rev-parse", "HEAD")
 
@@ -152,13 +155,22 @@ def model(prompt, logs, log):
     log("model_selected", provider="Strata", model=chosen)
     args.extend(["--provider", "Strata", "--model", chosen])
     with tempfile.TemporaryDirectory(dir=logs) as cwd:
-        return command(cwd, *args, prompt=prompt, timeout=900)
+        return command(cwd, *args, prompt=prompt, timeout=600)
 
 
 @contextmanager
-def detached(root, logs, base):
+def detached(root, logs, base, preview=False):
     with tempfile.TemporaryDirectory(dir=logs) as temp:
         work = Path(temp) / "work"
+        if preview:
+            # Unlike a linked worktree, this does not write even temporary
+            # worktree metadata, blobs or trees into the source repository.
+            git(root, "clone", "--no-local", "--no-checkout", "--no-tags",
+                "--depth=1", root.as_uri(), str(work))
+            git(work, "checkout", "--detach", base)
+            require(clean(work) == base, "preview base changed")
+            yield work
+            return
         git(root, "worktree", "add", "--detach", str(work), base)
         try:
             require(clean(work) == base, "unexpected worktree base")
@@ -183,18 +195,23 @@ def prepare(work, worker, task, answer, log):
     paths = sorted(allowed | {RUNLOG})
     git(work, "--literal-pathspecs", "add", "--", *paths)
     staged = git(work, "diff", "--cached", "--no-renames", "--name-only", "-z")
-    require(set(staged.rstrip("\0").split("\0")) == set(paths), "staged scope mismatch")
+    if set(staged.rstrip("\0").split("\0")) != set(paths):
+        raise ValueError("staged scope mismatch")
     tree = git(work, "write-tree")
     try:
         git(work, "diff", "--cached", "--check")
         gates(work, log, "candidate")
     except CommandFailed as exc:
-        raise ValueError(f"candidate rejected: {exc}") from exc
-    require(git(work, "write-tree") == tree and not git(work, "diff", "--name-only")
-            and not git(work, "ls-files", "--others", "--exclude-standard"),
-            "unexpected changes after validation")
+        raise ValueError("candidate rejected by diff or repository checks") from exc
+    check_candidate(work, tree)
     log("verified", paths=paths, tree=tree)
     return tree
+
+
+def check_candidate(work, tree):
+    if (git(work, "write-tree") != tree or git(work, "diff", "--name-only")
+            or git(work, "ls-files", "--others", "--exclude-standard")):
+        raise ValueError("unexpected changes after validation")
 
 
 def ship(root, work, base, tree, task, log):
@@ -214,8 +231,16 @@ def ship(root, work, base, tree, task, log):
     log("complete", sha=sha)
 
 
-def cycle(root, logs, dry, log, review_only=False):
-    base = clean(root) if dry or review_only else sync(root, log)
+def preview_diff(work, base, tree):
+    check_candidate(work, tree)
+    diff = git(work, "diff", "--cached", "--no-ext-diff", "--no-textconv",
+               "--no-color", base, "--")
+    return "".join(c if c.isprintable() or c in "\n\t" else "?" for c in diff)
+
+
+def cycle(root, logs, dry, log, review_only=False, preview=False):
+    require(not preview or not (dry or review_only), "--preview is standalone")
+    base = clean(root) if dry or review_only or preview else sync(root, log)
     import worker
     import review
 
@@ -231,10 +256,13 @@ def cycle(root, logs, dry, log, review_only=False):
         task = worker.select_task(root, set(blocked))
         # Count only completed queue items, not attempts, quarantines or dry runs.
         pairs = sum(item["status"] == "done" for item in worker._queue(root)["tasks"]) // 2
-        if task and pairs and pairs > review.load(root, logs)["pairs"]:
+        if task and not preview and pairs and pairs > review.load(root, logs)["pairs"]:
             log("review_due", completed_pairs=pairs)
             task = None
     if task is None:
+        if preview:
+            log("preview_no_task", base=base)
+            return
         return review.run(root, logs, base, dry, log, git,
                           lambda prompt, directory: model(prompt, directory, log), clean, now, pairs)
     item = task["id"]
@@ -246,28 +274,69 @@ def cycle(root, logs, dry, log, review_only=False):
         require(clean(root) == base, "prompt construction changed checkout")
         log("dry_run_complete", task=item, prompt_chars=len(prompt))
         return
-    feedback = ""
+    import quality
+
+    # Capture clean evidence once. Never let a candidate become its own source
+    # or let a follow-up see a previous attempt's edited worktree.
+    original = worker.build_prompt(root, task)
+    require(original.strip() and clean(root) == base, "invalid assignment or changed checkout")
+    prompt = original
+    candidate = None
     for attempt in (1, 2):
-        with detached(root, logs, base) as work:
+        with detached(root, logs, base, preview=preview) as work:
             log("attempt", task=item, number=attempt)
             # Infrastructure failures must not drain the queue during an outage.
-            answer = model(worker.build_prompt(work, task, feedback), logs, log)
+            answer = model(prompt, logs, log)
             require(answer.strip(), "empty model response")
             try:
                 tree = prepare(work, worker, task, answer, log)
-            except CommandFailed:
-                raise
-            except (ValueError, RuntimeError, KeyError, TypeError, AssertionError) as exc:
-                feedback = str(exc)[:1000]
-                log("rejected", task=item, reason=feedback)
-                continue
-            ship(root, work, base, tree, task, log)
-            return
-    blocked[item] = {"time": now(), "base": base, "reason": feedback}
+            except quality.Defer:
+                reason = "author reported an unresolved dependency"
+                log("deferred", task=item, reason=reason)
+                break
+            except ValueError as exc:
+                feedback = str(exc)[:4000]
+                reason = feedback[:160]
+            else:
+                log("judge_start", task=item, number=attempt, tree=tree)
+                verdict = model(quality.review_prompt(original, answer), logs, log)
+                require(verdict.strip(), "empty judge response")
+                if preview:
+                    candidate = (attempt, preview_diff(work, base, tree))
+                try:
+                    require(quality.validate_review(verdict, answer, task) is None,
+                            "unexpected reviewer result")
+                except quality.Defer:
+                    reason = "critic reported an unresolved dependency"
+                    log("deferred", task=item, reason=reason)
+                    break
+                except ValueError as exc:
+                    feedback = str(exc)[:4000]
+                    reason = "critic requested changes or failed evidence checks"
+                else:
+                    check_candidate(work, tree)
+                    log("judge_pass", task=item, number=attempt, tree=tree)
+                    if preview:
+                        require(clean(root) == base, "checkout changed during preview")
+                        print(candidate[1], flush=True)
+                        log("preview_complete", task=item, base=base, tree=tree)
+                    else:
+                        ship(root, work, base, tree, task, log)
+                    return
+            log("rejected", task=item, reason=reason)
+            if attempt == 1:
+                prompt = quality.repair_prompt(original, answer, feedback)
+    if preview:
+        if candidate is not None:
+            require(clean(root) == base, "checkout changed during preview")
+            print(f"NOT APPROVED: last gate-checked candidate (attempt {candidate[0]}).")
+            print(candidate[1], flush=True)
+        raise RuntimeError(f"{item} preview not approved; state unchanged")
+    blocked[item] = {"time": now(), "base": base, "reason": reason}
     tmp = state.with_suffix(".tmp")
     tmp.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
     tmp.replace(state)
-    raise RuntimeError(f"{item} quarantined after two failures")
+    raise RuntimeError(f"{item} quarantined; human review required")
 
 
 def main():
@@ -275,9 +344,15 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
     parser.add_argument("--review-only", action="store_true",
                         help="evaluate a committed public excerpt without sync or card writes")
+    parser.add_argument("--preview", action="store_true",
+                        help="draft and judge the next card in isolation; show gate-checked diff")
     parser.add_argument("--check-model", action="store_true",
                         help="check Pi registration against Strata metadata without inference")
     args = parser.parse_args()
+    if args.preview and (args.dry_run or args.review_only or args.check_model):
+        parser.error("--preview is standalone")
+    if args.preview and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if args.check_model:
         if args.dry_run or args.review_only:
             parser.error("--check-model is standalone")
@@ -298,10 +373,10 @@ def main():
             print(line, file=out, flush=True)
             print(line, flush=True)
 
-        log("start", dry_run=args.dry_run, review_only=args.review_only)
+        log("start", dry_run=args.dry_run, review_only=args.review_only, preview=args.preview)
         try:
             with lock(logs / "runner.lock"):
-                cycle(ROOT, logs, args.dry_run, log, review_only=args.review_only)
+                cycle(ROOT, logs, args.dry_run, log, review_only=args.review_only, preview=args.preview)
         except Exception as exc:
             log("failed", error=type(exc).__name__, reason=str(exc)[:2000])
             return 1

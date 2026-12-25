@@ -1,5 +1,7 @@
 """Offline integration tests: disposable Git repos, stand-in gates and worker."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import os
 import sys
@@ -10,6 +12,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import orchestrator as runner
+import quality
 
 
 def apply(root, task, answer):
@@ -58,11 +61,17 @@ class TestCycle(unittest.TestCase):
         self.worker.apply_response.side_effect = apply
         self.worker.build_prompt.return_value = "test"
         self.model = Mock(return_value="ok")
+        self.validate = Mock(return_value=None)
+        self.judge = Mock(side_effect=lambda original, answer: f"judge {original} {answer}")
+        self.repair = Mock(return_value="targeted repair")
         self.log = Mock()
         for change in (
             patch.dict(sys.modules, worker=self.worker),
             patch.object(runner, "ORIGINS", {bare.as_posix()}),
             patch.object(runner, "model", self.model),
+            patch.object(quality, "review_prompt", self.judge),
+            patch.object(quality, "repair_prompt", self.repair),
+            patch.object(quality, "validate_review", self.validate),
         ):
             change.start()
             self.addCleanup(change.stop)
@@ -70,8 +79,8 @@ class TestCycle(unittest.TestCase):
     def git(self, *args):
         return runner.git(self.root, *args)
 
-    def cycle(self, dry=False):
-        runner.cycle(self.root, self.logs, dry, self.log)
+    def cycle(self, dry=False, preview=False):
+        runner.cycle(self.root, self.logs, dry, self.log, preview=preview)
 
     def unchanged(self):
         self.assertEqual(self.base, runner.clean(self.root))
@@ -79,20 +88,92 @@ class TestCycle(unittest.TestCase):
         self.assertEqual(1, len(self.git("worktree", "list").splitlines()))
 
     def test_retry_then_ship(self):
-        self.model.side_effect = ["bad", "ok"]
+        self.model.side_effect = ["bad", "ok", "pass"]
         self.cycle()
-        self.assertEqual(2, self.model.call_count)
-        self.assertEqual("bad answer", self.worker.build_prompt.call_args.args[-1])
+        self.assertEqual(3, self.model.call_count)
+        self.repair.assert_called_once_with("test", "bad", "bad answer")
+        self.validate.assert_called_once_with("pass", "ok", self.worker.select_task.return_value)
         self.assertEqual(self.base, self.git("rev-parse", "HEAD^"))
         self.assertEqual(runner.clean(self.root), runner.remote_head(self.root))
         self.assertEqual("ok", (self.root / "card").read_text())
         self.assertIn("MRC-NET-003", (self.root / runner.RUNLOG).read_text())
         self.assertIn(b"\r\n## old", (self.root / runner.RUNLOG).read_bytes())
 
+    def test_judge_rewrite_and_rejudge_before_shipping(self):
+        self.model.side_effect = ["first", "revise", "second", "pass"]
+        self.validate.side_effect = [ValueError("missing evidence"), None]
+        self.cycle()
+        self.worker.build_prompt.assert_called_once()
+        self.repair.assert_called_once_with("test", "first", "missing evidence")
+        self.assertEqual([c.args[0] for c in self.model.call_args_list], [
+            "test", "judge test first", "targeted repair", "judge test second"])
+        self.assertEqual(self.validate.call_count, 2)
+        self.assertEqual("second", (self.root / "card").read_text())
+        self.assertEqual(self.base, self.git("rev-parse", "HEAD^"))
+
+    def test_judge_never_bypassed(self):
+        self.validate.side_effect = ValueError("not approved")
+        with self.assertRaisesRegex(RuntimeError, "quarantined"):
+            self.cycle()
+        self.assertEqual(self.model.call_count, 4)
+        self.repair.assert_called_once()
+        self.assertEqual(self.validate.call_count, 2)
+        self.unchanged()
+
+    def test_defer_stops_immediately(self):
+        state = self.logs / "quarantine.json"
+        for source, calls in ((self.validate, 2), (self.worker.apply_response, 1)):
+            source.side_effect = quality.Defer("no source")
+            self.model.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "quarantined"):
+                self.cycle()
+            self.assertEqual(self.model.call_count, calls)
+            self.repair.assert_not_called()
+            self.assertIn("unresolved dependency", json.loads(state.read_text())["MRC-NET-003"]["reason"])
+            state.unlink()
+            self.unchanged()
+
+    def test_judge_outage_does_not_quarantine(self):
+        for failure in (runner.CommandFailed("offline"), TimeoutError("timeout"), " "):
+            self.model.side_effect = ["ok", failure]
+            with self.assertRaises((RuntimeError, TimeoutError)):
+                self.cycle()
+            self.repair.assert_not_called()
+            self.assertFalse((self.logs / "quarantine.json").exists())
+            self.unchanged()
+
+    def test_preview_rejected_shows_only_checked_diff_without_state_changes(self):
+        self.worker._queue.return_value["tasks"] = [{"status": "done"}] * 2
+        self.model.side_effect = ["first", "private verdict", "bad"]
+        self.validate.side_effect = ValueError("not approved")
+        output = StringIO()
+        with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "preview not approved"):
+            self.cycle(preview=True)
+        self.assertIn("NOT APPROVED", output.getvalue())
+        self.assertIn("+first", output.getvalue())
+        self.assertNotIn("private verdict", output.getvalue())
+        self.assertEqual(list(self.logs.iterdir()), [])
+        self.unchanged()
+
+    def test_preview_exhausted_skips_project_review(self):
+        self.worker.select_task.return_value = None
+        self.cycle(preview=True)
+        self.model.assert_not_called()
+        self.log.assert_called_with("preview_no_task", base=self.base)
+        self.unchanged()
+
     def test_provider_outage_does_not_quarantine(self):
         self.model.side_effect = runner.CommandFailed("offline")
         with self.assertRaisesRegex(RuntimeError, "offline"):
             self.cycle()
+        self.assertFalse((self.logs / "quarantine.json").exists())
+        self.unchanged()
+
+    def test_unexpected_worker_error_does_not_quarantine(self):
+        self.worker.apply_response.side_effect = RuntimeError("generator failed")
+        with self.assertRaisesRegex(RuntimeError, "generator failed"):
+            self.cycle()
+        self.assertEqual(self.model.call_count, 1)
         self.assertFalse((self.logs / "quarantine.json").exists())
         self.unchanged()
 
