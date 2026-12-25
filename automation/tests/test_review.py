@@ -134,6 +134,7 @@ class ReviewTests(unittest.TestCase):
         state["findings"] = {"planning-and-reporting": {"README.md:1": legacy}}
         review.save(self.path, state)
         updated = self.run_review()
+        legacy["needs_human_decision"] = True
         self.assertEqual(updated["findings"], state["findings"])
         self.assertNotIn(legacy["issue"], self.model.call_args.args[0])
         self.assertEqual(review.overlapping(state["findings"]["planning-and-reporting"],
@@ -402,5 +403,6 @@ class ReviewTests(unittest.TestCase):
         updated = self.run_review(git=fixture)
         self.assertEqual(updated["last"]["track"], "report-quality")
         self.assertEqual(updated["last"]["duplicates"], 1)
+        state["findings"]["crosswalk"][name + ":1"]["needs_human_decision"] = True
         self.assertEqual(updated["findings"], state["findings"])
         self.assertNotIn("legacy private note", self.model.call_args.args[0])
