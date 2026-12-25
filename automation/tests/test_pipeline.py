@@ -65,16 +65,25 @@ if (home / 'fail-pi').exists():
 with (home / 'models').open('a') as stream:
     print(selected, file=stream)
 prompt = sys.stdin.read()
-assert 'MRC-NET-003' in prompt or 'Read-only planning review:' in prompt
-role = ('judge' if prompt.startswith('Independent critic:') else
+role = ('change' if prompt.startswith('Independent change critic:') else
+        'judge' if prompt.startswith('Independent critic:') else
         'repair' if prompt.startswith('Targeted repair.') else
-        'project' if 'Read-only planning review:' in prompt else 'author')
+        'project' if prompt.startswith('Read-only planning review:') else 'author')
+assert role in ('change', 'project') or 'MRC-NET-003' in prompt
 history = home / 'calls'
 prior = history.read_text().splitlines() if history.exists() else []
 with history.open('a') as stream:
     print(role, file=stream)
 reply = (home / 'reply').read_text(encoding='utf-8')
-if role == 'judge':
+if role == 'change':
+    import re
+    token = re.search(r'"review_id":"([0-9a-f]{16})"', prompt)[1]
+    verdict = json.loads(reply)
+    if (home / 'wrong-binding').exists():
+        token = ('0' if token[0] != '0' else '1') + token[1:]
+    verdict['review_id'] = token
+    reply = json.dumps(verdict)
+elif role == 'judge':
     assert json.dumps(reply) in prompt
     reply = (home / 'verdict').read_text(encoding='utf-8')
     binding = json.loads(reply).get('review_id')
@@ -102,7 +111,7 @@ print(json.dumps({'type': 'agent_end', 'messages': [message]}))
 """
 
 
-class PipelineTest(unittest.TestCase):
+class Checkout(unittest.TestCase):
     def invoke(self, *args, cwd=None):
         return subprocess.run(args, cwd=cwd or self.repo, env=self.env, timeout=180,
                               capture_output=True, text=True, encoding="utf-8")
@@ -148,36 +157,25 @@ class PipelineTest(unittest.TestCase):
         self.git("checkout", "-B", BRANCH)
         self.git("config", "user.name", "Offline Test")
         self.git("config", "user.email", "test@example.invalid")
-        if self._testMethodName == "test_delivery":
-            reset_stub(self.repo)
-        else:
-            reset_revision(self.repo)
-            if self._testMethodName == "test_promote_refuses_wrong_task":
-                # Unblocking NET-004 must select a different task, not an empty queue.
-                reset_stub(self.repo, 4)
-        if self._testMethodName == "test_review_only_bypasses_sync_and_queue":
-            # An intentionally unresolved handoff in the disposable report only.
-            report = self.repo / REPORT
-            report.write_bytes((OPEN_ITEM + "\n").encode() + report.read_bytes())
-        tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
-        (self.base / "verdict").write_text(approval(VALID, tasks[0]), encoding="utf-8")
         self.logs.mkdir()
-        # Leave just one eligible card, even if more Drafts have shipped since.
-        (self.logs / "quarantine.json").write_text(json.dumps({
-            task["id"]: {"time": "2026-12-23T10:00:00+00:00", "base": "a" * 40,
-                         "reason": "fixture"} for task in tasks if task["id"] != ITEM
-        }), encoding="utf-8")
-        if any(task["status"] == "done" for task in tasks):
-            import review
-            state = review.load(self.repo, self.logs)
-            state["pairs"] = sum(task["status"] == "done" for task in tasks) // 2
-            review.save(self.logs / "review-state.json", state)
+        self.seed()
         self.git("commit", "--allow-empty", "-am", "Seed disposable queue")
         self.before = self.git("rev-parse", "HEAD")
         self.git("clone", "--bare", "--no-hardlinks", self.repo, self.origin,
                  cwd=self.base)
         self.git("remote", "add", "-f", "origin", self.origin.as_uri())
         self.git("branch", "--set-upstream-to=origin/" + BRANCH)
+
+    def isolate(self, path=None):
+        """Keep other discoverable changes out of this local run, without bypassing gates."""
+        import backlog
+        head = self.git("rev-parse", "HEAD")
+        for job in backlog.scan(self.repo, self.logs, head)["ready"]:
+            if job["path"] != path:
+                backlog.hold(self.logs, job)
+        ready = backlog.scan(self.repo, self.logs, head)["ready"]
+        self.assertEqual([j["path"] for j in ready], [path] if path else [])
+        return ready[0] if path else None
 
     def profile_snapshot(self):
         return {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.original.iterdir()}
@@ -195,6 +193,160 @@ class PipelineTest(unittest.TestCase):
             diagnostics = log.read_text(encoding="utf-8")
             for private in ("fixture-only", "JSIG_STRATA_API_KEY", "127.0.0.1"):
                 self.assertNotIn(private, diagnostics)
+
+
+class BacklogTest(Checkout):
+    CODE = "execution-plan/tools/start_here.py"
+    TEMPLATE = "execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md"
+
+    def seed(self):
+        # Recreate the same reviewed inputs even after the real fixes ship.
+        # Never change any other call site or seed the real checkout.
+        self.path = self.TEMPLATE if self._testMethodName == "test_report_preview_promotion" else self.CODE
+        target = self.repo / self.path
+        if self.path == self.TEMPLATE:
+            edits = [(b"(subfolder matches the finding type)",
+                      b"Use the finding type subfolder. Cite the Markdown record when present, or `.html` "
+                      b"for HTML-only output. For a custom output directory, give the path relative to that directory.")]
+        else:
+            edits = [(b"json.loads(" + name + b".read_text())",
+                      b"json.loads(" + name + b'.read_text(encoding="utf-8"))')
+                     for name in (b"path", b"db_path")]
+        original = target.read_bytes()
+        for old, new in edits:
+            original = original.replace(new, old)
+        self.assertEqual(sum(original.count(old) for old, _ in edits), 1 if self.path == self.TEMPLATE else 4)
+        target.write_bytes(original)
+        self.expected = original
+        for old, new in edits:
+            self.expected = self.expected.replace(old, new)
+        # Do not depend on the live MRC queue remaining exhausted.
+        tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
+        (self.logs / "quarantine.json").write_text(json.dumps({
+            task["id"]: {"time": "2026-12-23T10:00:00+00:00", "base": "a" * 40, "reason": "fixture"}
+            for task in tasks
+        }), encoding="utf-8")
+
+    def setUp(self):
+        super().setUp()
+        self.job = self.isolate(self.path)
+        self.verdict()
+
+    def verdict(self, decision="ACCEPT"):
+        from test_change_critic import approval as change_approval
+        (self.base / "reply").write_text(change_approval("0" * 16, decision), encoding="utf-8")
+
+    def fire(self, *flags, expected_exit=0):
+        logs = set(self.logs.glob("run-*.log"))
+        result = self.invoke(sys.executable, "-B", "-c", LAUNCH, *flags, self.origin.as_uri())
+        self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+        log, = set(self.logs.glob("run-*.log")) - logs
+        rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
+        self.assertEqual(self.git("worktree", "list", "--porcelain").count("worktree "), 1)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", BRANCH, cwd=self.origin))
+        return rows
+
+    def assert_delivery(self, tree):
+        self.assertEqual(self.git("rev-parse", "HEAD^"), self.before)
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), tree)
+        self.assertEqual(set(self.git("diff", "--name-only", self.before, "HEAD").splitlines()),
+                         {self.path, "AUTONOMY-RUNLOG.md"})
+        self.assertEqual((self.repo / self.path).read_bytes(), self.expected)
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["change"])
+        self.assertEqual(len(self.server.requests), 1)
+
+    def test_code_dry_run_then_delivery(self):
+        dry = self.fire("--dry-run")
+        self.assertEqual([r["task"] for r in dry if r["event"] == "implementation_selected"],
+                         [self.job["id"]])
+        self.assertFalse(self.server.requests)
+        self.assertFalse((self.base / "calls").exists())
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        rows = self.fire()
+        events = [r["event"] for r in rows]
+        self.assertEqual([r["suite"] for r in rows if r["event"] == "implementation_tests_pass"],
+                         ["test_code_repairs.py"])
+        self.assertLess(events.index("verified"), events.index("judge_start"))
+        self.assertLess(events.index("judge_pass"), events.index("committed"))
+        self.assertIn("pushed", events)
+        self.assert_delivery(next(r["tree"] for r in rows if r["event"] == "verified"))
+
+    def preview(self):
+        rows = self.fire("--preview")
+        tree, = [r["tree"] for r in rows if r["event"] == "preview_complete"]
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        saved = json.loads((self.logs / "approved-preview.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["kind"], saved["id"], saved["base"], saved["tree"]),
+                         ("change", self.job["id"], self.before, tree))
+        self.assertEqual(len(self.server.requests), 1)
+        return tree
+
+    def test_report_preview_promotion(self):
+        tree = self.preview()
+        rows = self.fire("--promote-preview")
+        self.assertIn("preview_replayed", {r["event"] for r in rows})
+        self.assertEqual([r["suite"] for r in rows if r["event"] == "implementation_tests_pass"],
+                         ["test_report_repairs.py"])
+        self.assert_delivery(tree)
+        self.assertFalse((self.logs / "approved-preview.json").exists())
+
+    def test_stale_change_preview_refused(self):
+        self.preview()
+        self.git("commit", "--allow-empty", "-m", "Advance base without changing the target")
+        self.git("fetch", self.repo.as_uri(), f"HEAD:refs/heads/{BRANCH}", cwd=self.origin)
+        self.git("fetch", "origin")
+        advanced = self.git("rev-parse", "HEAD")
+        rows = self.fire("--promote-preview", expected_exit=1)
+        self.assertNotIn("committed", {r["event"] for r in rows})
+        self.assertEqual(self.git("rev-parse", "HEAD"), advanced)
+        self.assertEqual(len(self.server.requests), 1)
+
+    def test_wrong_change_binding_never_publishes(self):
+        self.server.replies.extend(self.server.replies[:1])
+        (self.base / "wrong-binding").touch()
+        rows = self.fire(expected_exit=1)
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["change"] * 3)
+        self.assertFalse({"judge_pass", "committed", "pushed"} & {r["event"] for r in rows})
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+
+    def test_deferred_job_held_then_advisory_fallback(self):
+        self.verdict("DEFER")
+        rows = self.fire(expected_exit=1)
+        self.assertIn("implementation_held", {r["event"] for r in rows})
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+        (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
+        rows = self.fire()
+        self.assertIn("review_complete", {r["event"] for r in rows})
+        self.assertEqual((self.base / "calls").read_text().splitlines(), ["change", "project"])
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
+
+
+class PipelineTest(Checkout):
+    def seed(self):
+        if self._testMethodName == "test_delivery":
+            reset_stub(self.repo)
+        else:
+            reset_revision(self.repo)
+            if self._testMethodName == "test_promote_refuses_wrong_task":
+                # Unblocking NET-004 must select a different task, not an empty queue.
+                reset_stub(self.repo, 4)
+        if self._testMethodName == "test_review_only_bypasses_sync_and_queue":
+            # An intentionally unresolved handoff in the disposable report only.
+            report = self.repo / REPORT
+            report.write_bytes((OPEN_ITEM + "\n").encode() + report.read_bytes())
+        tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
+        (self.base / "verdict").write_text(approval(VALID, tasks[0]), encoding="utf-8")
+        # Leave just one eligible card, even if more Drafts have shipped since.
+        (self.logs / "quarantine.json").write_text(json.dumps({
+            task["id"]: {"time": "2026-12-23T10:00:00+00:00", "base": "a" * 40,
+                         "reason": "fixture"} for task in tasks if task["id"] != ITEM
+        }), encoding="utf-8")
+        if any(task["status"] == "done" for task in tasks):
+            import review
+            state = review.load(self.repo, self.logs)
+            state["pairs"] = sum(task["status"] == "done" for task in tasks) // 2
+            review.save(self.logs / "review-state.json", state)
 
     def cycle(self, reply, expected_exit):
         (self.base / "reply").write_text(reply, encoding="utf-8")
@@ -241,8 +393,9 @@ class PipelineTest(unittest.TestCase):
                       (self.repo / CARD).read_text(encoding="utf-8"))
         self.assertIn(ITEM, self.git("diff", self.before, "HEAD", "--", "AUTONOMY-RUNLOG.md"))
 
-        # The next scheduled firing has no eligible card. It must keep working,
+        # With no eligible card or repair, the next firing must keep working,
         # but cannot create a second commit, change the queue or write the repo.
+        self.isolate()
         head = self.git("rev-parse", "HEAD")
         (self.base / "reply").write_text('{"findings":[]}', encoding="utf-8")
         result = self.invoke(sys.executable, "-B", "-c", LAUNCH, self.origin.as_uri())
