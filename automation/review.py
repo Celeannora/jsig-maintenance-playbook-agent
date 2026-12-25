@@ -23,6 +23,7 @@ FOCI = (
 PASSES = 3
 COOLDOWN = timedelta(days=7)
 MAX_FINDINGS = 1000
+MAX_DECISION_PATHS = 256
 MAX_MISSED = 128
 OPEN_WORK = re.compile(r"\[ \]|\b(?:TODO|TBD|FIXME|unresolved|pending|blocked|deferred|stub)\b"
                        r"|\b(?:open questions?|decision needed|not yet|needs review)\b", re.I)
@@ -439,9 +440,21 @@ def retain(state, details, items, lines):
     for item in items:
         n = item["line"]
         ref = f"{details['path']}:{n}"
-        if overlapping(prior_records(state, details["path"]), details["path"], {n: lines[n]}):
+        name = details["path"]
+        if overlapping(prior_records(state, name), name, {n: lines[n]}):
+            # A newly recognized decision outranks an earlier advisory, even
+            # across project moves or when the primary store is full.
+            if item.get("needs_human_decision") is True:
+                for group in state["findings"].values():
+                    for key, previous in group.items():
+                        if key.startswith(name + ":") and overlapping({key: previous}, name, {n: lines[n]}):
+                            previous["needs_human_decision"] = True
             duplicates += 1
         elif total + added >= MAX_FINDINGS:
+            if item.get("needs_human_decision") is True:
+                blocked = set(state.get("decision_overflow", [])) | {name}
+                state["decision_overflow"] = (["*"] if "*" in blocked or len(blocked) > MAX_DECISION_PATHS
+                                              else sorted(blocked))
             overflow += 1
         else:
             identity = evidence_id(lines[n])

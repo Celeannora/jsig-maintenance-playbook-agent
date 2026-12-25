@@ -27,6 +27,24 @@ def payload(request):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_human_veto_survives_deduplication_movement_and_capacity(self):
+        for line in (1, 5):
+            state = {"findings": {}}
+            details = {"project": "old", "path": "report.md"}
+            advisory = dict(ITEM, needs_human_decision=False)
+            review.retain(state, details, [advisory], {1: "Open item"})
+            moved = dict(details, project="report-quality")
+            with patch.object(review, "MAX_FINDINGS", 1):
+                result = review.retain(state, moved, [dict(ITEM, line=line)], {line: "Open item"})
+                self.assertEqual(result, (0, 1, 0))
+                review.retain(state, details, [advisory], {1: "Open item"})
+                self.assertTrue(state["findings"]["old"]["report.md:1"]["needs_human_decision"])
+                review.retain(state, moved, [ITEM], {1: "Open item on a new line"})
+                self.assertEqual(state["decision_overflow"], ["report.md"])
+                with patch.object(review, "MAX_DECISION_PATHS", 1):
+                    review.retain(state, dict(moved, path="other.md"), [ITEM], {1: "Open item"})
+                    self.assertEqual(state["decision_overflow"], ["*"])
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
