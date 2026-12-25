@@ -7,7 +7,10 @@ MAINTENANCE-PLAN.md
 PROGRESS.md
 README.md
 automation/README.md
+automation/inference.py
+automation/operations.py
 automation/orchestrator.py
+automation/preview_store.py
 automation/quality.py
 automation/review.py
 automation/run-autonomous-check.ps1
@@ -16,8 +19,11 @@ automation/strata.py
 automation/tasks.json
 automation/tests/test_crosswalk.py
 automation/tests/test_handbook.py
+automation/tests/test_inference.py
+automation/tests/test_operations.py
 automation/tests/test_orchestrator.py
 automation/tests/test_pipeline.py
+automation/tests/test_preview_store.py
 automation/tests/test_quality.py
 automation/tests/test_registry.py
 automation/tests/test_review.py
