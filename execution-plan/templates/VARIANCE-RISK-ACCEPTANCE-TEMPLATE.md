@@ -55,9 +55,9 @@
 
 ## 4. RACI (Severity-Tiered)
 
-The sign-off chain scales with the finding's CAT level. ISSM is a **standing reviewer at every tier** regardless of who holds final accept/reject authority.
+The operational sign-off chain scales with the finding's CAT level. ISSM is a **standing reviewer at every tier**. Routing does not grant formal risk acceptance authority.
 
-| CAT Level | Responsible (prepares record) | Accountable (final accept/reject authority) | Consulted | Informed | Evidence Owner | Escalation Owner |
+| CAT Level | Responsible (prepares record) | Accountable (operational routing) | Consulted | Informed | Evidence Owner | Escalation Owner |
 |---|---|---|---|---|---|---|
 | CAT I | ISSO or Privileged User who identified the finding | **AO / DAO** | ISSM, Information Owner/Steward | Risk Executive Function, CISO | ISSO | ISSM |
 | CAT II | ISSO or Privileged User who identified the finding | **ISSM** | Information Owner/Steward | AO/DAO (Informed only) | ISSO | ISSM |
@@ -72,7 +72,7 @@ The sign-off chain scales with the finding's CAT level. ISSM is a **standing rev
 3. Fill in Section 2's Detection Date/Method by hand. Expected result: a specific date and named detection method, never left blank.
 4. Fill in Section 6 (Validation) with the actual observed state of the asset. Expected result: a factual, first-person account of what was checked and what was found — not a restatement of the official check text.
 5. Route the draft to the Consulted roles from Section 4 for comments before requesting sign-off. Expected result: comments (or explicit "no comment") recorded in Section 9.
-6. Route to the Accountable role from Section 4 for the risk decision. Do not proceed to Closure until this signature is captured.
+6. Obtain the Section 4 Accountable role's operational sign-off. Before closing as accepted, record the authorized official's signed decision and the applicable authority or delegation reference in Section 10.
 
 ## 6. Validation
 
@@ -129,9 +129,11 @@ The sign-off chain scales with the finding's CAT level. ISSM is a **standing rev
 | Preparer | | | | |
 | ISSM (standing reviewer, all tiers) | | | | |
 | Accountable role per Section 4 (AO/DAO, ISSM, or ISSO as applicable) | | | | |
+| Authorized official (formal risk acceptance only) | | | | |
 
 | Field | Value |
 |---|---|
+| Authority reference (required for formal risk acceptance) | *(document ID, date and applicable scope)* |
 | Actual Completion Date | |
 | Evidence Verified By | |
 | Next Due Date (re-review) | *(per Section 2 SLA)* |

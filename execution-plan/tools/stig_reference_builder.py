@@ -465,6 +465,12 @@ def build_reference_db(intake_dir, output_path):
             total_parsed += 1
         print(f"  -> {len(findings)} findings ({findings[0]['benchmark_title']})")
 
+    if tmp_dir:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    if not all_findings:
+        print("No usable STIG findings; database left unchanged.", file=sys.stderr)
+        return None
+
     db = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source_files": source_files,
@@ -472,17 +478,18 @@ def build_reference_db(intake_dir, output_path):
         "findings": all_findings,
     }
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(db, f, indent=2, ensure_ascii=False)
+    directory = os.path.dirname(output_path) or "."
+    os.makedirs(directory, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory) as staging:
+        staged = os.path.join(staging, "reference.json")
+        with open(staged, "w", encoding="utf-8") as f:
+            json.dump(db, f, indent=2, ensure_ascii=False)
+        os.replace(staged, output_path)
 
     print(f"\nBuilt reference database: {output_path}")
     print(f"  .zip packages imported: {len(zip_files)}")
     print(f"  Benchmark files parsed: {len(source_files)}")
     print(f"  Unique finding IDs:     {len(all_findings)}")
-
-    if tmp_dir:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
 
     return db
 
@@ -525,7 +532,8 @@ def main():
         result = fetch_compilation(args.dest, args.max_months_back)
         sys.exit(0 if result else 1)
     elif args.command == "build":
-        build_reference_db(args.intake_dir, args.output)
+        if not build_reference_db(args.intake_dir, args.output):
+            sys.exit(1)
     elif args.command == "lookup":
         sys.exit(lookup(args.output, args.id))
 

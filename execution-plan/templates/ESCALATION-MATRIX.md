@@ -46,6 +46,8 @@ These windows apply whether the eventual decision is remediation, a compensating
 
 ## 4. Escalation Chain
 
+The CAT tiers identify operational routing and review responsibilities. Neither a RACI assignment nor an escalation grants formal risk acceptance authority. Before closing a finding as accepted, record the authorized official's signed decision and an authority reference to the applicable program authorization or delegation (document ID, date and scope) in Section 10 of the [variance record](VARIANCE-RISK-ACCEPTANCE-TEMPLATE.md).
+
 1. **Preparer/finder** identifies the issue and opens the runbook or variance record. If unsure whether it rises to a reportable finding, treat it as one and let the reviewer downgrade it — never suppress at this stage.
 2. **First-line reviewer** (role varies by task — see the task's own RACI in Section 4 of its runbook) confirms the finding and severity within 1 business day of detection.
 3. **Escalation Owner** (ISSM by default, unless the task's runbook names a different Escalation Owner) is notified immediately for CAT I/Critical findings, and at the next standing review for CAT II/III.

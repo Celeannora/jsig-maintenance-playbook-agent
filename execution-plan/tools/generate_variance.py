@@ -569,7 +569,7 @@ def render_variance_record_markdown(finding, id_type, args, ctx):
 | Role | Assignment |
 |---|---|
 | Responsible (prepares record) | {raci['responsible']} |
-| **Accountable (final accept/reject authority)** | **{raci['accountable']}** |
+| **Accountable (operational routing)** | **{raci['accountable']}** |
 | Consulted | {raci['consulted']} |
 | Informed | {raci['informed']} |
 | Evidence Owner | ISSO |
@@ -581,7 +581,7 @@ def render_variance_record_markdown(finding, id_type, args, ctx):
 2. Fill in Section 2's Detection Method and Reporting Period.
 3. Complete Section 6 (Validation) with the actual observed state of the asset \u2014 first-person, factual, not a restatement of the official text below.
 4. Route the draft to the Consulted role(s) in Section 4 for comments before requesting sign-off.
-5. Route to the Accountable role in Section 4 for the risk decision. Do not proceed to Closure (Section 10) until that signature is captured.
+5. Obtain the Section 4 Accountable role's operational sign-off. Routing does not grant formal risk acceptance authority. Before closing as accepted, record the authorized official's signed decision and the applicable authority or delegation reference.
 
 ## 6. Validation
 
@@ -633,9 +633,11 @@ def render_variance_record_markdown(finding, id_type, args, ctx):
 | Preparer | {md_blank_cell(args.preparer)} | | | |
 | ISSM (standing reviewer, all tiers) | | | | |
 | **{raci['accountable']}** (Accountable per Section 4) | | | | |
+| Authorized official (formal risk acceptance only) | | | | |
 
 | Field | Value |
 |---|---|
+| Authority reference (required for formal risk acceptance) | *(document ID, date and applicable scope)* |
 | Next Due Date (re-review) | {due_date}, or sooner if the Decision above requires earlier follow-up |
 | Lessons Learned / Runbook Update Flag | *(fill in)* |
 
@@ -982,7 +984,7 @@ Structure per <code>execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.m
 <h2>4. RACI (Severity-Tiered &mdash; {esc(cat)})</h2>
 <table>
 <tr><th>Responsible (prepares record)</th><td>{esc(raci['responsible'])}</td></tr>
-<tr><th>Accountable (final accept/reject authority)</th><td class="accountable">{esc(raci['accountable'])}</td></tr>
+<tr><th>Accountable (operational routing)</th><td class="accountable">{esc(raci['accountable'])}</td></tr>
 <tr><th>Consulted</th><td>{esc(raci['consulted'])}</td></tr>
 <tr><th>Informed</th><td>{esc(raci['informed'])}</td></tr>
 <tr><th>Evidence Owner</th><td>ISSO</td></tr>
@@ -995,7 +997,7 @@ Structure per <code>execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.m
 <li>Fill in Section 2's Detection Method and Reporting Period.</li>
 <li>Complete Section 6 (Validation) with the actual observed state of the asset &mdash; first-person, factual, not a restatement of the official text below.</li>
 <li>Route the draft to the Consulted role(s) in Section 4 for comments before requesting sign-off.</li>
-<li>Route to the Accountable role in Section 4 for the risk decision. Do not proceed to Closure (Section 10) until that signature is captured.</li>
+<li>Obtain the Section 4 Accountable role's operational sign-off. Routing does not grant formal risk acceptance authority. Before closing as accepted, record the authorized official's signed decision and the applicable authority or delegation reference.</li>
 </ol>
 
 <h2>6. Validation</h2>
@@ -1042,8 +1044,10 @@ Structure per <code>execution-plan/templates/VARIANCE-RISK-ACCEPTANCE-TEMPLATE.m
 <tr><td>Preparer</td><td>{html_blank(args.preparer)}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>ISSM (standing reviewer, all tiers)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td class="accountable">{esc(raci['accountable'])} (Accountable per Section 4)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>Authorized official (formal risk acceptance only)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 </table>
 <table>
+<tr><th>Authority reference (required for formal risk acceptance)</th><td><span class="fill-in">(document ID, date and applicable scope)</span></td></tr>
 <tr><th>Next Due Date (re-review)</th><td>{esc(due_date)}, or sooner if the Decision above requires earlier follow-up</td></tr>
 <tr><th>Lessons Learned / Runbook Update Flag</th><td><span class="fill-in">(fill in)</span></td></tr>
 </table>
@@ -1235,7 +1239,7 @@ def run_interactive():
         print("\n  About to generate:")
         print(f"    Record ID:   {ctx['record_id']}")
         print(f"    Due date:    {ctx['due_date']} ({ctx['sla_days']}-day SLA for {cat})")
-        print(f"    Accountable: {ctx['raci']['accountable']}")
+        print(f"    Accountable (operational routing): {ctx['raci']['accountable']}")
         print(f"    Format(s):   {args.format}")
         print(f"    Output dir:  {os.path.join(args.output_dir, ID_TYPE_SUBFOLDER[id_type])}")
 
@@ -1287,7 +1291,8 @@ def _write_record(finding, id_type, args, ctx=None):
     print(f"  ID type:  {id_type}")
     print(f"  Finding:  {finding.get('title', '')}")
     print(f"  Severity: {cat}")
-    print(f"  Accountable role for final decision: {RACI_BY_CAT.get(cat, RACI_BY_CAT['CAT III'])['accountable']}")
+    print(f"  Accountable (operational routing): {ctx['raci']['accountable']}")
+    print("  Formal risk acceptance requires a signed decision and documented authority reference.")
     return written
 
 

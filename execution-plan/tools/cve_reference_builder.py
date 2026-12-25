@@ -85,9 +85,8 @@ official 120-day date-range limit does not apply to it at all) at
 NVD holds as of mid-2026, that is roughly 184 pages: about 20 minutes
 unauthenticated (5 req/30s) or about 2 minutes with an NVD_API_KEY
 (50 req/30s, https://nvd.nist.gov/developers/request-an-api-key). If it
-is interrupted (network blip, rate limit, etc.) it prints the exact
-`--start-index` to resume from -- it does not silently lose progress, but
-it also does not auto-retry, so re-run with that flag yourself.
+is interrupted or truncated, the previous file stays unchanged. Retry
+the entire command from the beginning; pages are not checkpointed.
 
 `mirror-update` is the repeatable "stay current" half: it re-queries NVD
 for everything published or modified since this file's last mirror/update
@@ -157,6 +156,7 @@ import json
 import lzma
 import os
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -336,7 +336,7 @@ def _fetch_page(params, api_key, timeout=30):
     params (dict). Returns the parsed JSON payload. Raises
     urllib.error.HTTPError / URLError on failure -- callers decide how to
     react (single-ID fetches fail closed and return None; mirror modes
-    print a resume hint and exit)."""
+    discard unfinished work and exit)."""
     url = f"{API_URL}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": "jsig-variance-tooling/1.0"})
     if api_key:
@@ -365,10 +365,14 @@ def fetch_cve(cve_id, api_key=None):
               f"downstream generation does not.", file=sys.stderr)
         return None
 
-    vulns = payload.get("vulnerabilities", [])
+    vulns = payload.get("vulnerabilities", []) if isinstance(payload, dict) else []
     if not vulns:
         print(f"  [NOT FOUND] {cve_id}: NVD has no record for this ID. Double-check the "
               f"CVE number (format: CVE-YYYY-NNNN...).", file=sys.stderr)
+        return None
+    if (not isinstance(vulns, list) or len(vulns) != 1 or not isinstance(vulns[0], dict)
+            or not isinstance(vulns[0].get("cve"), dict) or vulns[0]["cve"].get("id") != cve_id):
+        print(f"  [ERROR] Unexpected response for {cve_id}; cache unchanged.", file=sys.stderr)
         return None
     return parse_nvd_record(vulns[0]["cve"])
 
@@ -411,10 +415,11 @@ def _date_chunks(start_dt, end_dt, max_days=MAX_DATE_RANGE_DAYS):
 def _mirror_paginate(extra_params, api_key, delay, results_per_page, max_pages, label, start_index=0):
     """Paginate through /cves/2.0 for the given extra_params (date filters,
     or none at all for a full mirror), yielding parsed finding dicts one at
-    a time. Prints progress as it goes. On an unrecoverable HTTP/network
-    error, prints a resume hint (the failing startIndex) and calls
-    sys.exit(1) -- mirror modes fail closed rather than silently dropping
-    a partial page. start_index lets a full mirror resume mid-catalog."""
+    a time. Never return normally if a window is incomplete."""
+    if start_index or not 1 <= results_per_page <= RESULTS_PER_PAGE:
+        sys.exit("Full coverage requires start index zero and a valid page size.")
+    if max_pages is not None and max_pages < 1:
+        sys.exit("--max-pages must be positive.")
     page_num = 0
     total_results = None
     while True:
@@ -422,21 +427,29 @@ def _mirror_paginate(extra_params, api_key, delay, results_per_page, max_pages, 
         params.update(extra_params)
         try:
             payload = _fetch_page(params, api_key, timeout=60)
-        except (urllib.error.HTTPError, urllib.error.URLError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:
             print(f"  [ERROR] {label}: request failed at startIndex={start_index} ({e}).", file=sys.stderr)
-            print(f"  Resume this window with --start-index {start_index} (mirror only; "
-                  f"mirror-update re-runs its whole window on failure -- see MIRROR MODE docs).",
-                  file=sys.stderr)
+            print("  Cache unchanged. Retry the entire command from the beginning.", file=sys.stderr)
             sys.exit(1)
 
+        if not isinstance(payload, dict):
+            sys.exit("Invalid response; cache unchanged.")
+        total = payload.get("totalResults")
+        vulns = payload.get("vulnerabilities")
+        if (type(total) is not int or total < 0 or not isinstance(vulns, list)
+                or payload.get("startIndex", start_index) != start_index
+                or (total_results is not None and total != total_results)
+                or len(vulns) != min(results_per_page, total - start_index)):
+            sys.exit("Incomplete or inconsistent page; cache unchanged. Retry the entire command.")
         if total_results is None:
-            total_results = payload.get("totalResults", 0)
+            total_results = total
             print(f"  {label}: {total_results} record(s) match this query.")
             if total_results == 0:
                 return
 
-        vulns = payload.get("vulnerabilities", [])
         for v in vulns:
+            if not isinstance(v, dict) or not isinstance(v.get("cve"), dict) or not v["cve"].get("id"):
+                sys.exit("Invalid record; cache unchanged.")
             yield parse_nvd_record(v["cve"])
         page_num += 1
         seen = min(start_index + len(vulns), total_results)
@@ -447,9 +460,7 @@ def _mirror_paginate(extra_params, api_key, delay, results_per_page, max_pages, 
         if start_index >= total_results:
             return
         if max_pages and page_num >= max_pages:
-            print(f"  Reached --max-pages ({max_pages}); stopping early. "
-                  f"Resume with --start-index {start_index}.")
-            return
+            sys.exit("Incomplete refresh at --max-pages; cache unchanged. Retry without the cap.")
         time.sleep(delay)
 
 
@@ -582,9 +593,14 @@ def _fetch_and_merge_year(year, db, max_retries, retry_delay):
               f"skipping this year's import rather than trusting unverified data.", file=sys.stderr)
         return 0, False
 
+    if not isinstance(cve_items, list) or not cve_items or not all(
+            isinstance(v, dict) and v.get("id") for v in cve_items):
+        print(f"    [FAIL] {year}: empty or invalid archive", file=sys.stderr)
+        return 0, False
     added = 0
     for vuln in cve_items:
         finding = parse_nvd_record(vuln)
+        finding["source"] = COMMUNITY_FEED_LABEL
         db["findings"][finding["cve_id"]] = finding
         added += 1
     print(f"    [OK] {year}: {len(cve_items)} record(s)")
@@ -610,7 +626,8 @@ def cmd_mirror_community_bulk(output_path, max_retries=DEFAULT_COMMUNITY_RETRIES
     theory that a transient outage affecting one host/CDN edge often
     clears within the time it takes to fetch the other ~25 years. Only a
     year that fails every pass is left for the user to re-run manually."""
-    db = load_db(output_path)
+    db = {"findings": {}}
+    started = datetime.now(timezone.utc).isoformat()
     years = _community_feed_years()
     print(f"Starting community bulk mirror -> {output_path}")
     print(f"  Source: {COMMUNITY_FEED_LABEL}")
@@ -638,18 +655,15 @@ def cmd_mirror_community_bulk(output_path, max_retries=DEFAULT_COMMUNITY_RETRIES
                 still_pending.append(year)
         pending = still_pending
 
-    db["last_full_mirror_at"] = datetime.now(timezone.utc).isoformat()
+    if pending or not added:
+        sys.exit(f"Community mirror incomplete; outstanding years: {pending}. "
+                 "Cache unchanged. Retry the entire community mirror.")
+    db["last_full_mirror_at"] = started
     db["last_mirror_source"] = COMMUNITY_FEED_LABEL
     save_db(db, output_path)
 
     print(f"\nCommunity bulk mirror complete: {added} record(s) fetched this run, "
           f"{db['finding_count']} total cached -> {output_path}")
-    if pending:
-        print(f"  {len(pending)} year(s) failed every retry pass and were skipped: {pending}")
-        print("  Re-run 'mirror --source community-bulk' to retry -- already-imported years "
-              "are simply overwritten again, so this is safe to repeat. If failures persist, "
-              "try --retries/--retry-delay/--year-retry-passes with higher values, or a more "
-              "stable network path (this feed is served from GitHub release assets).")
     print("  Note: this data came from a third-party community mirror, not NVD directly.")
     print("  For an NVD-direct mirror instead, run: python3 cve_reference_builder.py mirror --source nvd")
 
@@ -663,16 +677,18 @@ def load_db(output_path):
 
 def save_db(db, output_path):
     db["generated_at"] = datetime.now(timezone.utc).isoformat()
-    db["source"] = SOURCE_LABEL
+    db["source"] = db.get("last_mirror_source", SOURCE_LABEL)
     db["finding_count"] = len(db["findings"])
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        if db["finding_count"] > COMPACT_WRITE_THRESHOLD:
-            # Full-mirror scale: compact JSON keeps the file meaningfully
-            # smaller with no loss of data (see MIRROR MODE docs above).
-            json.dump(db, f, ensure_ascii=False, separators=(",", ":"))
-        else:
-            json.dump(db, f, indent=2, ensure_ascii=False)
+    directory = os.path.dirname(output_path) or "."
+    os.makedirs(directory, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory) as staging:
+        staged = os.path.join(staging, "reference.json")
+        with open(staged, "w", encoding="utf-8") as f:
+            if db["finding_count"] > COMPACT_WRITE_THRESHOLD:
+                json.dump(db, f, ensure_ascii=False, separators=(",", ":"))
+            else:
+                json.dump(db, f, indent=2, ensure_ascii=False)
+        os.replace(staged, output_path)
 
 
 def cmd_fetch(args):
@@ -720,10 +736,10 @@ def cmd_fetch_list(args):
         if i < len(ids) - 1:
             time.sleep(args.delay)
 
+    if failed:
+        sys.exit(f"Failed/not found: {', '.join(failed)}. Cache unchanged.")
     save_db(db, args.output)
     print(f"\nFetched and cached {fetched}/{len(ids)} CVE(s) -> {args.output}")
-    if failed:
-        print(f"  Failed/not found: {', '.join(failed)}")
 
 
 def cmd_lookup(args):
@@ -739,19 +755,20 @@ def cmd_lookup(args):
 
 
 def cmd_mirror(args):
+    if args.start_index:
+        sys.exit("No saved checkpoints. Retry the full mirror from the beginning.")
     if args.source == "community-bulk":
         cmd_mirror_community_bulk(args.output, max_retries=args.retries,
                                    retry_delay=args.retry_delay,
                                    year_retry_passes=args.year_retry_passes)
         return
 
-    db = load_db(args.output)
+    db = {"findings": {}}
+    started = datetime.now(timezone.utc).isoformat()
     delay = args.delay if args.delay is not None else (
         DEFAULT_MIRROR_DELAY_WITH_KEY if args.api_key else DEFAULT_DELAY_SECONDS
     )
     print(f"Starting full NVD mirror -> {args.output}")
-    if args.start_index:
-        print(f"  Resuming from startIndex={args.start_index}")
     added = 0
     for finding in _mirror_paginate(
         extra_params={},
@@ -765,7 +782,9 @@ def cmd_mirror(args):
         db["findings"][finding["cve_id"]] = finding
         added += 1
 
-    db["last_full_mirror_at"] = datetime.now(timezone.utc).isoformat()
+    if not added or len(db["findings"]) != added:
+        sys.exit("Empty or duplicate mirror records; cache unchanged.")
+    db["last_full_mirror_at"] = started
     db["last_mirror_source"] = SOURCE_LABEL
     save_db(db, args.output)
     print(f"\nMirror complete: {added} record(s) fetched this run, "
@@ -776,6 +795,9 @@ def cmd_mirror(args):
 
 def cmd_mirror_update(args):
     db = load_db(args.output)
+    if db.get("last_mirror_source") == COMMUNITY_FEED_LABEL:
+        sys.exit("Community snapshot: refresh with mirror --source community-bulk, "
+                 "or build an NVD baseline before using mirror-update.")
 
     since_str = args.since or db.get("last_incremental_update_at") or db.get("last_full_mirror_at")
     if not since_str:
@@ -879,8 +901,7 @@ def main():
     mirror_p.add_argument("--api-key", **common_key)
     mirror_p.add_argument("--delay", **common_mirror_delay)
     mirror_p.add_argument("--start-index", type=int, default=0, dest="start_index",
-                           help="Resume a previously-interrupted mirror from this NVD result "
-                                "offset (printed on failure)")
+                           help="Only zero is supported; incomplete pages are not persisted")
     mirror_p.add_argument("--max-pages", **common_max_pages)
     mirror_p.add_argument("--results-per-page", type=int, default=RESULTS_PER_PAGE, dest="results_per_page",
                            help=f"Records per NVD page, max 2000 (default: {RESULTS_PER_PAGE})")
