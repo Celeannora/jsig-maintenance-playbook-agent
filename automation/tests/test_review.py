@@ -302,7 +302,7 @@ class ReviewTests(unittest.TestCase):
         reports = projects["report-quality"][1]
         self.assertEqual(code[0], "automation/orchestrator.py")
         self.assertIn("automation/tests/test_pipeline.py", code)
-        self.assertIn(".pi/extensions/jsig.ts", code)
+        self.assertIn("automation/run-autonomous-check.ps1", code)
         self.assertIn("execution-plan/mrc-cards/scripts/MRC-OPS-084.ps1", code)
         self.assertEqual(reports[0], "reference/crosswalk/COMPLETION_REPORT.md")
         self.assertIn("execution-plan/tools/generate_variance.py", reports)

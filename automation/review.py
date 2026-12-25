@@ -64,13 +64,13 @@ CODE = interleave(
      "orchestrator worker review quality operations inference preview_store strata".split()],
     ["automation/tests/test_" + p + ".py" for p in
      ("orchestrator worker review quality pipeline tooling handbook crosswalk inference operations "
-      "pi_extension preview_store registry strata reporting").split()],
+      "preview_store registry strata reporting").split()],
     ["execution-plan/tools/" + p + ".py" for p in
      ("card_registry check_links check_cadence check_manifest start_here build_mrc_cards "
       "build_control_language_crosswalk build_control_title_index build_mrc_control_action_matrix "
       "build_mrc_control_table build_network_infra_tasking build_operational_tasking build_raci_matrix "
       "build_role_task_index cve_reference_builder nessus_reference_builder stig_reference_builder").split()],
-    [".pi/extensions/jsig.ts", "automation/run-autonomous-check.ps1", "start_here.py",
+    ["automation/run-autonomous-check.ps1", "start_here.py",
      "execution-plan/mrc-cards/scripts/verify_scripts.ps1"],
     [f"execution-plan/mrc-cards/scripts/MRC-OPS-{n:03}.ps1" for n in range(1, 85)
      if n not in (22, 28, 30, 37, 78, 79, 80)],
