@@ -92,6 +92,20 @@ class WorkerTests(unittest.TestCase):
     def test_revision(self):
         self.assertEqual(self.task["status"], "revise")
         card = self.root / worker._path(self.task)
+        queue = self.root / worker.QUEUE
+        source = card.read_bytes().replace(b"\r\n", b"\n")
+        tasks = queue.read_bytes().replace(b"\r\n", b"\n")
+        for newline, queue_newline in ((b"\r\n", b"\n"), (b"\n", b"\r\n")):
+            with self.subTest(newline=newline, queue_newline=queue_newline):
+                card.write_bytes(source.replace(b"\n", newline))
+                queue.write_bytes(tasks.replace(b"\n", queue_newline))
+                self.check_revision(card)
+                self.assertEqual(card.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", newline),
+                                 card.read_bytes())
+                self.assertEqual(queue.read_bytes(), tasks.replace(b'"revise"', b'"done"', 1)
+                                 .replace(b"\n", queue_newline))
+
+    def check_revision(self, card):
         before = card.read_bytes()
         prompt = worker.build_prompt(self.root, self.task)
         if b"approved closure record set" in before:
