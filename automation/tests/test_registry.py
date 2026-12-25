@@ -111,11 +111,11 @@ for family, (_, _, name) in card_registry.FAMILIES.items():
         self.assertIn("script", self.command("card_registry", "--check", success=False))
 
     def test_promotion_requires_authored_card(self):
-        records = json.loads(self.registry.read_text(encoding="utf-8"))
-        key = next((k for k, v in records.items() if k.startswith("MRC-NET-") and v["status"] == "Stub"), None)
-        if not key:
-            self.skipTest("all network cards are authored")
-        number = str(int(key[-3:]))
+        from test_worker import reset_stub
+        (self.root / "automation").mkdir()
+        shutil.copy2(REPO / "automation/tasks.json", self.root / "automation")
+        reset_stub(self.root, 4)
+        key, number = "MRC-NET-004", "4"
         self.command("card_registry", "--promote-net", number, success=False)
         card = self.cards / "network-infra" / (key + ".md")
         lines = card.read_text(encoding="utf-8").splitlines()

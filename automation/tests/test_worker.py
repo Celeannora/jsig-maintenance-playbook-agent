@@ -48,6 +48,12 @@ def reset_revision(root: Path):
     if data["tasks"][0]["status"] == "done":
         data["tasks"][0]["status"] = "revise"
         queue.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Ensure a real procedure diff even if the shipped Draft matches VALID.
+        card = root / worker._path(data["tasks"][0])
+        raw = card.read_bytes()
+        newline = b"\r\n" if b"\r\n" in raw else b"\n"
+        marker = b"## 5. Procedure" + newline
+        card.write_bytes(raw.replace(marker, marker + b"1. Compare the approved closure record set." + newline, 1))
     if data["tasks"][0]["status"] != "revise":
         raise ValueError("Expected NET-003 Draft")
 

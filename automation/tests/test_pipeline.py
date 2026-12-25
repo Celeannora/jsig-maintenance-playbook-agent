@@ -139,6 +139,9 @@ class PipelineTest(unittest.TestCase):
             reset_stub(self.repo)
         else:
             reset_revision(self.repo)
+            if self._testMethodName == "test_promote_refuses_wrong_task":
+                # Unblocking NET-004 must select a different task, not an empty queue.
+                reset_stub(self.repo, 4)
         tasks = json.loads((self.repo / "automation/tasks.json").read_text(encoding="utf-8"))["tasks"]
         (self.base / "verdict").write_text(approval(VALID, tasks[0]), encoding="utf-8")
         self.logs.mkdir()
@@ -244,11 +247,13 @@ class PipelineTest(unittest.TestCase):
 
         before = snapshot()
         blocked = (self.logs / "quarantine.json").read_bytes()
+        state = self.logs / "review-state.json"
+        prior = state.read_bytes() if state.exists() else None
         result = self.invoke(sys.executable, "automation/orchestrator.py", "--preview")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(snapshot(), before)
         self.assertEqual((self.logs / "quarantine.json").read_bytes(), blocked)
-        self.assertFalse((self.logs / "review-state.json").exists())
+        self.assertEqual(state.read_bytes() if state.exists() else None, prior)
         self.assertEqual((self.base / "calls").read_text().splitlines(), ["author", "judge"])
         self.assertEqual((self.base / "models").read_text().splitlines(), [Q4, MUSE])
         changed = {line.split()[2][2:] for line in result.stdout.splitlines()
