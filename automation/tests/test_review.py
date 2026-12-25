@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "automation"))
 import orchestrator as runner
+import inference
 import review
 
 EMPTY = '{"findings":[]}'
@@ -184,6 +185,20 @@ class ReviewTests(unittest.TestCase):
         for reply in ("```json\n" + empty + "\n```\nLooks fine.", "Result: " + empty):
             with self.assertRaises(ValueError):
                 review.validate(reply, {1: "x"})
+
+    def test_tool_call_stream_is_classified_without_leaking_content(self):
+        stream = "\n".join(json.dumps({"type": "message_end", "message": m}) for m in (
+            {"role": "user", "content": "private"},
+            {"role": "assistant", "stopReason": "toolUse", "content": "private"},
+            {"role": "toolResult", "content": "private"},
+            {"role": "assistant", "stopReason": "stop", "content": "private"}))
+        with self.assertRaises(inference.ToolCall) as caught:
+            inference._assistant(stream)
+        self.assertIn("assistant:toolUse, toolResult, assistant:stop", str(caught.exception))
+        self.assertNotIn("private", str(caught.exception))
+        with self.assertRaises(inference.Unreadable) as caught:
+            inference._assistant("not json")
+        self.assertNotIsInstance(caught.exception, inference.ToolCall)
 
     def test_invalid_output_then_missed_then_recovery(self):
         self.model.side_effect = ["not JSON", VALID.replace("Open item", "Wrong text"), VALID]

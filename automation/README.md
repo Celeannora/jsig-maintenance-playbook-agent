@@ -483,7 +483,10 @@ JSON. Text outside the block is rejected. Two malformed replies produce
 `review_missed`, advance the cursor, log `review_postponed` and return
 nonzero. The slice is eligible again on a later pass. A provider process error
 or timeout leaves the cursor unchanged. A timeout or exhausted output budget
-also postpones a due review; a provider process error keeps it due.
+also postpones a due review, as does a Pi event stream without exactly one
+assistant reply. A provider process error keeps it due. A tool call counts as
+an unusable reply, and holds a live repair during critic review. The `failed`
+reason lists the message roles Pi returned, never their content.
 
 Every run that reaches the cycle ends with an `outcome` log line. Its `result`
 is `committed`, `reviewed`, `previewed`, `dry_run`, `held`,

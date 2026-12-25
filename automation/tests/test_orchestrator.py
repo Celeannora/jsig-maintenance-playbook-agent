@@ -265,7 +265,8 @@ class TestCycle(unittest.TestCase):
         self.unchanged()
 
     def test_unusable_due_review_is_postponed_so_repairs_resume(self):
-        for error in (review.ReviewMissed("missed"), inference.Truncated("length"), TimeoutError()):
+        for error in (review.ReviewMissed("missed"), inference.Truncated("length"), TimeoutError(),
+                      inference.Unreadable("stream")):
             with self.subTest(type(error).__name__), patch.object(review, "run", side_effect=error), \
                     patch.object(backlog, "review_due", return_value=True), \
                     patch.object(backlog, "reviewed") as reviewed:

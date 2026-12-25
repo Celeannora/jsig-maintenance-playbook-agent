@@ -7,6 +7,7 @@ import sys
 
 import backlog
 import change_critic
+import inference
 import orchestrator as runner
 import preview_store
 import quality
@@ -101,7 +102,7 @@ def run(root, logs, base, plan, log, budget, preview, promote):
                 log("judge_start", task=item, tree=tree)
                 verdict = judge(plan, base, tree, logs, log, budget)
                 log("judge_pass", task=item, tree=tree)
-            except runner.InvalidCritic as exc:
+            except (runner.InvalidCritic, inference.ToolCall) as exc:
                 if not preview:
                     backlog.hold(logs, plan)
                     log("implementation_held", task=item, stage="critic_format", reason=str(exc))

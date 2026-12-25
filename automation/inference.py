@@ -17,6 +17,37 @@ class Truncated(RuntimeError):
         self.model = model
 
 
+class Unreadable(RuntimeError):
+    """Pi's output did not contain exactly one assistant reply."""
+
+
+class ToolCall(Unreadable):
+    """The model tried to call a tool, so Pi ran a second turn."""
+
+
+def _unreadable(stream):
+    """Describe the stream's shape using fixed labels only, never its content."""
+    seen, unparsed, tool = [], 0, False
+    for line in stream.split("\n"):
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+            if event["type"] != "message_end":
+                continue
+            role, stop = event["message"]["role"], event["message"].get("stopReason")
+            role = role if role in ("user", "assistant", "toolResult") else "other"
+            if stop in ("stop", "length", "error", "aborted", "toolUse"):
+                role += ":" + stop
+            tool = tool or role in ("toolResult", "assistant:toolUse")
+            seen.append(role)
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            unparsed += 1
+    message = ("Invalid Pi event stream; expected one completed assistant message "
+               f"(saw {', '.join(seen[:8]) or 'no messages'}; unreadable lines: {unparsed})")
+    return (ToolCall if tool else Unreadable)(message)
+
+
 def _assistant(stream):
     """Accept one completed assistant message, not deltas or agent_end copies."""
     message = None
@@ -40,7 +71,7 @@ def _assistant(stream):
             raise ValueError
         return message
     except (ValueError, KeyError, TypeError, RecursionError):
-        raise RuntimeError("Invalid Pi event stream; expected one completed assistant message") from None
+        raise _unreadable(stream) from None
 
 
 def _result(stream, chosen, elapsed_ms, log, require):

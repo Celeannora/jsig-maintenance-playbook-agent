@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import tempfile
 
+import inference
 from quality import MISSION, unfence
 
 FOCI = (
@@ -538,11 +539,10 @@ def run(root, logs, base, dry, log, git, model, clean, now, pairs=None):
         log("review_withheld", project=project, path=name)
     for attempt in ((1, 2) if text else ()):
         # Process errors and timeouts propagate without advancing the cursor.
-        reply = model(request, logs)
         try:
-            items = validate(reply, lines)
+            items = validate(model(request, logs), lines)
             break
-        except (ValueError, RecursionError):
+        except (ValueError, RecursionError, inference.ToolCall):
             log("review_rejected", attempt=attempt, path=name)
             request = request.replace(DATA, RETRY + DATA, 1)
     if clean(root) != base:
