@@ -124,6 +124,12 @@ class TestInference(unittest.TestCase):
             self.assertNotIn("private", str(caught.exception))
             self.assertNotIn("private", str(self.log.mock_calls))
 
+    def test_setup_messages_before_the_reply_are_ignored(self):
+        setup = [json.dumps({"type": "message_end", "message": {"role": role, "content": "private"}})
+                 for role in ("system", "custom", "user")]
+        self.cmd.return_value = "\n".join([*setup, event()])
+        self.assertEqual(self.generate(), "example-answer")
+
     def test_unusable_reply_is_distinct_from_provider_error(self):
         for stream, expected in ((event(content=[]), inference.BadReply),
                                  (event(content=[{"type": "thinking"}]), inference.BadReply),

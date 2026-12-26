@@ -66,9 +66,14 @@ def _assistant(stream):
             if event["type"] != "message_end":
                 continue
             item = event["message"]
-            if item["role"] == "user":
+            role = item["role"]
+            if not isinstance(role, str):
+                raise ValueError
+            # Prompt, system and other setup messages are not replies. A tool
+            # result means the model started a second turn, so still reject it.
+            if role not in ("assistant", "toolResult"):
                 continue
-            if item["role"] != "assistant" or message is not None:
+            if role != "assistant" or message is not None:
                 raise ValueError
             message = item
         if message is None:
