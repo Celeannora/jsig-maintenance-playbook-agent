@@ -129,6 +129,12 @@ class TestDelivery(unittest.TestCase):
         for title in ("Queued for automatic fix (1)", "Needs your decision (1)",
                       "Not applied automatically (1)"):
             self.assertIn(title, text)
+        self.answer(FIXED)
+        self.run_job()
+        findings.write_plan(self.root, self.logs, self.base)
+        text = (self.logs / findings.PLAN).read_text(encoding="utf-8")
+        self.assertIn("Fixed: 1.", text)
+        self.assertNotIn("Run-together", text)
 
 
 if __name__ == "__main__":

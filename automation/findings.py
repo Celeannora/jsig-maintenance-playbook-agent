@@ -96,6 +96,11 @@ def _locate(lines, item):
     return found[0]
 
 
+def job_id(item):
+    key = f"finding\0{item.get('path')}\0{item.get('evidence_id')}"
+    return "JOB-" + sha256(key.encode()).hexdigest()[:16]
+
+
 def candidates(root, logs, base):
     """Return fixable findings, most important first. Reads committed bytes only."""
     items = list(_items(logs, root))
@@ -123,7 +128,7 @@ def candidates(root, logs, base):
         index = _locate(lines, item)
         if index is None:
             continue
-        job = "JOB-" + sha256(f"finding\0{path}\0{item['evidence_id']}".encode()).hexdigest()[:16]
+        job = job_id(item)
         if job in state["done"] or job in state["held"]:
             continue
         jobs.append(dict(id=job, path=path, index=index, track="report",
@@ -273,12 +278,15 @@ def write_plan(root, logs, base):
         return
     state = _state(logs)
     queued = candidates(root, logs, base)
-    auto = {(j["path"], j["finding"]["issue"]) for j in queued}
+    auto = {j["id"] for j in queued}
     groups = {"Queued for automatic fix": [], "Needs your decision": [],
-              "Not applied automatically": []}
+              "Set aside after a failed check": [], "Not applied automatically": []}
     for item in items:
-        key = (item.get("path"), str(item.get("issue", "")))
-        title = ("Queued for automatic fix" if key in auto else
+        key = job_id(item)
+        if key in state["done"]:
+            continue
+        title = ("Set aside after a failed check" if key in state["held"] else
+                 "Queued for automatic fix" if key in auto else
                  "Needs your decision" if item.get("needs_human_decision") is not False else
                  "Not applied automatically")
         clean = lambda v: "".join(c for c in str(v) if c.isprintable())[:400]
