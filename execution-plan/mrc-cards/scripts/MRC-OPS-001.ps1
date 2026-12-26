@@ -85,7 +85,7 @@ $scopes = if ($ComputerName) { $ComputerName } else { @('*') }
 
 function Write-ReportLine {
     param([string] $Line)
-    Add-Content -LiteralPath $OutputPath -Value $Line
+    Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8
 }
 
 function ConvertTo-DeltaHours {
