@@ -21,7 +21,11 @@ class Unreadable(RuntimeError):
     """Pi's output did not contain exactly one assistant reply."""
 
 
-class ToolCall(Unreadable):
+class BadReply(Unreadable):
+    """The model answered, but not with usable text. Not a provider outage."""
+
+
+class ToolCall(BadReply):
     """The model tried to call a tool, so Pi ran a second turn."""
 
 
@@ -87,14 +91,18 @@ def _result(stream, chosen, elapsed_ms, log, require):
         output_tokens=usage["output"], elapsed_ms=elapsed_ms)
     if stop == "length":
         raise Truncated("Pi output truncated at token limit", chosen)
+    if stop == "toolUse":
+        raise ToolCall("Pi assistant tried to call a tool")
     require(stop == "stop" and not message.get("errorMessage"), "Pi generation did not complete normally")
     content = message.get("content")
-    require(isinstance(content, list) and all(
-        isinstance(block, dict) and (block.get("type") == "thinking" or
-                                    (block.get("type") == "text" and isinstance(block.get("text"), str)))
-        for block in content), "Invalid Pi assistant content")
+    if not (isinstance(content, list) and all(
+            isinstance(block, dict) and (block.get("type") == "thinking" or
+                                         (block.get("type") == "text" and isinstance(block.get("text"), str)))
+            for block in content)):
+        raise BadReply("Invalid Pi assistant content")
     text = "".join(block["text"] for block in content if block["type"] == "text")
-    require(bool(text.strip()), "Pi assistant returned no text")
+    if not text.strip():
+        raise BadReply("Pi assistant returned no text")
     return text
 
 

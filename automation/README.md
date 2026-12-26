@@ -47,8 +47,8 @@ Each normal run handles one turn. It never combines a card and a repair.
 3. **Review turns.** A pair of completed Drafts triggers a review before
    another card, not before the first repair. After two delivered repairs,
    complete an advisory turn before another repair, including preview or
-   promotion. If that review gets only unusable replies, runs out of output
-   tokens or times out, it is postponed: the run reports the failure and
+   promotion. If that review fails for any reason, it is
+   postponed: the run reports the failure and
    repairs resume on the next run. The review comes due again after two
    more repairs. Repairs still need their own checks and critic approval.
    With no eligible work the runner checks the review rotation
@@ -482,11 +482,12 @@ Review replies may be bare JSON or one Markdown code block containing only
 JSON. Text outside the block is rejected. Two malformed replies produce
 `review_missed`, advance the cursor, log `review_postponed` and return
 nonzero. The slice is eligible again on a later pass. A provider process error
-or timeout leaves the cursor unchanged. A timeout or exhausted output budget
-also postpones a due review, as does a Pi event stream without exactly one
-assistant reply. A provider process error keeps it due. A tool call counts as
-an unusable reply, and holds a live repair during critic review. The `failed`
-reason lists the message roles Pi returned, never their content.
+or timeout leaves the cursor unchanged. Any failed review, including a provider
+error, postpones a due review so it cannot stall repairs. During critic review
+of a live repair, an unusable model reply (no text, a tool call, exhausted
+output budget or an invalid verdict) holds that job so the next run moves on.
+A provider error or timeout holds nothing. The `failed` reason lists the message
+roles Pi returned when its stream is unreadable, never their content.
 
 Every run that reaches the cycle ends with an `outcome` log line. Its `result`
 is `committed`, `reviewed`, `previewed`, `dry_run`, `held`,

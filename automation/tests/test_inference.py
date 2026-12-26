@@ -124,6 +124,18 @@ class TestInference(unittest.TestCase):
             self.assertNotIn("private", str(caught.exception))
             self.assertNotIn("private", str(self.log.mock_calls))
 
+    def test_unusable_reply_is_distinct_from_provider_error(self):
+        for stream, expected in ((event(content=[]), inference.BadReply),
+                                 (event(content=[{"type": "thinking"}]), inference.BadReply),
+                                 (event(stopReason="toolUse"), inference.ToolCall),
+                                 (event(stopReason="error", errorMessage="private"), RuntimeError),
+                                 (event(stopReason="aborted"), RuntimeError)):
+            self.cmd.return_value = stream
+            with self.subTest(stream=stream), self.assertRaises(expected) as caught:
+                self.generate()
+            if expected is RuntimeError:
+                self.assertNotIsInstance(caught.exception, inference.Unreadable)
+
     def test_profile_cleanup_on_failure(self):
         self.profile.side_effect = inference.strata.SelectionError("metadata unavailable")
         with self.assertRaises(inference.strata.SelectionError):

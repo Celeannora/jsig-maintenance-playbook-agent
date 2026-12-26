@@ -385,8 +385,8 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
         try:
             review.run(root, logs, base, dry, log, git,
                        lambda prompt, directory: budget.ask(prompt, directory, log), clean, now, pairs)
-        except (review.ReviewMissed, inference.Truncated, inference.Unreadable, TimeoutError):
-            # An unusable advisory reply must not stall independently checked repairs.
+        except Exception:
+            # No advisory review failure may stall independently checked repairs.
             settle_review()
             log("review_postponed")
             raise

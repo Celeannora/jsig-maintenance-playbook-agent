@@ -190,7 +190,7 @@ class TestCycle(unittest.TestCase):
         self.model.assert_not_called()
         self.unchanged()
 
-    def test_due_audit_clears_after_success_or_timeout_not_dry_or_provider_error(self):
+    def test_due_audit_clears_after_any_live_attempt_not_dry(self):
         self.ready_job(due=True)
         with patch.object(implementation, "run") as implement, patch.object(backlog, "reviewed") as done:
             self.cycle(dry=True)
@@ -199,7 +199,8 @@ class TestCycle(unittest.TestCase):
             self.model.side_effect = RuntimeError("provider down")
             with self.assertRaises(RuntimeError):
                 self.cycle()
-            done.assert_not_called()
+            done.assert_called_once_with(self.logs)
+            done.reset_mock()
             self.model.side_effect = TimeoutError("review timed out")
             with self.assertRaises(TimeoutError):
                 self.cycle()
@@ -266,7 +267,8 @@ class TestCycle(unittest.TestCase):
 
     def test_unusable_due_review_is_postponed_so_repairs_resume(self):
         for error in (review.ReviewMissed("missed"), inference.Truncated("length"), TimeoutError(),
-                      inference.Unreadable("stream")):
+                      inference.Unreadable("stream"), inference.BadReply("no text"),
+                      RuntimeError("provider"), ValueError("section missing")):
             with self.subTest(type(error).__name__), patch.object(review, "run", side_effect=error), \
                     patch.object(backlog, "review_due", return_value=True), \
                     patch.object(backlog, "reviewed") as reviewed:
@@ -274,13 +276,6 @@ class TestCycle(unittest.TestCase):
                     runner.cycle(self.root, self.logs, False, self.log, review_only=True)
                 reviewed.assert_called_once_with(self.logs)
                 self.log.assert_any_call("review_postponed")
-
-    def test_broken_provider_keeps_review_due(self):
-        with patch.object(review, "run", side_effect=RuntimeError("provider")), \
-                patch.object(backlog, "reviewed") as reviewed:
-            with self.assertRaises(RuntimeError):
-                runner.cycle(self.root, self.logs, False, self.log, review_only=True)
-            reviewed.assert_not_called()
 
     def test_outcome_names_what_the_run_achieved(self):
         for events, expected in (({"pushed", "failed"}, "committed"), ({"implementation_held", "failed"}, "held"),
@@ -377,6 +372,21 @@ class TestCycle(unittest.TestCase):
             self.assertEqual(self.scan.call_count, 2)
             ship.assert_not_called()
             done.assert_not_called()
+        self.unchanged()
+
+    def test_unusable_critic_reply_holds_the_job_but_outage_does_not(self):
+        job = self.ready_job()
+        for error, held in ((inference.BadReply("no text"), True), (inference.ToolCall("tool"), True),
+                            (inference.Truncated("length"), True), (inference.Unreadable("stream"), False),
+                            (runner.CommandFailed("provider"), False)):
+            with self.subTest(type(error).__name__), \
+                    patch.object(implementation, "prepare_change", side_effect=self.stage_fixture), \
+                    patch.object(implementation, "judge", side_effect=error), \
+                    patch.object(backlog, "hold") as hold, patch.object(runner, "ship") as ship:
+                with self.assertRaises(type(error)):
+                    self.cycle()
+                self.assertEqual(hold.call_args_list, [((self.logs, job),)] if held else [])
+                ship.assert_not_called()
         self.unchanged()
 
     def test_infrastructure_failure_never_counts_as_delivery_or_veto(self):
