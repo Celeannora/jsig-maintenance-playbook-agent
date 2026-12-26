@@ -611,7 +611,10 @@ class PipelineTest(Checkout):
         self.assertEqual(rows[-2]["error"], "CommandFailed")
         self.assertEqual(rows[-1]["result"], "failed")
         self.assertTrue((self.base / "profiles").exists())
-        self.assertEqual(state.read_bytes(), before)
+        # The fixture's blocked card is already done, so only that stale block is cleared.
+        self.assertEqual(json.loads(state.read_text(encoding="utf-8")), {})
+        self.assertIn("quarantine_cleared", {r["event"] for r in rows})
+        self.assertEqual([p.read_bytes() for p in self.logs.glob("quarantine-*.bak")], [before])
         self.assertEqual(self.git("rev-parse", "HEAD"), self.before)
 
     def test_invalid_response(self):
