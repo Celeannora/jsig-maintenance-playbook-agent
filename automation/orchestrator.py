@@ -342,6 +342,13 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
     if not review_only:
         state = logs / "quarantine.json"
         blocked = operations.load_quarantine(logs)
+        if blocked and not (dry or preview or promote):
+            # A block on a card that has since been completed is only stale bookkeeping.
+            done = {t["id"] for t in worker._queue(root)["tasks"] if t["status"] == "done"}
+            for stale in sorted(done & set(blocked)):
+                operations.release(logs, stale)
+                log("quarantine_cleared", task=stale)
+                del blocked[stale]
         log("excluded", ids=sorted(blocked))
         task = worker.select_task(root, set(blocked))
         # Count only completed queue items, not attempts, quarantines or dry runs.
@@ -352,6 +359,20 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
             snapshot = backlog.scan(root, logs, base)
             audit_due = snapshot["review_due"]
             plan = backlog.select(snapshot)
+            if not (audit_due or preview or promote):
+                import findings
+
+                job = findings.select(root, logs, base)
+                if job and (plan is None or findings.my_turn(logs)):
+                    log("implementation_selected", task=job["id"], path=job["path"],
+                        track="finding", base=base)
+                    require(clean(root) == base, "checkout changed during discovery")
+                    if dry:
+                        log("dry_run_complete", task=job["id"], prompt_chars=0)
+                        return
+                    return findings.run(root, logs, base, job, log, budget)
+                if plan and not dry:
+                    findings.yield_turn(logs)
             if plan:
                 import implementation
 
@@ -513,6 +534,18 @@ def outcome(events):
     return "nothing_to_do"
 
 
+def write_plan(args, logs, log):
+    """The plan is a convenience view. It never changes a run's result."""
+    if args.dry_run or args.preview:
+        return
+    try:
+        import findings
+
+        findings.write_plan(ROOT, logs, clean(ROOT))
+    except Exception as exc:
+        log("plan_skipped", error=type(exc).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--dry-run", action="store_true", help="offline gates and selection only")
@@ -598,7 +631,9 @@ def main():
                     operations.cleanup(logs, current=out.name)
                 cycle(ROOT, logs, args.dry_run, log, review_only=args.review_only,
                       preview=args.preview, promote=args.promote_preview)
+            write_plan(args, logs, log)
         except Exception as exc:
+            write_plan(args, logs, log)
             log("failed", error=type(exc).__name__, reason=str(exc)[:2000])
             log("outcome", result=outcome(seen), reason=str(exc)[:200])
             return 1

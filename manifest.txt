@@ -9,6 +9,7 @@ automation/README.md
 automation/backlog.py
 automation/change_critic.py
 automation/code_repairs.py
+automation/findings.py
 automation/implementation.py
 automation/inference.py
 automation/operations.py
@@ -26,6 +27,7 @@ automation/tests/test_backlog.py
 automation/tests/test_change_critic.py
 automation/tests/test_code_repairs.py
 automation/tests/test_crosswalk.py
+automation/tests/test_findings.py
 automation/tests/test_handbook.py
 automation/tests/test_implementation.py
 automation/tests/test_inference.py

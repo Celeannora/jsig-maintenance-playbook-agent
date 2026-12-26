@@ -161,6 +161,25 @@ To isolate Draft checks, run the same unittest command with
 `-p test_worker.py` for scope and policy or `-p test_quality.py` for critic
 verdicts. These tests use fixtures, not live records or model judgments.
 
+## Review finding fixes
+
+Each run assesses, plans or fixes. Reviews record an issue, next step and
+acceptance criteria. A later run may fix one finding, alternating with the
+predefined repairs. Only the cited line in an allowlisted document can change:
+the root and tool READMEs, role playbooks, runbooks and unsigned Draft cards.
+
+A rewrite is rejected if it changes links, code spans, numbers, role names,
+obligation or approval words, list markers or table columns. It must then pass
+the repository checks and a separate critic. A rejected fix is set aside. No
+file receives more than three automatic fixes. Findings that need a human
+decision, and all code findings, are never applied. The same model writes and
+judges, so read the commits: these checks limit damage, not every mistake.
+
+`plan.md` in the log directory lists what is queued, what needs your decision
+and what is not applied automatically. It is rewritten after each live run.
+
+A quarantine on a card whose task is now `done` is cleared automatically.
+
 ## Code and report repairs
 
 Run `py -3 -B -X utf8 automation/orchestrator.py --backlog` from a clean
