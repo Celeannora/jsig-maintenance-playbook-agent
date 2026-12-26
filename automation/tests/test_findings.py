@@ -134,7 +134,7 @@ class TestDelivery(unittest.TestCase):
         findings.write_plan(self.root, self.logs, self.base)
         text = (self.logs / findings.PLAN).read_text(encoding="utf-8")
         self.assertIn("Fixed: 1.", text)
-        self.assertNotIn("Run-together", text)
+        self.assertNotIn("`README.md`", text)
 
 
 if __name__ == "__main__":
