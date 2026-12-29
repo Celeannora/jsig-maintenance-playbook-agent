@@ -144,7 +144,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $writersChecked writer(s) checked; $failedWriters not-Stable."
 
 Write-Host "VSS writer check complete. $systems systems / $writersChecked writers checked / $failedWriters failed writers. Report: $OutputPath"
