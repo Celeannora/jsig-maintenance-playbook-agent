@@ -200,7 +200,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 
 $syncLabel = if ($results | Where-Object { $_.CheckName -eq 'WSUS-Sync' -and $_.Result -ne 'Pass' }) { 'Failed' } else { 'Ok' }
 Write-Host "WSUS health check complete. Sync: $syncLabel. Report: $OutputPath"
