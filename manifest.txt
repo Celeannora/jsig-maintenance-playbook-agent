@@ -63,10 +63,10 @@ execution-plan/initial-system-validation/New-ISVReport.ps1
 execution-plan/initial-system-validation/README.md
 execution-plan/initial-system-validation/SAMPLE/Initial-System-Validation-Report-SAMPLE.html
 execution-plan/initial-system-validation/SAMPLE/evidence-SAMPLE.json
+execution-plan/initial-system-validation/Test-IsvToolchain.ps1
 execution-plan/initial-system-validation/ad-group-map.example.json
 execution-plan/initial-system-validation/research_dell_bios.md
 execution-plan/initial-system-validation/research_hp_bios.md
-execution-plan/initial-system-validation/Test-IsvToolchain.ps1
 execution-plan/mrc-cards/MRC-CONTROL-FAMILY-INDEX.md
 execution-plan/mrc-cards/README.md
 execution-plan/mrc-cards/master/INDEX.md
