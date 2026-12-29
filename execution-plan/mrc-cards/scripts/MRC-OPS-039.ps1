@@ -151,7 +151,7 @@ Write-ReportLine "PLUGIN-FEED AGE: covered in detail by MRC-OPS-024 (Nessus scan
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 
 Write-Host "Scanner health review complete. $reviewed scans reviewed / $errored errored / credential-failure count: see report (manual) / plugin age: see MRC-OPS-024. Report: $OutputPath"
 
