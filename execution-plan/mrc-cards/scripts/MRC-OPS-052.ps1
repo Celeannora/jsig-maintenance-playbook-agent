@@ -68,7 +68,7 @@ $ErrorActionPreference = 'Stop'
 $results = New-Object System.Collections.Generic.List[object]
 $overallExitCode = 0
 
-function Write-ReportLine { param([string] $Line) Add-Content -LiteralPath $OutputPath -Value $Line }
+function Write-ReportLine { param([string] $Line) Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8 }
 
 # Returns $true if an exclusion value is a high-risk pattern.
 function Test-HighRiskExclusion {
