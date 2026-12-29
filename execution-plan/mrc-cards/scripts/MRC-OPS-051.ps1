@@ -175,7 +175,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $unexpectedInstalled unexpected-installed; $expectedMissing expected-but-missing."
 
 Write-Host "Role/feature drift check complete. $systems systems / $unexpectedInstalled unexpected installed / $expectedMissing expected-but-missing. Report: $OutputPath"
