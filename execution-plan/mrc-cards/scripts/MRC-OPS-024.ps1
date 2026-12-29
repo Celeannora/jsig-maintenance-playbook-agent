@@ -100,7 +100,7 @@ $baseUri = "https://${NessusHost}:${Port}"
 
 function Write-ReportLine {
     param([string] $Line)
-    Add-Content -LiteralPath $OutputPath -Value $Line
+    Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8
 }
 
 # Windows PowerShell 5.1 has no -SkipCertificateCheck parameter on Invoke-RestMethod (added in
