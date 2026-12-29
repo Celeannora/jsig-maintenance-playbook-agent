@@ -164,7 +164,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $smb1Enabled SMBv1-enabled; $rdpNoNla RDP-without-NLA; $signingDeviation signing deviation(s)."
 
 Write-Host "SMB/RDP hardening check complete. $systems systems / $smb1Enabled SMBv1-enabled / $rdpNoNla RDP-without-NLA / $signingDeviation baseline deviations. Report: $OutputPath"
