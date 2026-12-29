@@ -311,85 +311,6 @@ function Get-DiskInventory {
 }
 
 # ---------------------------------------------------------------------------
-# Canonical JSON serializer -- MUST match the Python collector's digest
-# algorithm exactly: json.dumps(bundle, sort_keys=True, separators=(",", ":"))
-# with ensure_ascii=True (non-ASCII escaped as \uXXXX). PowerShell's built-in
-# ConvertTo-Json does not sort keys, does not use compact separators, and
-# does not escape non-ASCII the same way, so it cannot be used here.
-# ---------------------------------------------------------------------------
-function ConvertTo-CanonicalJson {
-    param([Parameter(Mandatory)]$InputObject)
-
-    function Format-JsonString {
-        param([string]$Value)
-        $sb = [System.Text.StringBuilder]::new()
-        [void]$sb.Append('"')
-        foreach ($ch in $Value.ToCharArray()) {
-            $code = [int][char]$ch
-            switch ($ch) {
-                '"'  { [void]$sb.Append('\"'); continue }
-                '\'  { [void]$sb.Append('\\'); continue }
-                "`b" { [void]$sb.Append('\b'); continue }
-                "`f" { [void]$sb.Append('\f'); continue }
-                "`n" { [void]$sb.Append('\n'); continue }
-                "`r" { [void]$sb.Append('\r'); continue }
-                "`t" { [void]$sb.Append('\t'); continue }
-                default {
-                    if ($code -lt 0x20 -or $code -gt 0x7E) {
-                        [void]$sb.Append(('\u{0:x4}' -f $code))
-                    } else {
-                        [void]$sb.Append($ch)
-                    }
-                }
-            }
-        }
-        [void]$sb.Append('"')
-        return $sb.ToString()
-    }
-
-    function ConvertTo-CanonicalJsonInner {
-        param($Obj)
-        if ($null -eq $Obj) { return 'null' }
-        if ($Obj -is [bool]) { return $(if ($Obj) { 'true' } else { 'false' }) }
-        if ($Obj -is [string]) { return Format-JsonString $Obj }
-        if ($Obj -is [int] -or $Obj -is [long] -or $Obj -is [double] -or $Obj -is [decimal]) {
-            return ([string]$Obj)
-        }
-        if ($Obj -is [System.Collections.IDictionary]) {
-            $keys = @($Obj.Keys) | Sort-Object -Culture 'en-US' -CaseSensitive
-            $parts = foreach ($k in $keys) {
-                '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj[$k])
-            }
-            return '{' + ($parts -join ',') + '}'
-        }
-        if ($Obj -is [System.Collections.IEnumerable] -and -not ($Obj -is [string])) {
-            $parts = foreach ($item in $Obj) { ConvertTo-CanonicalJsonInner $item }
-            return '[' + ($parts -join ',') + ']'
-        }
-        # PSCustomObject fallback
-        $keys = @($Obj.PSObject.Properties.Name) | Sort-Object -Culture 'en-US' -CaseSensitive
-        $parts = foreach ($k in $keys) {
-            '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj.$k)
-        }
-        return '{' + ($parts -join ',') + '}'
-    }
-
-    return ConvertTo-CanonicalJsonInner $InputObject
-}
-
-function Get-Sha256Hex {
-    param([Parameter(Mandatory)][string]$Text)
-    $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
-        $hash  = $sha256.ComputeHash($bytes)
-        return -join ($hash | ForEach-Object { $_.ToString('x2') })
-    } finally {
-        $sha256.Dispose()
-    }
-}
-
-# ---------------------------------------------------------------------------
 # System Identification collection (excludes per-drive fields -- those live
 # in the separate `drives` array built by Get-DiskInventory / the Main
 # section below, since a system can have more than one drive).
@@ -406,6 +327,9 @@ function Get-SystemIdentificationValues {
     }
 
     $auto = [ordered]@{}
+    # -SampleMode must not touch the live host at all: skip the CIM queries
+    # so SAMPLE output stays host-independent placeholder data.
+    if (-not $SampleMode) {
     try {
         $cs  = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop
         $cpu = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Select-Object -First 1
@@ -417,6 +341,7 @@ function Get-SystemIdentificationValues {
         $auto.RamGb     = if ($ramBytes) { [math]::Round($ramBytes / 1GB, 0) } else { $null }
     } catch {
         Write-Warning "System Identification auto-collection failed (expected on non-Windows hosts): $($_.Exception.Message)"
+    }
     }
     $auto.MultipleHd = if ($DriveCount -gt 1) { 'Y' } elseif ($DriveCount -eq 1) { 'N' } else { 'N/A -- not collected on this host' }
 
@@ -437,6 +362,17 @@ function Get-SystemIdentificationValues {
 # ---------------------------------------------------------------------------
 # Per-item execution
 # ---------------------------------------------------------------------------
+# Multi-line strings (command text, evidence) inherit the line endings of
+# whatever file or OS produced them (CRLF on a Windows checkout, LF on a
+# Linux one). The evidence digest is computed over these strings, so
+# normalize to LF at item construction -- otherwise the same definitions
+# produce a different digest depending on checkout line endings.
+function Normalize-IsvText {
+    param([AllowNull()][string]$Value)
+    if ($null -eq $Value) { return $null }
+    return ($Value -replace "`r`n", "`n" -replace "`r", "`n")
+}
+
 function Invoke-IsvItem {
     param($Section, $Item)
 
@@ -446,11 +382,11 @@ function Invoke-IsvItem {
         return [ordered]@{
             section       = $Section.Title
             item_id       = $Item.Id
-            requirement   = $Item.Req
+            requirement   = (Normalize-IsvText $Item.Req)
             result        = 'MANUAL'
             timestamp_utc = $null
-            method        = $Item.Method
-            command       = $Item.Command
+            method        = (Normalize-IsvText $Item.Method)
+            command       = (Normalize-IsvText $Item.Command)
             evidence      = 'SAMPLE placeholder -- run without -SampleMode on the target Windows system to collect live evidence.'
         }
     }
@@ -487,12 +423,12 @@ function Invoke-IsvItem {
     [ordered]@{
         section       = $Section.Title
         item_id       = $Item.Id
-        requirement   = $Item.Req
+        requirement   = (Normalize-IsvText $Item.Req)
         result        = $resultValue
         timestamp_utc = $timestamp
-        method        = $Item.Method
-        command       = $Item.Command
-        evidence      = $evidenceText
+        method        = (Normalize-IsvText $Item.Method)
+        command       = (Normalize-IsvText $Item.Command)
+        evidence      = (Normalize-IsvText $evidenceText)
     }
 }
 
@@ -589,6 +525,9 @@ $meta = [ordered]@{
     # of the data's actual source and was mistaken for a tool malfunction).
     is_sample_mode   = [bool]$SampleMode
     examiner_initials = $ExaminerInitials
+    # Binds this bundle to the exact checklist/BIOS content it was collected
+    # under. Lives in meta, so it does NOT affect the items-only digest.
+    definitions_sha256 = (Get-FileHash -Path (Join-Path $PSScriptRoot 'IsvDefinitions.ps1') -Algorithm SHA256).Hash
     system_identification = $sysId
     drives           = $disks
 }

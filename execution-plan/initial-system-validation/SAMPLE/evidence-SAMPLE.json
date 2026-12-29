@@ -1,14 +1,15 @@
 {
   "meta": {
     "report_title": "Initial System Validation Report",
-    "report_id": "ISV-UNKNOWN-HOST-20260806164524",
-    "generated_at_utc": "2026-08-06 16:45 UTC",
+    "report_id": "ISV-UNKNOWN-HOST-20261226143659",
+    "generated_at_utc": "2026-12-26 14:36 UTC",
     "tool_name": "initial-system-validation (PowerShell collector/renderer)",
     "tool_version": "v1.0-powershell",
     "examiner": "SAMPLE DATA -- not a real examiner",
     "hostname": "UNKNOWN-HOST",
     "is_sample_mode": true,
     "examiner_initials": "",
+    "definitions_sha256": "6E11AC406A56D7769DBB5D114D3FC19155AA0121A61CB5A9ACE25E27D3456898",
     "system_identification": {
       "Area / Location": "SAMPLE placeholder -- site-specific, not OS-derivable",
       "Program": "SAMPLE placeholder -- site-specific, not OS-derivable",

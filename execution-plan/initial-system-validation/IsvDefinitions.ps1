@@ -32,6 +32,91 @@
 
 Set-StrictMode -Version Latest
 
+# ---------------------------------------------------------------------------
+# Canonical JSON + SHA-256 digest -- single shared implementation,
+# dot-sourced by Invoke-ISVCollection.ps1 and New-ISVReport.ps1.
+# ---------------------------------------------------------------------------
+function ConvertTo-CanonicalJson {
+    param([Parameter(Mandatory)]$InputObject)
+
+    function Format-JsonString {
+        param([string]$Value)
+        $sb = [System.Text.StringBuilder]::new()
+        [void]$sb.Append('"')
+        foreach ($ch in $Value.ToCharArray()) {
+            $code = [int][char]$ch
+            switch ($ch) {
+                '"'  { [void]$sb.Append('\"'); continue }
+                '\'  { [void]$sb.Append('\\'); continue }
+                "`b" { [void]$sb.Append('\b'); continue }
+                "`f" { [void]$sb.Append('\f'); continue }
+                "`n" { [void]$sb.Append('\n'); continue }
+                "`r" { [void]$sb.Append('\r'); continue }
+                "`t" { [void]$sb.Append('\t'); continue }
+                default {
+                    if ($code -lt 0x20 -or $code -gt 0x7E) {
+                        [void]$sb.Append(('\u{0:x4}' -f $code))
+                    } else {
+                        [void]$sb.Append($ch)
+                    }
+                }
+            }
+        }
+        [void]$sb.Append('"')
+        return $sb.ToString()
+    }
+
+    function ConvertTo-CanonicalJsonInner {
+        param($Obj)
+        if ($null -eq $Obj) { return 'null' }
+        if ($Obj -is [bool]) { return $(if ($Obj) { 'true' } else { 'false' }) }
+        if ($Obj -is [string]) { return Format-JsonString $Obj }
+        if ($Obj -is [int] -or $Obj -is [long] -or $Obj -is [double] -or $Obj -is [decimal]) {
+            return ([string]$Obj)
+        }
+        if ($Obj -is [datetime]) {
+            # Defensive: some JSON parsers (including PowerShell's own
+            # ConvertFrom-Json) auto-convert ISO-8601-looking strings into
+            # [datetime]. Re-emit in the same Z-suffixed ISO 8601 shape so a
+            # value that started as text round-trips back to matching text.
+            return Format-JsonString ($Obj.ToString("yyyy-MM-ddTHH:mm:ss'Z'"))
+        }
+        if ($Obj -is [System.Collections.IDictionary]) {
+            $keys = @($Obj.Keys) | Sort-Object -Culture 'en-US' -CaseSensitive
+            $parts = foreach ($k in $keys) {
+                '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj[$k])
+            }
+            return '{' + ($parts -join ',') + '}'
+        }
+        if ($Obj -is [System.Management.Automation.PSCustomObject]) {
+            $keys = @($Obj.PSObject.Properties.Name) | Sort-Object -Culture 'en-US' -CaseSensitive
+            $parts = foreach ($k in $keys) {
+                '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj.$k)
+            }
+            return '{' + ($parts -join ',') + '}'
+        }
+        if ($Obj -is [System.Collections.IEnumerable]) {
+            $parts = foreach ($item in $Obj) { ConvertTo-CanonicalJsonInner $item }
+            return '[' + ($parts -join ',') + ']'
+        }
+        return Format-JsonString ([string]$Obj)
+    }
+
+    return ConvertTo-CanonicalJsonInner $InputObject
+}
+
+function Get-Sha256Hex {
+    param([Parameter(Mandatory)][string]$Text)
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
+        $hash  = $sha256.ComputeHash($bytes)
+        return -join ($hash | ForEach-Object { $_.ToString('x2') })
+    } finally {
+        $sha256.Dispose()
+    }
+}
+
 $Script:ReportTitle = 'Initial System Validation Report'
 $Script:ToolName    = 'initial-system-validation (PowerShell collector/renderer)'
 $Script:ToolVersion = 'v1.0-powershell'

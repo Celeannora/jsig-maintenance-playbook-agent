@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Initial System Validation Report -- ISV-UNKNOWN-HOST-20260806164524</title>
+<title>Initial System Validation Report -- ISV-UNKNOWN-HOST-20261226143659</title>
 <style>    @page { size: Letter; margin: 9mm 8mm; }
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
@@ -108,7 +108,11 @@
     .item-initials .item-field-label { white-space: nowrap; }
     .initials-input { width: 90px; border: none; border-bottom: 1px solid #7A7974; background: transparent; font-size: 12px; font-family: inherit; color: #28251D; padding: 1px 2px; text-transform: uppercase; }
     .initials-input:focus { outline: none; border-bottom: 1px solid #01696F; }
-    @media print { .initials-input { border-bottom: 1px solid #28251D; } }
+    @media print {
+      .initials-input { border-bottom: 1px solid #28251D; }
+      .item-card, table { break-inside: avoid; }
+      h2 { break-after: avoid; }
+    }
     .fill-in { color: #BAB9B4; font-style: italic; }
     .summary-grid { display: flex; gap: 8px; margin: 4px 0 8px; flex-wrap: wrap; }
     .summary-card { flex: 1; min-width: 110px; border: 1px solid #D4D1CA; background: #F9F8F5; padding: 6px; text-align: center; }
@@ -121,16 +125,18 @@
 <div class="doc">
 
 
+<div class="sample-banner">SAMPLE DATA -- placeholder output only. Run without -SampleMode on the target Windows system to collect live evidence.</div>
 <h1>Initial System Validation Report</h1>
 
 <div class="meta-note">
-<strong>Report ID:</strong> ISV-UNKNOWN-HOST-20260806164524<br>
-<strong>Generated:</strong> 2026-08-06 16:45 UTC<br>
+<strong>Report ID:</strong> ISV-UNKNOWN-HOST-20261226143659<br>
+<strong>Generated:</strong> 2026-12-26 14:36 UTC<br>
 <strong>Generating tool:</strong> initial-system-validation (PowerShell collector/renderer) (v1.0-powershell)<br>
 <strong>Examiner:</strong> SAMPLE DATA -- not a real examiner<br>
 <strong>Hostname:</strong> UNKNOWN-HOST<br>
 <strong>Evidence bundle:</strong> <code>evidence-SAMPLE.json</code> (41 items)<br>
 <strong>Evidence SHA-256 digest:</strong><br><span class="digest">2ff19b1ff26f30de0688bdd576c5422d0f2c569e290b536555c8279f7c87fa77</span><br>
+<strong>Definitions SHA-256:</strong><br><span class="digest">6e11ac406a56d7769dbb5d114d3fc19155aa0121a61cb5a9ace25e27d3456898</span><br>
 </div>
 
 <h2>System Identification</h2>

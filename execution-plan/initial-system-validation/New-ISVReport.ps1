@@ -78,90 +78,6 @@ if (-not $PSBoundParameters.ContainsKey('OutputDir')) {
 . (Join-Path $PSScriptRoot 'IsvDefinitions.ps1')
 
 # ---------------------------------------------------------------------------
-# Canonical JSON + digest (must stay byte-identical to Invoke-ISVCollection.ps1)
-# ---------------------------------------------------------------------------
-function ConvertTo-CanonicalJson {
-    param([Parameter(Mandatory)]$InputObject)
-
-    function Format-JsonString {
-        param([string]$Value)
-        $sb = [System.Text.StringBuilder]::new()
-        [void]$sb.Append('"')
-        foreach ($ch in $Value.ToCharArray()) {
-            $code = [int][char]$ch
-            switch ($ch) {
-                '"'  { [void]$sb.Append('\"'); continue }
-                '\'  { [void]$sb.Append('\\'); continue }
-                "`b" { [void]$sb.Append('\b'); continue }
-                "`f" { [void]$sb.Append('\f'); continue }
-                "`n" { [void]$sb.Append('\n'); continue }
-                "`r" { [void]$sb.Append('\r'); continue }
-                "`t" { [void]$sb.Append('\t'); continue }
-                default {
-                    if ($code -lt 0x20 -or $code -gt 0x7E) {
-                        [void]$sb.Append(('\u{0:x4}' -f $code))
-                    } else {
-                        [void]$sb.Append($ch)
-                    }
-                }
-            }
-        }
-        [void]$sb.Append('"')
-        return $sb.ToString()
-    }
-
-    function ConvertTo-CanonicalJsonInner {
-        param($Obj)
-        if ($null -eq $Obj) { return 'null' }
-        if ($Obj -is [bool]) { return $(if ($Obj) { 'true' } else { 'false' }) }
-        if ($Obj -is [string]) { return Format-JsonString $Obj }
-        if ($Obj -is [int] -or $Obj -is [long] -or $Obj -is [double] -or $Obj -is [decimal]) {
-            return ([string]$Obj)
-        }
-        if ($Obj -is [datetime]) {
-            # Defensive: some JSON parsers (including PowerShell's own
-            # ConvertFrom-Json) auto-convert ISO-8601-looking strings into
-            # [datetime]. Re-emit in the same Z-suffixed ISO 8601 shape so a
-            # value that started as text round-trips back to matching text.
-            return Format-JsonString ($Obj.ToString("yyyy-MM-ddTHH:mm:ss'Z'"))
-        }
-        if ($Obj -is [System.Collections.IDictionary]) {
-            $keys = @($Obj.Keys) | Sort-Object -Culture 'en-US' -CaseSensitive
-            $parts = foreach ($k in $keys) {
-                '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj[$k])
-            }
-            return '{' + ($parts -join ',') + '}'
-        }
-        if ($Obj -is [System.Management.Automation.PSCustomObject]) {
-            $keys = @($Obj.PSObject.Properties.Name) | Sort-Object -Culture 'en-US' -CaseSensitive
-            $parts = foreach ($k in $keys) {
-                '{0}:{1}' -f (Format-JsonString $k), (ConvertTo-CanonicalJsonInner $Obj.$k)
-            }
-            return '{' + ($parts -join ',') + '}'
-        }
-        if ($Obj -is [System.Collections.IEnumerable]) {
-            $parts = foreach ($item in $Obj) { ConvertTo-CanonicalJsonInner $item }
-            return '[' + ($parts -join ',') + ']'
-        }
-        return Format-JsonString ([string]$Obj)
-    }
-
-    return ConvertTo-CanonicalJsonInner $InputObject
-}
-
-function Get-Sha256Hex {
-    param([Parameter(Mandatory)][string]$Text)
-    $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
-        $hash  = $sha256.ComputeHash($bytes)
-        return -join ($hash | ForEach-Object { $_.ToString('x2') })
-    } finally {
-        $sha256.Dispose()
-    }
-}
-
-# ---------------------------------------------------------------------------
 # HTML escaping
 # ---------------------------------------------------------------------------
 function Esc {
@@ -299,7 +215,11 @@ $ReportStyle = @"
     .item-initials .item-field-label { white-space: nowrap; }
     .initials-input { width: 90px; border: none; border-bottom: 1px solid $ColorTextMuted; background: transparent; font-size: 12px; font-family: inherit; color: $ColorText; padding: 1px 2px; text-transform: uppercase; }
     .initials-input:focus { outline: none; border-bottom: 1px solid $ColorPrimary; }
-    @media print { .initials-input { border-bottom: 1px solid $ColorText; } }
+    @media print {
+      .initials-input { border-bottom: 1px solid $ColorText; }
+      .item-card, table { break-inside: avoid; }
+      h2 { break-after: avoid; }
+    }
     .fill-in { color: $ColorTextFaint; font-style: italic; }
     .summary-grid { display: flex; gap: 8px; margin: 4px 0 8px; flex-wrap: wrap; }
     .summary-card { flex: 1; min-width: 110px; border: 1px solid $ColorBorder; background: $ColorSurfaceAlt; padding: 6px; text-align: center; }
@@ -435,12 +355,17 @@ function Format-Appendix {
 }
 
 function New-MainReportHtml {
-    param($Meta, $Items, $Digest, $DigestMatches, [string]$EvidenceFileName)
+    param($Meta, $Items, $Digest, $DigestMatches, [string]$EvidenceFileName, [bool]$IsSample = $false)
 
     $itemsByIdMap = @{}
     foreach ($it in $Items) { $itemsByIdMap[$it.item_id] = $it }
 
     $examinerInitialsValue = if ($Meta.PSObject.Properties.Name -contains 'examiner_initials') { $Meta.examiner_initials } else { $null }
+
+    # Older bundles predate definitions_sha256 -- display it only when present.
+    $definitionsHashValue = if ($Meta.PSObject.Properties.Name -contains 'definitions_sha256') { $Meta.definitions_sha256 } else { $null }
+    $definitionsHashLine = if ($definitionsHashValue) { "<strong>Definitions SHA-256:</strong><br><span class=`"digest`">$(Esc $definitionsHashValue.ToLowerInvariant())</span><br>" } else { '' }
+    $sampleBannerHtml = if ($IsSample) { '<div class="sample-banner">SAMPLE DATA -- placeholder output only. Run without -SampleMode on the target Windows system to collect live evidence.</div>' } else { '' }
 
     $summaryHtml, $counts = Format-Summary -Items $Items
     $sectionsSb = New-Object System.Text.StringBuilder
@@ -473,6 +398,7 @@ function New-MainReportHtml {
 <div class="doc">
 
 $digestWarningHtml
+$sampleBannerHtml
 <h1>$(Esc $Meta.report_title)</h1>
 
 <div class="meta-note">
@@ -483,6 +409,7 @@ $digestWarningHtml
 <strong>Hostname:</strong> $(Esc $Meta.hostname)<br>
 <strong>Evidence bundle:</strong> <code>$(Esc $EvidenceFileName)</code> ($total items)<br>
 <strong>Evidence SHA-256 digest:</strong><br><span class="digest">$(Esc $Digest)</span><br>
+$definitionsHashLine
 </div>
 
 <h2>System Identification</h2>
@@ -537,21 +464,22 @@ if ($digestMatches) {
     Write-Warning "Digest verification FAILED. Stored: $storedDigest / Recomputed: $recomputedDigest"
 }
 
-$reportHtml = New-MainReportHtml -Meta $bundle.meta -Items $items -Digest $storedDigest -DigestMatches $digestMatches -EvidenceFileName (Split-Path -Path $EvidencePath -Leaf)
+# `meta.is_sample_mode` is read defensively (PSCustomObject property
+# access throws under Set-StrictMode if the key is absent) so that an
+# evidence.json written by an OLDER version of Invoke-ISVCollection.ps1
+# -- from before this field existed -- still renders instead of crashing.
+# Absent the field, we fall back to treating the bundle as real/live data,
+# since that's the far more common and higher-stakes case to get right:
+# a real audit report must never accidentally be named "...-SAMPLE.html".
+$metaProps = $bundle.meta.PSObject.Properties.Name
+$isSample  = ($metaProps -contains 'is_sample_mode') -and [bool]$bundle.meta.is_sample_mode
+
+$reportHtml = New-MainReportHtml -Meta $bundle.meta -Items $items -Digest $storedDigest -DigestMatches $digestMatches -EvidenceFileName (Split-Path -Path $EvidencePath -Leaf) -IsSample $isSample
 
 if ($ReportFileName) {
     # Explicit override always wins.
     $resolvedFileName = $ReportFileName
 } else {
-    # `meta.is_sample_mode` is read defensively (PSCustomObject property
-    # access throws under Set-StrictMode if the key is absent) so that an
-    # evidence.json written by an OLDER version of Invoke-ISVCollection.ps1
-    # -- from before this field existed -- still renders instead of crashing.
-    # Absent the field, we fall back to treating the bundle as real/live data,
-    # since that's the far more common and higher-stakes case to get right:
-    # a real audit report must never accidentally be named "...-SAMPLE.html".
-    $metaProps = $bundle.meta.PSObject.Properties.Name
-    $isSample  = ($metaProps -contains 'is_sample_mode') -and [bool]$bundle.meta.is_sample_mode
     if ($isSample) {
         $resolvedFileName = 'Initial-System-Validation-Report-SAMPLE.html'
     } else {
