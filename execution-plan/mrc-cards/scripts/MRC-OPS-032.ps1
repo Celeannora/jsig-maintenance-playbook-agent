@@ -129,7 +129,7 @@ Write-ReportLine ""
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-$summaryLines = $results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String
+$summaryLines = $results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240
 Write-ReportLine $summaryLines
 
 $failCount = ($results | Where-Object { $_.Result -in @('Fail', 'Warning') }).Count
