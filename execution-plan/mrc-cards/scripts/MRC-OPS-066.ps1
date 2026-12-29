@@ -90,7 +90,7 @@ $overallExitCode = 0
 
 function Write-ReportLine {
     param([string] $Line)
-    Add-Content -LiteralPath $OutputPath -Value $Line
+    Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8
 }
 
 $outDir = Split-Path -Path $OutputPath -Parent
