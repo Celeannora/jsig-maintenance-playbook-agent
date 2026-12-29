@@ -161,7 +161,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $totalExclusions exclusion(s) enumerated; $highRisk high-risk; $unreachable system(s) unreachable for programmatic review."
 
 Write-Host "Exclusion review (scriptable half) complete. $totalExclusions exclusions enumerated / $highRisk high-risk patterns / $unreachable systems unreachable for programmatic review. Report: $OutputPath"
