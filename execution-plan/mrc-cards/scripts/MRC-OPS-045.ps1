@@ -183,7 +183,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $expired expired; $expiring expiring within $ExpiryWarnDays days; $weak weak-key."
 
 Write-Host "Certificate review complete. $totalCerts certificates / $expired expired / $expiring expiring within $ExpiryWarnDays days / $weak weak-or-unexpected. Report: $OutputPath"
