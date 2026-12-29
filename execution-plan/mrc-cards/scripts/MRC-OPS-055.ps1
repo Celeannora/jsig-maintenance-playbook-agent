@@ -134,7 +134,7 @@ Write-ReportLine "NOTE: overlapping (subset) subnet definitions are NOT detected
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 
 Write-Host "AD sites/subnet review complete. $($sites.Count) sites / $($subnets.Count) subnets / $findings findings. Report: $OutputPath"
 
