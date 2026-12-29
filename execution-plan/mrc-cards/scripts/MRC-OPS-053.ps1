@@ -221,7 +221,7 @@ Write-ReportLine ""
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $silent silent (> $StaleHours h); $noData no-data-at-all (of $($expected.Count) expected sources)."
 
 Write-Host "Silent-source check complete. $($expected.Count) expected sources / $silent silent (> $StaleHours hours) / $noData no-data-at-all. Report: $OutputPath"
