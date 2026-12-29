@@ -176,7 +176,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $protected protected / $unprotected unprotected-or-unqueryable / $noTpm no-TPM (of $systems systems)."
 
 Write-Host "BitLocker sweep complete. $systems systems / $protected protected / $unprotected unprotected-or-suspended / $noTpm no-TPM. Report: $OutputPath"
