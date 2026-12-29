@@ -143,7 +143,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $totalTasks non-Microsoft scheduled task(s); $totalServices auto-start service(s) outside a \Windows\ path."
 
 Write-Host "Persistence audit complete. $systems systems / $totalTasks non-Microsoft scheduled tasks / $totalServices autostart services outside Windows path. Report: $OutputPath"
