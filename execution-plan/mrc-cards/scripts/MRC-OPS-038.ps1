@@ -244,7 +244,7 @@ Write-ReportLine ""
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $stale stale/empty index/indices; $scheduled scheduled saved searches ($disabled disabled)."
 
 Write-Host "Detection-efficacy review complete. $scheduled alerts reviewed / $disabled disabled-or-errored / $stale stale indexes. Report: $OutputPath"
