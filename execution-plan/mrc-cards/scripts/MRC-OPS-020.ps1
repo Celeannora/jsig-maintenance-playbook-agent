@@ -183,7 +183,7 @@ Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
 Write-ReportLine "Total FAIL events across all targets: $totalFailCount (Warning threshold: $FailCountWarning)"
-$summaryLines = $results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String
+$summaryLines = $results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240
 Write-ReportLine $summaryLines
 
 $failCheckCount = ($results | Where-Object Result -eq 'Fail').Count
