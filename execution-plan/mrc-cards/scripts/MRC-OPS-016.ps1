@@ -74,7 +74,7 @@ $overallExitCode = 0
 
 function Write-ReportLine {
     param([string] $Line)
-    Add-Content -LiteralPath $OutputPath -Value $Line
+    Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8
 }
 
 if (-not (Get-Command Get-ExchangeCertificate -ErrorAction SilentlyContinue)) {
