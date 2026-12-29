@@ -179,7 +179,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $unapprovedHosts host(s) with unapproved DNS; $dcExternal DC(s) pointed at external resolvers."
 
 Write-Host "DNS client check complete. $systems systems / $unapprovedHosts pointing at unapproved DNS / $dcExternal DCs pointing at external resolvers. Report: $OutputPath"
