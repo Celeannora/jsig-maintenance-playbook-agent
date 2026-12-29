@@ -237,7 +237,7 @@ Write-ReportLine ""
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $reviewed job/session(s) reviewed; $failed failed; $warnings catalog/retention warning(s)."
 
 Write-Host "Backup job/catalog review complete. $reviewed jobs reviewed / $failed failed / $warnings catalog or retention warnings. Report: $OutputPath"
