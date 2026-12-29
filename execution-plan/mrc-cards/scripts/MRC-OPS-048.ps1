@@ -172,7 +172,7 @@ foreach ($comp in $ComputerName) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $unexpectedAdmins unexpected local admin(s); $dormantAccounts dormant-or-never-expire account(s)."
 
 Write-Host "Local-admin sweep complete. $systems systems / $unexpectedAdmins unexpected local admins / $dormantAccounts dormant-or-never-expire local accounts. Report: $OutputPath"
