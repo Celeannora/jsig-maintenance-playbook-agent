@@ -185,7 +185,7 @@ foreach ($srv in $servers) {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize | Out-String)
+Write-ReportLine ($results | Format-Table Timestamp, Target, CheckName, Result, Detail -AutoSize -Wrap | Out-String -Width 240)
 Write-ReportLine "Totals: $offBuild off-approved-build; $unhealthy unhealthy."
 
 Write-Host "Exchange update-compliance check complete. $serverCount servers / $offBuild off-approved-build / $unhealthy unhealthy. Report: $OutputPath"
