@@ -189,7 +189,7 @@ try {
 Write-ReportLine ("=" * 78)
 Write-ReportLine "SUMMARY"
 Write-ReportLine ("=" * 78)
-$summaryLines = $results | Format-Table Timestamp, CheckName, Target, Result, Detail -AutoSize | Out-String
+$summaryLines = $results | Format-Table Timestamp, CheckName, Target, Result, Detail -AutoSize -Wrap | Out-String -Width 240
 Write-ReportLine $summaryLines
 
 $failCount = ($results | Where-Object Result -eq 'Fail').Count
