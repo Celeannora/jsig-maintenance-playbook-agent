@@ -102,7 +102,7 @@ $ErrorActionPreference = 'Stop'
 $results = New-Object System.Collections.Generic.List[object]
 $overallExitCode = 0
 
-function Write-ReportLine { param([string] $Line) Add-Content -LiteralPath $OutputPath -Value $Line }
+function Write-ReportLine { param([string] $Line) Add-Content -LiteralPath $OutputPath -Value $Line -Encoding UTF8 }
 
 $outDir = Split-Path -Path $OutputPath -Parent
 if ($outDir -and -not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }

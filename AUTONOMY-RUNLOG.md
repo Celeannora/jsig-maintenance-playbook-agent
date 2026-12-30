@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-30T02:21:14.172030+00:00 — JOB-9af0c78909579d50 verified repair
+
+- Applied the allowlisted recipe to `execution-plan/mrc-cards/scripts/MRC-OPS-038.ps1`. See external run evidence for delivery.
+
 ## 2026-12-30T02:20:18.200635+00:00 — JOB-871a9adfbf2a3d0d verified repair
 
 - Applied the allowlisted recipe to `execution-plan/mrc-cards/scripts/MRC-OPS-033.ps1`. See external run evidence for delivery.
