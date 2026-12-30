@@ -10,7 +10,7 @@
 | Network Infrastructure Calendar Task # | [6](../../NETWORK-INFRASTRUCTURE-TASKING.md#calendar) |
 | System | Network Infrastructure (Switches/Routers) |
 | Periodicity / Frequency | **Monthly** |
-| Primary Tool(s) | Network device CLI (firmware/version inventory) |
+| Primary Tool(s) | Primary sources are record and baseline review, and Network device CLI (firmware/version inventory) use is conditional on Cisco documentation verification before device-side collection. |
 
 ## 2. References
 

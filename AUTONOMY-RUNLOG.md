@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-30T00:31:00.140579+00:00 — JOB-47ab60f61d4ee6c5 review finding fix
+
+- Rewrote one line in `execution-plan/mrc-cards/network-infra/MRC-NET-006.md`. See external run evidence for delivery.
+
 ## 2026-12-30T00:23:32.506527+00:00 — JOB-e6e431fcb7d0c480 verified repair
 
 - Applied the allowlisted recipe to `execution-plan/mrc-cards/scripts/MRC-OPS-072.ps1`. See external run evidence for delivery.
