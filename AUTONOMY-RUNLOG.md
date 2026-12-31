@@ -10,6 +10,14 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-31T08:21:06+00:00 — Coordinator: scheduled task updated and tested
+
+- Committed and pushed the operator-approved autonomy policy update (`23af0ca`).
+- Updated `JSIG-Playbook-Autonomous-Check` description to reference the autonomy envelope and current runner scope, then re-enabled the task (`State: Ready`).
+- `automation/run-autonomous-check.ps1 -DryRun` exited 0 and selected a review of `execution-plan/mrc-cards/scripts/MRC-OPS-006.ps1`.
+- A manual `Start-ScheduledTask` live cycle exited 0 with outcome `reviewed` (0 findings); the checkout remained clean at `23af0ca`.
+- General self-generated repository-task execution remains unimplemented per `AUTONOMY-BRIEF.md`; hourly cycles resume on the next trigger.
+
 ## 2026-12-30T02:50:22.984569+00:00 — JOB-f7833ba93d3d212f verified repair
 
 - Applied the allowlisted recipe to `execution-plan/mrc-cards/scripts/MRC-OPS-029.ps1`. See external run evidence for delivery.
