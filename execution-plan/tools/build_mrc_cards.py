@@ -96,10 +96,16 @@ DEFAULT_TOOL = "Local GRC/ticketing/documentation repository (organization-speci
 
 def primary_tools(task_text, family):
     lowered = task_text.lower()
-    for pattern, tool in TOOL_KEYWORD_RULES:
-        if re.search(pattern, lowered):
-            return tool
-    return FAMILY_TOOL_DEFAULTS.get(family, DEFAULT_TOOL)
+    matches = [(pattern, tool) for pattern, tool in TOOL_KEYWORD_RULES if re.search(pattern, lowered)]
+    if not matches:
+        return FAMILY_TOOL_DEFAULTS.get(family, DEFAULT_TOOL)
+    # A physical-security match is more specific than the generic
+    # account/access rule; prefer it when both match.
+    if len(matches) > 1 and "access" in matches[0][0]:
+        for pattern, tool in matches[1:]:
+            if "physical" in pattern:
+                return tool
+    return matches[0][1]
 
 
 # ---------------------------------------------------------------------------
