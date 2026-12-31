@@ -28,7 +28,7 @@ USAGE
 -----
     python3 execution-plan/tools/start_here.py
     # or, from the repo root:
-    python3 start_here.py
+    python3 execution-plan/tools/start_here.py
 
 Every step can be skipped interactively (press Enter) or up front with a
 flag:

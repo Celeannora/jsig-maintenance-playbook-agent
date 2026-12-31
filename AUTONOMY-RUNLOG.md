@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-31T13:30:16.387899+00:00 — GEN-c7e76e991faf3a68 generated improvement
+
+- Applied a checked generated-task patch to `execution-plan/tools/start_here.py`. See external run evidence for delivery.
+
 ## 2026-12-31T12:34:32.861961+00:00 — GEN-1cefc09f163a7fe6 generated improvement
 
 - Applied a checked generated-task patch to `execution-plan/tools/build_mrc_cards.py`. See external run evidence for delivery.
