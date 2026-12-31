@@ -92,6 +92,11 @@ class QualityTests(unittest.TestCase):
         case = self.reply["challenge"] | {"result": "FALSE_PASS"}
         with self.assertRaisesRegex(quality.Revise, "False pass at 1.decision.*Expected: Stop"):
             self.validate(challenge=case, decision="REVISE", findings=[FINDING])
+        for weak in (dict(FINDING, problem="", required_correction=""),
+                     dict(FINDING, problem=""), dict(FINDING, required_correction="")):
+            with self.assertRaises(ValueError) as error:
+                self.validate(challenge=case, decision="REVISE", findings=[weak])
+            self.assertNotIsInstance(error.exception, quality.Revise)
         with self.assertRaises(ValueError) as error:
             self.validate(challenge=case, decision="REVISE")
         self.assertNotIsInstance(error.exception, quality.Revise)
