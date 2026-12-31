@@ -90,10 +90,26 @@ if (-not $ComputerName) {
             $ComputerName = (Get-ADDomainController -Filter *).HostName
         } catch {
             Write-Warning "Could not enumerate domain controllers via ActiveDirectory module ($($_.Exception.Message)). Falling back to local host."
+            $results.Add([pscustomobject]@{
+                Timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
+                CheckName = 'DomainController-Enumeration'
+                Target    = $env:COMPUTERNAME
+                Result    = 'Fail'
+                Detail    = "Domain controller enumeration failed: $($_.Exception.Message)"
+            })
+            $overallExitCode = 1
             $ComputerName = @($env:COMPUTERNAME)
         }
     } else {
         Write-Warning "ActiveDirectory module not found and -ComputerName not supplied. Falling back to local host."
+        $results.Add([pscustomobject]@{
+            Timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
+            CheckName = 'DomainController-Enumeration'
+            Target    = $env:COMPUTERNAME
+            Result    = 'Fail'
+            Detail    = "ActiveDirectory module not found and -ComputerName not supplied."
+        })
+        $overallExitCode = 1
         $ComputerName = @($env:COMPUTERNAME)
     }
 }

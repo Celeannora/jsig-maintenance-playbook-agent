@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-31T08:50:32.969872+00:00 — GEN-da13d9e25a48dba6 generated improvement
+
+- Applied a checked generated-task patch to `execution-plan/mrc-cards/scripts/MRC-OPS-002.ps1`. See external run evidence for delivery.
+
 ## 2026-12-31T08:21:06+00:00 — Coordinator: scheduled task updated and tested
 
 - Committed and pushed the operator-approved autonomy policy update (`23af0ca`).
