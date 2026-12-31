@@ -8,12 +8,15 @@ queue does not make a run read-only. Use `--review-only` for advisory review
 without publication. The repository does not configure a schedule. Check for
 existing local jobs and wait for active runs to finish before starting another.
 
-**Runtime status:** the current orchestrator implements fixed network tasks,
-predefined repairs, and constrained one-line fixes to eligible document
-findings. General self-generated task creation and execution are authorized by
-the [operator brief](../AUTONOMY-BRIEF.md#autonomous-repository-improvement-envelope)
-but are not yet implemented. Do not treat that path as operational until the
-task queue, executor, tests and end-to-end acceptance checks are in place.
+**Runtime status:** the orchestrator implements fixed network tasks,
+predefined repairs, constrained one-line fixes to eligible document findings,
+and a checked generated-task executor for eligible review findings on public
+code, tests, tooling, scripts and non-authoritative documentation. The queue is
+derived from the review rotation; free-form model-initiated task discovery
+outside that rotation is not separately implemented. The generated-task path
+is bounded by the [operator brief](../AUTONOMY-BRIEF.md#autonomous-repository-improvement-envelope)
+and requires a clean checkout, repository gates, task-specific checks, an
+independent critic and one commit at most per cycle.
 
 ## Start or upgrade
 
@@ -55,11 +58,13 @@ Each normal run handles one turn. It never combines a card and a repair.
 3. **Review and generated tasks.** A pair of completed Drafts triggers a
    review before another card, not before the first repair. After two
    delivered repairs, complete an advisory turn before another repair,
-   including preview or promotion. The authorized target behavior lets the
-   model create and execute one eligible repository task without per-task
-   approval. It still requires its own checks and independent critic. The
-   current runner does not yet implement this general task path; see the
-   runtime-status note above.
+   including preview or promotion. When no card or repair plan is selected, the
+   runner may execute one bounded generated task derived from an eligible review
+   finding without per-task approval. Generated tasks alternate with narrow
+   finding fixes and require repository gates, task-specific checks and an
+   independent critic; failures are held without blocking later turns. The
+   task queue is derived from the review rotation rather than free-form model
+   discovery; see the runtime-status note above.
 
 Python controls Git and invokes separate tool-less Pi processes for model
 work. Check `pi --help` for stdin support and
@@ -174,8 +179,9 @@ Each run assesses, plans or fixes. Reviews record an issue, next step and
 acceptance criteria. The existing finding-fix path may rewrite one cited line,
 alternating with predefined repairs. Only the cited line in an allowlisted
 document can change through that narrow path: the root and tool READMEs, role
-playbooks, runbooks and unsigned Draft cards. The broader generated-task path
-is authorized by policy but is not implemented in this runner version.
+playbooks, runbooks and unsigned Draft cards. Eligible findings on public code,
+tests, tooling, scripts and non-authoritative documentation can instead enter
+the generated-task path described below.
 
 A rewrite is rejected if it changes links, code spans, numbers, role names,
 obligation or approval words, list markers or table columns. It must then pass
@@ -188,6 +194,27 @@ judges, so read the commits: these checks limit damage, not every mistake.
 and what is not applied automatically. It is rewritten after each live run.
 
 A quarantine on a card whose task is now `done` is cleared automatically.
+
+## Generated repository tasks
+
+When no card or repair plan qualifies, the runner derives a queue from
+non-human review findings on an allowlist of public automation code and tests,
+report/tooling Python tools, OPS PowerShell scripts, and non-authoritative
+README and planning documents. Policies, JSIG source, control requirements,
+ODPs and cadences, network cards, run logs, manifests, checks and the
+automation runner itself are protected and can never be generated-task targets.
+State lives in `generated-state.json` in the external log directory, not in Git.
+
+A run selects one eligible task, opens a fresh detached worktree and asks the
+model for a bounded patch to that one file. At most four literal edits are
+accepted; Markdown edits stay on one line and pass the same wording checks as
+narrow finding fixes. Python edits must compile and preserve test counts when
+they touch tests; PowerShell scripts must parse. The repository gates, named
+unit suites for touched Python files and task-specific checks must pass before
+an independent critic judges the diff. Revisions are limited, and a rejected or
+ambiguous task is recorded as held with a sanitized reason. A passing task is
+committed and pushed through the normal publication path, which also appends
+one entry to `AUTONOMY-RUNLOG.md`. One cycle produces at most one commit.
 
 ## Code and report repairs
 
@@ -427,9 +454,10 @@ approach works (`steelman`), then try the case that could defeat it
 The source lists cover selected committed public automation modules, tests,
 Python tools and PowerShell scripts. Report generators rotate with reports.
 Reviewers read code without running it, so they cannot verify test results.
-These tracks do not expand network Draft scope. An evidence-backed finding may
-seed a generated repository task only within the autonomy envelope; the current
-runner does not yet execute that broader task type.
+These tracks do not expand network Draft scope. An evidence-backed finding on
+an eligible code, test, tooling, script or non-authoritative documentation path
+may seed a generated repository task within the autonomy envelope; protected
+paths are always excluded.
 
 The report standard (§4) caps each MRC action at 60 words and each card at
 250 lines. It calls for separate sub-bullets for expected result, capture

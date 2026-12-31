@@ -13,6 +13,7 @@ from unittest.mock import Mock, call, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import backlog
 import change_critic
+import generated
 import implementation
 import inference
 import orchestrator as runner
@@ -225,6 +226,26 @@ class TestCycle(unittest.TestCase):
         self.model.assert_not_called()
         self.unchanged()
 
+    def test_generated_task_selected_without_review_or_plan(self):
+        self.worker.select_task.return_value = None
+        job = {"id": "GEN-0123456789abcdef", "path": "automation/reporting.py"}
+        with patch.object(generated, "select", return_value=job), \
+                patch.object(generated, "my_turn", return_value=True), \
+                patch.object(generated, "run", return_value=None) as run, \
+                patch.object(runner, "sync", return_value=self.base), \
+                patch.object(runner, "gates"):
+            self.cycle(dry=True)
+            self.log.assert_any_call("generated_selected", task=job["id"],
+                                     path=job["path"], base=self.base)
+            self.log.assert_any_call("dry_run_complete", task=job["id"], prompt_chars=0)
+            run.assert_not_called()
+            self.cycle()
+            run.assert_called_once()
+        self.assertEqual(run.call_args.args[:4], (self.root, self.logs, self.base, job))
+        self.worker.apply_response.assert_not_called()
+        self.model.assert_not_called()
+        self.unchanged()
+
     def test_no_promotion_fallback_for_empty_backlog(self):
         self.worker.select_task.return_value = None
         with patch.object(review, "run") as audit, patch.object(implementation, "run") as implement:
@@ -279,6 +300,7 @@ class TestCycle(unittest.TestCase):
 
     def test_outcome_names_what_the_run_achieved(self):
         for events, expected in (({"pushed", "failed"}, "committed"), ({"implementation_held", "failed"}, "held"),
+                                 ({"generated_held", "failed"}, "held"),
                                  ({"review_postponed", "failed"}, "review_failed_postponed"),
                                  ({"failed"}, "failed"), ({"review_complete"}, "reviewed"),
                                  ({"review_idle"}, "nothing_to_do")):

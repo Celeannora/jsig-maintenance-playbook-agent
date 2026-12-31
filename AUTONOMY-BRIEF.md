@@ -4,7 +4,7 @@ The Python orchestrator is the only component authorized to stage, commit or pus
 
 ## Run manually
 
-Follow the [local runner guide](automation/README.md) from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` in PowerShell. A normal live cycle may publish one eligible change to `agent/continuous-improvement`; this includes a self-generated repository-improvement task when the task executor is enabled. Use `--review-only` for advisory review without publication.
+Follow the [local runner guide](automation/README.md) from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` in PowerShell. A normal live cycle may publish one eligible change to `agent/continuous-improvement`, including one bounded repository-improvement task from the generated-task queue when no card or repair plan is selected. Use `--review-only` for advisory review without publication.
 
 Scheduling is an operator choice outside the repository. Check for existing local jobs and wait for active runs to finish before starting another.
 
@@ -25,7 +25,7 @@ Each normal cycle may execute at most one generated task in an isolated worktree
 3. **Self-generated repository tasks:** at a task-selection turn, the model may add and execute one bounded improvement from the generated queue under the envelope above, with no per-task approval. This path is separate from `tasks.json` and the repair backlog.
 4. **Review:** the [read-only review rotation](automation/review.py) supplies evidence and candidate work. Findings may seed generated tasks only within the envelope; a finding alone never authorizes work outside it.
 
-**Implementation status:** this policy authorizes the generated-task workflow, but the current orchestrator still has only the fixed card, predefined repair and constrained finding-fix paths. Do not treat general self-generated execution as operational until the queue, executor and tests are implemented.
+**Implementation status:** the orchestrator implements a checked generated-task path seeded by eligible findings from the review rotation, with allowlisted public paths, hard-blocked protected paths, deterministic checks, an independent critic, held failures and at most one commit per cycle. Free-form model-initiated task discovery outside the review rotation is not separately implemented; a finding is the current evidence source for queue entry.
 
 ## Operator checks
 

@@ -1,4 +1,4 @@
-"""Run one bounded Draft, deterministic repair, advisory review or offline report."""
+"""Run one bounded Draft, repair, generated task, advisory review or offline report."""
 
 import argparse
 import json
@@ -363,8 +363,17 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
             plan = backlog.select(snapshot)
             if not (audit_due or preview or promote):
                 import findings
+                import generated
 
                 job = findings.select(root, logs, base)
+                gen = generated.select(root, logs, base) if plan is None else None
+                if gen and (not job or generated.my_turn(logs)):
+                    log("generated_selected", task=gen["id"], path=gen["path"], base=base)
+                    require(clean(root) == base, "checkout changed during discovery")
+                    if dry:
+                        log("dry_run_complete", task=gen["id"], prompt_chars=0)
+                        return
+                    return generated.run(root, logs, base, gen, log, budget)
                 if job and (plan is None or findings.my_turn(logs)):
                     log("implementation_selected", task=job["id"], path=job["path"],
                         track="finding", base=base)
@@ -372,6 +381,7 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
                     if dry:
                         log("dry_run_complete", task=job["id"], prompt_chars=0)
                         return
+                    generated.yield_turn(logs)
                     return findings.run(root, logs, base, job, log, budget)
                 if plan and not dry:
                     findings.yield_turn(logs)
@@ -528,7 +538,8 @@ def cycle(root, logs, dry, log, review_only=False, preview=False, promote=False)
 def outcome(events):
     """Name what a run achieved. Publication outranks any later failure."""
     for event, result in (("pushed", "committed"), ("review_postponed", "review_failed_postponed"),
-                          ("implementation_held", "held"), ("failed", "failed"),
+                          ("implementation_held", "held"), ("generated_held", "held"),
+                          ("failed", "failed"),
                           ("dry_run_complete", "dry_run"), ("preview_complete", "previewed"),
                           ("review_complete", "reviewed")):
         if event in events:
