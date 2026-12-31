@@ -1,20 +1,31 @@
 # Local maintenance: operator brief
 
-**Legacy prompt: stop now.** If a launcher asks Pi to read this brief and perform a cycle, exit without making changes. Do not edit, commit, push, launch a replacement process or update the run log.
+The Python orchestrator is the only component authorized to stage, commit or push repository changes. Model processes return bounded task data or patches for deterministic validation; they do not receive direct Git or external-service access.
 
 ## Run manually
 
-Follow the [local runner guide](automation/README.md) from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` in PowerShell. Without flags, a run can push a Draft or repair to `agent/continuous-improvement`. **Even with all cards done, repairs can still ship.** Use `--review-only` for live advisory review without publication.
+Follow the [local runner guide](automation/README.md) from the repository root. Start with `py -3 -B -X utf8 automation/orchestrator.py --dry-run` in PowerShell. A normal live cycle may publish one eligible change to `agent/continuous-improvement`; this includes a self-generated repository-improvement task when the task executor is enabled. Use `--review-only` for advisory review without publication.
 
 Scheduling is an operator choice outside the repository. Check for existing local jobs and wait for active runs to finish before starting another.
 
+## Autonomous repository-improvement envelope
+
+The model may inspect the committed repository, identify worthwhile improvements, add them to a separate generated-task queue and execute them without per-task human approval. It may choose its own priorities within this envelope. Do not force output: if no evidence-backed, safe task is available, record a no-op and try again on a later cycle.
+
+Eligible work includes general-purpose repository code, tests, tooling, quality checks and non-authoritative planning documentation. Each task must include its evidence paths and relevant lines, bounded objective, affected-path list, measurable acceptance criteria and registered checks. Factual changes require the actual source URL and must follow the repository's source-of-truth hierarchy.
+
+The model must not use this queue to create, revise or promote network MRC cards; change JSIG source/extractions, control requirements, ODPs or cadences; make local policy decisions; add program-specific or controlled information; alter the autonomy boundary or its protected policy prompts; or act on live systems or external services. Tasks crossing those limits are blocked, not guessed. The ordinary Git publication to `agent/continuous-improvement` is the only external side effect authorized by this brief.
+
+Each normal cycle may execute at most one generated task in an isolated worktree. The executor validates paths and patch scope, runs repository and task-specific checks, obtains independent review, then commits and pushes only on success. A failed or ambiguous task is held with a useful reason; it must not weaken checks, and it must not prevent later cycles from proceeding.
+
 ## Current workflow
 
-[The Python orchestrator](automation/orchestrator.py) can publish at most one change per run. Python controls Git. Tool-less Pi has no repository write access.
+1. **Network Drafts:** the [fixed task list](automation/tasks.json) covers MRC-NET-003 through MRC-NET-016. Only ready Stubs and designated revisions qualify. Each proposal gets deterministic checks and a separate critic. Up to two targeted revisions get the same checks. The generated-task queue cannot create or promote a network card.
+2. **Code and report repairs:** the separate [repair backlog](automation/README.md#code-and-report-repairs) remains available for its predefined repairs.
+3. **Self-generated repository tasks:** at a task-selection turn, the model may add and execute one bounded improvement from the generated queue under the envelope above, with no per-task approval. This path is separate from `tasks.json` and the repair backlog.
+4. **Review:** the [read-only review rotation](automation/review.py) supplies evidence and candidate work. Findings may seed generated tasks only within the envelope; a finding alone never authorizes work outside it.
 
-1. **Network Drafts:** the [fixed task list](automation/tasks.json) covers MRC-NET-003 through MRC-NET-016. Only ready Stubs and designated revisions qualify. Each proposal gets deterministic checks and a separate critic. Up to two targeted revisions get the same checks.
-2. **Code and report repairs:** when no card qualifies, a predefined detector must reproduce a defect and a fixed correction. Inspect the separate [repair backlog](automation/README.md#code-and-report-repairs) offline with `py -3 -B -X utf8 automation/orchestrator.py --backlog`. The critic can reject the result but cannot write a different patch.
-3. **Advisory review:** the runner checks the [read-only rotation](automation/review.py) at review milestones and when neither queue has eligible work. It can idle without inference. Suggestions cannot authorize edits or expand either queue.
+**Implementation status:** this policy authorizes the generated-task workflow, but the current orchestrator still has only the fixed card, predefined repair and constrained finding-fix paths. Do not treat general self-generated execution as operational until the queue, executor and tests are implemented.
 
 ## Operator checks
 

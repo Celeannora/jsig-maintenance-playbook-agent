@@ -1,11 +1,19 @@
 # Run maintenance locally
 
 Run the [Python orchestrator](orchestrator.py) manually from the repository
-root. **Without flags, one live cycle can push a network Draft or a code
-or report repair to `agent/continuous-improvement`.** A completed card queue
-does not make a run read-only. Use `--review-only` for live advisory review
+root. **Without flags, one live cycle can push one eligible change to
+`agent/continuous-improvement`.** The approved autonomy policy includes
+self-generated repository tasks without per-task approval; a completed card
+queue does not make a run read-only. Use `--review-only` for advisory review
 without publication. The repository does not configure a schedule. Check for
 existing local jobs and wait for active runs to finish before starting another.
+
+**Runtime status:** the current orchestrator implements fixed network tasks,
+predefined repairs, and constrained one-line fixes to eligible document
+findings. General self-generated task creation and execution are authorized by
+the [operator brief](../AUTONOMY-BRIEF.md#autonomous-repository-improvement-envelope)
+but are not yet implemented. Do not treat that path as operational until the
+task queue, executor, tests and end-to-end acceptance checks are in place.
 
 ## Start or upgrade
 
@@ -44,15 +52,14 @@ Each normal run handles one turn. It never combines a card and a repair.
 2. **Repairs next.** If no card qualifies, the runner can take one ready
    [code or report repair](#code-and-report-repairs). Repairs never add
    entries to `tasks.json` or reopen completed cards.
-3. **Review turns.** A pair of completed Drafts triggers a review before
-   another card, not before the first repair. After two delivered repairs,
-   complete an advisory turn before another repair, including preview or
-   promotion. If that review fails for any reason, it is
-   postponed: the run reports the failure and
-   repairs resume on the next run. The review comes due again after two
-   more repairs. Repairs still need their own checks and critic approval.
-   With no eligible work the runner checks the review rotation
-   and can idle without inference.
+3. **Review and generated tasks.** A pair of completed Drafts triggers a
+   review before another card, not before the first repair. After two
+   delivered repairs, complete an advisory turn before another repair,
+   including preview or promotion. The authorized target behavior lets the
+   model create and execute one eligible repository task without per-task
+   approval. It still requires its own checks and independent critic. The
+   current runner does not yet implement this general task path; see the
+   runtime-status note above.
 
 Python controls Git and invokes separate tool-less Pi processes for model
 work. Check `pi --help` for stdin support and
@@ -164,9 +171,11 @@ verdicts. These tests use fixtures, not live records or model judgments.
 ## Review finding fixes
 
 Each run assesses, plans or fixes. Reviews record an issue, next step and
-acceptance criteria. A later run may fix one finding, alternating with the
-predefined repairs. Only the cited line in an allowlisted document can change:
-the root and tool READMEs, role playbooks, runbooks and unsigned Draft cards.
+acceptance criteria. The existing finding-fix path may rewrite one cited line,
+alternating with predefined repairs. Only the cited line in an allowlisted
+document can change through that narrow path: the root and tool READMEs, role
+playbooks, runbooks and unsigned Draft cards. The broader generated-task path
+is authorized by policy but is not implemented in this runner version.
 
 A rewrite is rejected if it changes links, code spans, numbers, role names,
 obligation or approval words, list markers or table columns. It must then pass
@@ -416,10 +425,11 @@ approach works (`steelman`), then try the case that could defeat it
 | Planning | Verify handoffs and open decisions in project guidance, role runbooks, templates and planning references. Distinguish proposals from approved instructions. |
 
 The source lists cover selected committed public automation modules, tests,
-Python tools and PowerShell scripts. Report generators
-rotate with reports. Reviewers read code without running it, so they cannot
-verify test results. None of these tracks authorizes repairs or expands Draft
-scope.
+Python tools and PowerShell scripts. Report generators rotate with reports.
+Reviewers read code without running it, so they cannot verify test results.
+These tracks do not expand network Draft scope. An evidence-backed finding may
+seed a generated repository task only within the autonomy envelope; the current
+runner does not yet execute that broader task type.
 
 The report standard (§4) caps each MRC action at 60 words and each card at
 250 lines. It calls for separate sub-bullets for expected result, capture
@@ -495,8 +505,9 @@ in the private state preserves up to 256 affected paths. Beyond that,
 cannot override this safeguard. The worker does not discard old findings
 to make room. Archive the state privately before any authorized manual
 pruning. The missed-review list retains up to 128 recent entries.
-An empty review does not clear earlier findings,
-certify quality or approve work. Neither findings nor filenames become tasks.
+An empty review does not clear earlier findings or certify quality. Under the
+autonomy envelope, an evidence-backed finding may seed a repository task; a
+filename or finding alone never authorizes work outside that envelope.
 Review replies may be bare JSON or one Markdown code block containing only
 JSON. Text outside the block is rejected. Two malformed replies produce
 `review_missed`, advance the cursor, log `review_postponed` and return

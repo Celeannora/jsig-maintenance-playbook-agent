@@ -28,6 +28,14 @@ def payload(request):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_prompt_authorizes_only_bounded_self_generated_tasks(self):
+        prompt = review.prompt("code-quality", "automation/README.md", "Inspect code.",
+                               "Test failure paths.", [], {1: "A concrete repository issue."})
+        self.assertIn("without per-task approval", prompt)
+        self.assertIn("no JSIG source/extraction", prompt)
+        self.assertIn("The later executor must enforce the envelope", prompt)
+        self.assertIn("This call is read-only", prompt)
+
     def test_human_veto_survives_deduplication_movement_and_capacity(self):
         for line in (1, 5):
             state = {"findings": {}}
