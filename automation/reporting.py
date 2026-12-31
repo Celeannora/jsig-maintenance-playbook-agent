@@ -162,7 +162,12 @@ def _entry(project, ref, item, files, head):
     if (not isinstance(quote, str) or not quote.isprintable() or not 8 <= len(quote.strip()) <= 200
             or not any(c.isalnum() for c in quote)):
         quote = ""
-    identity = evidence if isinstance(evidence, str) and re.fullmatch("[a-f0-9]{64}", evidence) else (line, quote)
+    if isinstance(evidence, str) and re.fullmatch("[a-f0-9]{64}", evidence):
+        identity = evidence
+    elif quote:
+        identity = (line, quote, category, _topic(item, category))
+    else:
+        identity = (line, category, _topic(item, category), ref, id(item))
     # Resolve repeated evidence deterministically, preserving decision flags.
     key = (path, identity)
     order = Finding(list(DECISIONS).index(decision), version != "HEAD", rank, path, line,

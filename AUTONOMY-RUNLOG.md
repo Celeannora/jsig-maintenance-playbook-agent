@@ -10,6 +10,10 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-31T10:31:03.026827+00:00 — GEN-d24df1a36488117c generated improvement
+
+- Applied a checked generated-task patch to `automation/reporting.py`. See external run evidence for delivery.
+
 ## 2026-12-31T08:51:29.423432+00:00 — Coordinator: generated-task executor implemented and live-tested
 
 - Added the checked generated-task executor (`automation/generated.py`) and wired it into the hourly runner after cards, repairs and the repair backlog; protected policy, source, card, run-log and runner paths are hard-blocked.
