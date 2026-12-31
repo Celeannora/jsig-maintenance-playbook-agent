@@ -10,6 +10,15 @@ Newest entries on top. Appended by the scheduled worker each cycle per
 
 ---
 
+## 2026-12-31T08:51:29.423432+00:00 — Coordinator: generated-task executor implemented and live-tested
+
+- Added the checked generated-task executor (`automation/generated.py`) and wired it into the hourly runner after cards, repairs and the repair backlog; protected policy, source, card, run-log and runner paths are hard-blocked.
+- Added unit and orchestrator tests, updated `manifest.txt` and the runtime-status notes in `automation/README.md` and `AUTONOMY-BRIEF.md`; the full test suite and pipeline tests pass.
+- A scheduled live cycle (`JSIG-Playbook-Autonomous-Check`) completed with outcome `committed`: generated task `GEN-da13d9e25a48dba6` patched `execution-plan/mrc-cards/scripts/MRC-OPS-002.ps1`, passed repository gates, PowerShell syntax validation and the independent critic, and was pushed as `5b4124c`.
+- The next dry-run selects a new derived task; the generated queue state is recorded externally in `C:\Projects\jsig-agent-logs\generated-state.json`.
+
+---
+
 ## 2026-12-31T08:50:32.969872+00:00 — GEN-da13d9e25a48dba6 generated improvement
 
 - Applied a checked generated-task patch to `execution-plan/mrc-cards/scripts/MRC-OPS-002.ps1`. See external run evidence for delivery.
