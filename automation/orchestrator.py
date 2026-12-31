@@ -261,7 +261,9 @@ def stage(work, allowed, log, verify=None):
         verify(tree)
         check_candidate(work, tree)
     try:
-        git(work, "diff", "--cached", "--check")
+        # Treat CR in CRLF files as an end-of-line byte, while still checking
+        # for actual trailing spaces and the other default whitespace errors.
+        git(work, "-c", "core.whitespace=cr-at-eol", "diff", "--cached", "--check")
         gates(work, log, "candidate")
     except CommandFailed as exc:
         raise ValueError("candidate rejected by diff or repository checks") from exc

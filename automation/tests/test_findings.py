@@ -99,7 +99,7 @@ class TestDelivery(unittest.TestCase):
 
     def test_rejected_or_vetoed_fix_is_set_aside(self):
         for replacement, verdict in ((FIXED.replace("must", "may"), {}), (None, {}),
-                                     (FIXED, {"preserves_meaning": False})):
+                                     (FIXED, {"preserves_meaning": False}), (FIXED + " ", {})):
             with self.subTest(replacement=replacement, verdict=verdict):
                 (self.logs / findings.STATE).unlink(missing_ok=True)
                 self.budget = runner.Budget()
