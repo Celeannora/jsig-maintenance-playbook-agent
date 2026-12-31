@@ -78,7 +78,7 @@ Run commands from the repository root. Reading the planning files requires no ne
 ### 0. First time here? Run the setup wizard
 
 ```bash
-python3 start_here.py --offline --check-only
+python3 execution-plan/tools/start_here.py --offline --check-only
 ```
 
 For interactive practice use `python3 start_here.py --offline --skip-roles` with synthetic examples. See [wizard options](tools/README.md#quickstart-wizard) before enabling downloads.
